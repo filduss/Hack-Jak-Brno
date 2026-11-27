@@ -22,7 +22,7 @@ Single source of truth for what we are building and how it is judged. Fill in th
 - **Problem in one sentence:** A new NIS fails if staff are not ready, and today nobody knows who needs what kind of help before go-live.
 - **Target user:** every FN Brno employee who will use the NIS (nurses, doctors, admin staff); secondary user: department heads and the NIS project team.
 - **Solution in one sentence:** A 5-minute, game-like assessment of practical hospital situations, mapped to the EU DigComp 3.0 framework, that gives each employee a readiness profile and role-specific training, and gives management a privacy-safe heat map of departments that need support.
-- **Demo flow:** TODO (draft: nurse opens app → Level 0 passes → 10 quick tasks in a mock NIS → readiness pulse → profile + 3 recommendations → switch to manager view → department heat map, small groups suppressed → retake shows progress).
+- **Demo flow:** draft, platform built (tasks are placeholders): nurse enters access code `DEMO01` → Level 0 (drag the circle into the marked spot) → picks workplace → short intro → tasks in a mock NIS → profile of 5 areas + up to 3 courses → switch to `/admin` → workplace table, small groups suppressed, generate new codes → retake shows "zlepšení od minula". Still missing: readiness pulse, real tasks. Open: 5 vs 10 min cap and no gamification, see `docs/notes/2026-11-27-2155-filip-platform-flow-and-ui.md`.
 - **MVP must-haves:**
   - Level 0 gate (first attempt only) that routes non-users to in-person onboarding.
   - ~10 interactive tasks, 2 per DigComp area, adaptive Basic/Intermediate/Advanced.
@@ -46,5 +46,7 @@ cd web
 npm run setup   # install, generate Prisma client, migrate SQLite, seed synthetic data
 npm run dev     # open http://localhost:3000
 ```
+
+Log in with code `DEMO01`–`DEMO05` (run `npm run db:seed` to make them fresh again). Admin: http://localhost:3000/admin, password `digitalready` (dev only).
 
 Details and DB commands: `web/README.md`.

@@ -1,0 +1,141 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { AREA_LEVEL_LABEL_CS, AREA_LEVELS, AREAS, levelRank } from "@/assessment/areas";
+import { recommendCourses, type Course } from "@/assessment/courses";
+import { scoreAreas, type AreaScores } from "@/assessment/scoring";
+import type { AreaLevel } from "@/assessment/types";
+import { ButtonLink, Heading, Lead, Screen } from "@/components/ui";
+import { TopBar } from "@/components/top-bar";
+import { prisma } from "@/lib/prisma";
+import { requireStep } from "@/lib/session";
+
+// Step 5: the employee's own result (5 areas, plain Czech) and up to 3 courses.
+// Only the employee sees this page; admin sees aggregates only.
+
+export const metadata: Metadata = { title: "Výsledek · Digital Ready" };
+
+async function Results() {
+  const participant = await requireStep("results");
+  const [latest, previous] = participant.finishedAttempts;
+  const answersOf = (attemptId: string) =>
+    prisma.answer.findMany({ where: { attemptId }, select: { area: true, level: true, outcome: true } });
+
+  const scores = scoreAreas(await answersOf(latest.id));
+  const before = previous ? scoreAreas(await answersOf(previous.id)) : undefined;
+  const courses = recommendCourses(scores);
+
+  return (
+    <>
+      <Heading>Hotovo. Děkujeme.</Heading>
+      <Lead>Takhle jste na tom v pěti oblastech.</Lead>
+      <AreaList scores={scores} before={before} />
+      <Courses courses={courses} />
+      <ButtonLink href="/workplace" variant="quiet" className="mt-8">
+        Projít posouzení znovu
+      </ButtonLink>
+    </>
+  );
+}
+
+function AreaList({ scores, before }: { scores: AreaScores; before?: AreaScores }) {
+  return (
+    <ul className="mt-8 divide-y divide-line rounded-3xl border border-line bg-surface">
+      {AREAS.map(({ id, nameCs }) => {
+        const level = scores[id];
+        const improved = level && before?.[id] && levelRank(level) > levelRank(before[id]);
+        return (
+          <li key={id} className="flex flex-col gap-3 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-lg font-semibold">{nameCs}</p>
+              <p className="text-base text-ink-muted">
+                {level ? AREA_LEVEL_LABEL_CS[level] : "Tentokrát jsme neměřili"}
+                {improved && <span className="ml-2 font-medium text-ok">· zlepšení od minula</span>}
+              </p>
+            </div>
+            {level && <Meter level={level} />}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Four steps, filled up to the level. The text label next to it carries the meaning too. */
+function Meter({ level }: { level: AreaLevel }) {
+  const filled = levelRank(level) + 1;
+  return (
+    <div role="img" aria-label={`${filled} ze ${AREA_LEVELS.length}`} className="flex gap-1.5">
+      {AREA_LEVELS.map((l, i) => (
+        <span key={l} className={`h-2.5 w-10 rounded-full ${i < filled ? "bg-accent" : "bg-line"}`} />
+      ))}
+    </div>
+  );
+}
+
+function Courses({ courses }: { courses: Course[] }) {
+  return (
+    <section className="mt-14">
+      <h2 className="text-2xl font-semibold tracking-tight">Co dál</h2>
+      {courses.length > 0 ? (
+        <>
+          <p className="mt-2 text-lg text-ink-muted">Krátké kurzy, které vám pomůžou nejvíc.</p>
+          <ul className="mt-6 space-y-3">
+            {courses.map((c) => (
+              <li key={c.slug}>
+                <Link
+                  href={`/courses/${c.slug}`}
+                  className="flex items-center justify-between gap-4 rounded-3xl border border-line bg-surface px-6 py-5 transition-colors hover:border-accent"
+                >
+                  <span>
+                    <span className="block text-lg font-semibold">{c.titleCs}</span>
+                    <span className="block text-base text-ink-muted">{c.minutes} minut</span>
+                  </span>
+                  <Chevron />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className="mt-2 text-lg text-ink-muted">
+          Ve všech oblastech jste pokročilí. Kurzy jsou tu, kdykoli budete chtít.
+        </p>
+      )}
+      <Link
+        href="/courses"
+        className="mt-5 inline-block text-base font-medium text-accent underline-offset-4 hover:underline"
+      >
+        Všechny kurzy
+      </Link>
+    </section>
+  );
+}
+
+function Chevron() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      className="size-6 shrink-0 text-ink-muted"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+    >
+      <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export default function ResultsPage() {
+  return (
+    <>
+      <TopBar />
+      <Screen>
+        <Suspense>
+          <Results />
+        </Suspense>
+      </Screen>
+    </>
+  );
+}
