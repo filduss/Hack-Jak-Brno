@@ -1,4 +1,5 @@
 // Loads a round's results for the admin. Server only. Output is aggregate-only (see aggregate.ts).
+import { connection } from "next/server";
 import { scoreAreas } from "@/assessment/scoring";
 import { latestPerParticipant, summarizeRound, summarizeWorkplaces, type LatestResult } from "./aggregate";
 import { prisma } from "./prisma";
@@ -17,6 +18,7 @@ export type RoundRow = { id: string; name: string; code: string; startDate: stri
 
 /** All rounds, newest first, with their status. */
 export async function listRounds(): Promise<(RoundRow & { status: RoundStatus })[]> {
+  await connection(); // status depends on today's date: compute it per request, never in a prerender
   const rounds = await prisma.round.findMany({
     orderBy: [{ startDate: "desc" }, { createdAt: "desc" }],
     select: ROUND_SELECT,

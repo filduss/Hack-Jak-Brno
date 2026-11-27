@@ -22,7 +22,8 @@ async function freshCode() {
 
 async function NewRound() {
   if (!(await isAdmin())) return <AdminLogin />;
-  const [rounds, code] = await Promise.all([listRounds(), freshCode()]);
+  const rounds = await listRounds(); // first: it waits for the request, so the random code is per request
+  const code = await freshCode();
   const start = today();
 
   return (

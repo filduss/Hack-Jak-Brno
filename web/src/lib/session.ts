@@ -4,6 +4,7 @@
 // browser drops it when it closes: hospital computers are shared (see CLAUDE.md, privacy).
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { roundStatus } from "@/lib/rounds";
 
@@ -39,6 +40,7 @@ export async function getParticipant() {
 }
 
 export async function loadParticipant(id: string) {
+  await connection(); // round status depends on today's date: per request, never prerendered
   const participant = await prisma.participant.findUnique({
     where: { id },
     include: {
