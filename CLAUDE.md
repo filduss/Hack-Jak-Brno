@@ -24,7 +24,24 @@ Baseline rules until Filip's in-depth review (GDPR, AI Act, accessibility). When
 - **AI Act.** AI that evaluates workers' performance or behaviour is high-risk (Annex III, point 4). Scoring is a plain, explainable rule (`web/src/assessment/scoring.ts`); keep it that way. Anyone who wants an LLM to judge answers or profile employees raises it with the team first.
 - **Transparency.** `/privacy` must stay true to what the code does; update it in the same commit that adds data. Still TODO from FN Brno: controller, DPO contact, legal basis, retention period.
 - **Accessibility is law here.** FN Brno is a public body: Web Accessibility Directive 2016/2102 (CZ: zákon 99/2019 Sb.) means WCAG 2.1 AA.
-- **Hosting.** Real data only on EU or hospital infrastructure. The repo and demo use synthetic data only.
+- **Hosting.** Real data only on EU or hospital infrastructure. The repo and demo use synthetic data only. A deployed demo also runs in an EU region.
+
+### Regulatory barriers (mandatory, mentor's requirement 2026-11-27)
+
+We must comply with EU and Czech law and align with the guidance sources below. Details, reasoning and links: `docs/notes/2026-11-27-2320-filip-regulatory-and-guidance-sources.md`. Check every new idea against this list *before* building it.
+
+- **Voluntary, work-related only** (GDPR Art. 88, zákoník práce § 316). Taking part is voluntary and refusing has no consequence. Attitude/readiness questions are optional and shown only in aggregate.
+- **No automated decisions** (GDPR Art. 22). Results only suggest. They never assign mandatory training, change access or flag anyone automatically.
+- **No emotion inference** (AI Act Art. 5(1)(f), prohibited at work). Never derive feelings, stress or attitude from behaviour (timing, hesitation, mouse, typing, camera, voice). Attitude comes only from what the person explicitly answers.
+- **DPIA-ready** (GDPR Art. 35). Keep a data map (field → purpose → retention) in `/privacy` current; FN Brno must do a DPIA before real use.
+- **Unions are consulted** before rollout (zákoník práce §§ 279–280). Part of the rollout plan, not the code.
+- **Accessibility statement** page is mandatory for a public-sector site (zákon 99/2019 Sb.).
+- **Cybersecurity** (NIS2, CZ zákon 264/2025 Sb.). Must run on hospital/EU infrastructure; keep dependencies minimal.
+- **No patient data**, so EHDS does not apply. Mock NIS tasks use invented patients only.
+
+### Guidance sources we align with
+
+Design inputs and pitch evidence (what each one gives us is in the note above): **WHO/Europe** Regional digital health action plan 2023–2030 and WHO *Ethics and governance of AI for health*; **EU DigComp 3.0** (our competence model); **NHS** digital skills self-assessment (DSAT / "EVALDO"); **uPerform for Epic** (role-based training); **Prosci ADKAR** (structure of the readiness pulse); **PMI4HealthCare** and **PMI M.O.R.E.** (change readiness, benefit focus); **SPIS** (confidential peer support: our tone, and a link on the results screen); **HIMSS EMRAM** (department stages, aggregates only); **JA HEROES** (EU health workforce planning); foreign digitalisation experience. When a design choice follows one of these, say so in its decision note; it feeds the pitch.
 
 ## UI principles
 
