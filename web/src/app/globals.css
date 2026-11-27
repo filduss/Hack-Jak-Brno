@@ -121,3 +121,12 @@
 .shake {
   animation: shake 0.3s ease-in-out;
 }
+
+/* Nursing chart prototype, explain mode: every explained control shows it can be clicked for help. */
+[data-explain] [data-guide] {
+  cursor: help;
+}
+[data-explain] [data-guide]:hover {
+  outline: 2px dashed #b45309;
+  outline-offset: 2px;
+}
