@@ -4,7 +4,15 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { normalizeCode } from "@/lib/codes";
-import { clearSession, currentStep, getParticipant, loadParticipant, setSession, STEP_PATH } from "@/lib/session";
+import {
+  clearSession,
+  currentStep,
+  getParticipant,
+  level0PassedForRun,
+  loadParticipant,
+  setSession,
+  STEP_PATH,
+} from "@/lib/session";
 import { findTaskSpec } from "@/assessment/plan";
 import type { Outcome } from "@/assessment/types";
 
@@ -26,11 +34,15 @@ export async function enterCode(_prev: FormState, formData: FormData): Promise<F
   redirect(p ? STEP_PATH[currentStep(p)] : "/");
 }
 
-/** Level 0 gate result. Passed -> continue; not passed -> the client shows the help screen. */
+/**
+ * Level 0 gate result, recorded at the start of every run (first attempt and each retake).
+ * Passed -> continue; not passed -> the client shows the help screen.
+ */
 export async function completeLevel0(passed: boolean) {
   const p = await getParticipant();
   if (!p) redirect("/");
-  if (p.level0Status !== "passed") {
+  if (p.openAttempt) redirect("/assessment");
+  if (!level0PassedForRun(p)) {
     await prisma.participant.update({
       where: { id: p.id },
       data: { level0Status: passed ? "passed" : "not_passed", level0At: new Date() },
@@ -42,8 +54,8 @@ export async function completeLevel0(passed: boolean) {
 export async function chooseWorkplace(_prev: FormState, formData: FormData): Promise<FormState> {
   const p = await getParticipant();
   if (!p) redirect("/");
-  if (p.level0Status !== "passed") redirect("/check");
   if (p.openAttempt) redirect("/assessment");
+  if (!level0PassedForRun(p)) redirect("/check");
 
   const workplaceId = String(formData.get("workplaceId") ?? "");
   const workplace = workplaceId ? await prisma.workplace.findUnique({ where: { id: workplaceId } }) : null;

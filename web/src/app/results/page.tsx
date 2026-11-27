@@ -31,7 +31,7 @@ async function Results() {
       <Lead>Takhle jste na tom v pěti oblastech.</Lead>
       <AreaList scores={scores} before={before} />
       <Courses courses={courses} />
-      <ButtonLink href="/workplace" variant="quiet" className="mt-8">
+      <ButtonLink href="/check" variant="quiet" className="mt-8">
         Projít posouzení znovu
       </ButtonLink>
     </>

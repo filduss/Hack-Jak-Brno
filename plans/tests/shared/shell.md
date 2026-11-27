@@ -116,10 +116,10 @@ type Phase =
 
 ### Flow
 1. **intro** → user picks a role (Sestra / Lékař·ka / Administrativa / Jiné) and clicks „Začít“.
-2. If gate needed (`forceGate` or `localStorage["digitalReady.gatePassed"] !== "1"`; wrap `localStorage` in try/catch) → **gate**; else go to step 4 with `startLevel = START_LEVEL`.
+2. Always start with the **gate** (every run, including retakes; no "passed" flag in `localStorage`, computers are shared). See `docs/notes/2026-11-27-2245-filip-level0-every-run.md`.
 3. **gate** finished: `passed = result.rawScore === 1 && !result.timedOut`.
    - not passed → **onboarding** screen: „Děkujeme. Domluvíme vám krátké osobní seznámení s počítačem s kolegou.“ Show no score. Call `onDone` with a summary whose `areas` is empty and `gate.passed=false`.
-   - passed → store `localStorage` flag; `startLevel = (result.durationMs > SLOW_GATE_MS || result.helpUsed) ? 1 : START_LEVEL`.
+   - passed → `startLevel = (result.durationMs > SLOW_GATE_MS || result.helpUsed) ? 1 : START_LEVEL`.
 4. Start area 1 at `startLevel`.
 5. **test** phase: find the test with `ALL_TESTS.find(t => t.area === area && t.level === level)`; variant = `pickVariant(id, variantCount, usedVariants[id], attemptSeed)`; render `TestFrame` with `key={runId}`.
 6. `onFinish(result)`:

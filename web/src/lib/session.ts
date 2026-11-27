@@ -54,18 +54,28 @@ export async function loadParticipant(id: string) {
 
 export type Participant = NonNullable<Awaited<ReturnType<typeof getParticipant>>>;
 
+/**
+ * Level 0 opens every run (first attempt and every retake). A pass only counts for the
+ * current run: it must be newer than the last finished attempt.
+ */
+export function level0PassedForRun(p: Participant): boolean {
+  if (p.level0Status !== "passed" || !p.level0At) return false;
+  const lastFinished = p.finishedAttempts[0]?.finishedAt; // attempts are newest first
+  return !lastFinished || p.level0At > lastFinished;
+}
+
 /** Where this participant belongs in the flow right now. */
 export function currentStep(p: Participant): Step {
-  if (p.level0Status !== "passed") return "check";
   if (p.openAttempt) return "assessment";
-  if (p.finishedAttempts.length > 0) return "results";
-  return "workplace";
+  if (level0PassedForRun(p)) return "workplace";
+  if (p.finishedAttempts.length > 0) return "results"; // returning: see results, retake from there
+  return "check";
 }
 
 const ALLOWED: Record<Step, (p: Participant) => boolean> = {
-  check: (p) => p.level0Status !== "passed",
-  workplace: (p) => p.level0Status === "passed" && !p.openAttempt,
-  assessment: (p) => p.level0Status === "passed" && !!p.openAttempt,
+  check: (p) => !p.openAttempt && !level0PassedForRun(p),
+  workplace: (p) => !p.openAttempt && level0PassedForRun(p),
+  assessment: (p) => !!p.openAttempt,
   results: (p) => !p.openAttempt && p.finishedAttempts.length > 0,
 };
 

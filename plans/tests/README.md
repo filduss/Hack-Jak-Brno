@@ -36,7 +36,7 @@ An employee opens `/assessment`. The **runner** (the "mother component") shows o
 
 | Our level | DigComp 3.0 level | 8-level scale (DigComp 2.2, Table A3) | Measured by |
 |---|---|---|---|
-| 0 | below DigComp: **pre-requisites** (§2.4.2) | — | Level 0 gate, first attempt only |
+| 0 | below DigComp: **pre-requisites** (§2.4.2) | — | Level 0 gate, every run (incl. retakes) |
 | 1 | Basic | 1–2 | `A*-L1-*` tests |
 | 2 | Intermediate | 3–4 | `A*-L2-*` tests |
 | 3 | Advanced | 5–6 | `A*-L3-*` tests |
@@ -179,7 +179,7 @@ Meaning: **pass** = solved correctly and fluently on your own → try the next l
 ## 8. Adaptive flow (summary; code in `shared/engine.md` §6 and `shared/shell.md` §2)
 
 ```
-first attempt only:  Level 0 gate ── not passed ──► "personal onboarding" screen, END (no score)
+every run:           Level 0 gate ── not passed ──► "personal onboarding" screen, END (no score)
                           │ passed
                           ▼
 for each area 1..5 (fixed order):
