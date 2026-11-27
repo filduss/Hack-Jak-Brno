@@ -1,0 +1,17 @@
+// Prisma schema. Add models here, then run `npm run db:migrate`.
+// Department is only an example model proving the DB wiring; change or replace it.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Department {
+  id   String @id @default(cuid())
+  code String @unique
+  name String
+}

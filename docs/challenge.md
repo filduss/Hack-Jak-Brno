@@ -39,6 +39,12 @@ Design rules for the assessment live in `.claude/agents/assessment-designer.md`;
 
 Exact commands to get the demo running from a fresh clone. `/judge` follows this literally; if it fails, that is a finding.
 
+Requires Node.js 20+ (tested with 24).
+
 ```bash
-# TODO
+cd web
+npm run setup   # install, generate Prisma client, migrate SQLite, seed synthetic data
+npm run dev     # open http://localhost:3000
 ```
+
+Details and DB commands: `web/README.md`.
