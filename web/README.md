@@ -17,6 +17,8 @@ npm run dev     # http://localhost:3000
 | What | Where |
 |---|---|
 | Employee flow | http://localhost:3000, code `DEMO01` … `DEMO05` (each `npm run db:seed` makes them fresh again) |
+| Test sandbox (any test, variant, role, help; dev only) | http://localhost:3000/assessment/dev |
+| Full adaptive run of the new tests (no DB; dev only) | http://localhost:3000/assessment/dev/run |
 | Admin (codes + aggregates) | http://localhost:3000/admin, password `digitalready` in dev, or `ADMIN_PASSWORD` from `.env` (required in production) |
 
 ## Where things live
@@ -28,13 +30,18 @@ npm run dev     # http://localhost:3000
 | `src/lib/session.ts` | Session cookie and flow routing: which step a participant may see |
 | `src/lib/config.ts` | Thresholds: Level 0 time limit, 10-minute cap, `MIN_GROUP_SIZE`, code alphabet |
 | `src/lib/aggregate.ts` | Admin aggregation with small-group suppression (pure) |
-| `src/assessment/plan.ts` | Task specs in an attempt. **Add real tasks here** |
+| `src/assessment/engine/` | Task engine (pure, unit-tested): outcome, area estimate, staircase, variants |
+| `src/assessment/tests/` | The 21 interactive tests, one folder each (`definition`, `variants`, `score`, `Component`); `registry.ts` lists them |
+| `src/assessment/mock-os/` | Fake-PC kit the tests are built from; `shell/` has `TestFrame`, `AssessmentRunner`, `ResultsSummary`; spec in `../plans/tests/` |
+| `src/assessment/plan.ts` | Task specs in the DB-backed flow (still placeholders; the new tests are not wired in yet) |
 | `src/assessment/task-components.tsx` | Mechanic → React component. **Register task UIs here** |
 | `src/assessment/scoring.ts` | Answers → area levels (pure, P6) |
 | `src/assessment/courses.ts` | Course catalogue and recommendations (placeholders) |
 | `src/components/ui.tsx` | Shared UI building blocks; design tokens are in `src/app/globals.css` |
 
 A task component gets `{ spec, onComplete }` and calls `onComplete({ outcome, durationMs })` once. The runner saves each answer, so an attempt resumes after a reload.
+
+Unit tests: `npm test` (vitest; engine and every test's `score.test.ts`).
 
 ## Database
 

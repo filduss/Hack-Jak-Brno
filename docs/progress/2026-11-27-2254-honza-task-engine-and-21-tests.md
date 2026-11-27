@@ -1,0 +1,8 @@
+# Task engine, mock-PC kit and all 21 tests
+**Who:** honza · **When:** 2026-11-27 22:54 · **Area:** frontend
+
+**Done:** `plans/tests/` is implemented in `web/src/assessment/`: engine (scoring, staircase, area estimate, variants, 46 unit tests), mock-OS kit (screen, windows, drag & drop with click/keyboard alternative, help highlight + pointer, mail, chat, files, fake NIS/browser, chart), `TestFrame` (timer, help button, scaling), `AssessmentRunner`, `ResultsSummary`, and the Level 0 gate plus 20 tests (5 areas × 4 levels, 3 variants each). `/assessment/dev` runs any test; `/assessment/dev/run` runs the full adaptive flow. 232 unit tests, `tsc`, lint and `next build` pass; every test and variant was opened in a browser with help on, and the main solutions were driven with real mouse/keyboard events (outcomes pass / ok / fail as specified). A run where every test times out ends cleanly with all areas below Basic.
+**Why this way:** follow the plan so the tests stay interchangeable; deviations are in `docs/notes/2026-11-27-2254-honza-task-engine-deviations.md`.
+**Blockers / risks:** not wired to the DB flow yet; clinical wording needs a mentor's review; the 5-minute design budget (30 s × ~10 tests) conflicts with Filip's 10-minute cap, decide with the team.
+**Next:** persist `AssessmentSummary` from the runner (server action), replace the placeholder runner on `/assessment`, add recommendations from `AreaEstimate`, run `/judge`.
+**Pitch angle:** help is built in as guidance: DigComp defines Basic as "with guidance as needed", so a perfect solution with help is "ok", never "pass".

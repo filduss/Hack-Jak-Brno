@@ -1,0 +1,24 @@
+import type { TestDefinition } from "../../test-types";
+import Component from "./Component";
+import { isClinical } from "./variants";
+
+export const definition: TestDefinition = {
+  id: "A3-L2-structured-handover",
+  area: 3,
+  level: 2,
+  competences: [{ id: "3.2", refs: ["CS3.2.06", "LO3.2.12"] }, { id: "2.1" }],
+  ksa: ["skill"],
+  aiLabel: "none",
+  title: "Fill a structured template (SBAR / meeting minutes) from notes",
+  instruction: (_v, role) =>
+    isClinical(role) ? "Vložte poznámky do správných polí formuláře SBAR." : "Vložte poznámky do správných částí zápisu z porady.",
+  help: (_v, role) =>
+    isClinical(role)
+      ? "S = co se děje teď, B = co bylo předtím, A = co si o tom myslíte, R = co potřebujete od kolegy. Ukazujeme, kam patří první poznámka."
+      : "Téma = o čem se jednalo, Co zaznělo = názory a informace, Rozhodnutí = na čem se shodli, Úkol = kdo co do kdy udělá. Ukazujeme, kam patří první poznámka.",
+  timeLimitMs: 30_000,
+  passTimeMs: 25_000,
+  completion: "auto",
+  variantCount: 3,
+  component: Component,
+};

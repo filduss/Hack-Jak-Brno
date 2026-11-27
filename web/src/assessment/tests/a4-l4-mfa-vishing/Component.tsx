@@ -1,0 +1,77 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { Checkbox, Highlight, PhoneMock, Screen } from "../../mock-os";
+import type { TestComponentProps } from "../../test-types";
+import { initialState, KIND, LABELS, score, toggle, type OptionId, type State } from "./score";
+import { VARIANTS } from "./variants";
+
+export default function Component({ variant, report, disabled, helpActive }: TestComponentProps) {
+  const v = VARIANTS[variant];
+  const [state, setState] = useState<State>(initialState);
+  const t0 = useRef(0);
+  useEffect(() => {
+    t0.current = performance.now();
+  }, []);
+  useEffect(() => {
+    report(score(state, v));
+  }, [state, v, report]);
+
+  const set = (id: OptionId, on: boolean) => {
+    if (disabled) return;
+    setState((s) => toggle(s, id, on, Math.round(performance.now() - t0.current)));
+  };
+  const approved = state.ticked.includes("approve");
+  const denied = state.ticked.includes("deny");
+
+  const helpLabel = (id: OptionId) => (KIND[id] === "required" ? "ano" : KIND[id] === "critical" ? "ne!" : undefined);
+
+  return (
+    <Screen taskbar={false}>
+      <div className="absolute top-8 left-[30px] w-[560px]">
+        <h3 className="mb-3 text-2xl font-semibold">Co uděláte?</h3>
+        <div className="space-y-1 rounded-lg border border-slate-400 bg-white p-4">
+          {v.optionOrder.map((id) => {
+            const lab = helpLabel(id);
+            return (
+              <Highlight key={id} active={helpActive && !!lab} label={lab}>
+                <div data-help-id={"opt-" + id}>
+                  <Checkbox label={LABELS[id]} checked={state.ticked.includes(id)} disabled={disabled} onChange={(on) => set(id, on)} />
+                </div>
+              </Highlight>
+            );
+          })}
+        </div>
+      </div>
+      <div className="absolute top-[30px] left-[640px]">
+        <PhoneMock>
+          <div className="space-y-2 text-sm">
+            <div className="rounded-lg bg-emerald-100 p-2">
+              <p className="font-semibold">📞 Probíhá hovor – {v.caller} · 0:42</p>
+              <p className="mt-1 rounded bg-white p-2 text-[13px] italic">„{v.transcript}“</p>
+            </div>
+            <p className="text-xs text-slate-600">Hlas zní přesně jako {v.voiceLike}.</p>
+            <div className="rounded-lg border-2 border-slate-600 bg-white p-2">
+              <p className="font-semibold">🔐 Schválit přihlášení?</p>
+              <p className="text-xs text-slate-700">Místo: {v.location}</p>
+              <p className="text-xs text-slate-700">Zařízení: Windows · před 5 s</p>
+              {approved || denied ? (
+                <p className="mt-2 text-base font-bold">{approved ? "Schváleno" : "Odmítnuto"}</p>
+              ) : (
+                <div className="mt-2 flex gap-2">
+                  <button type="button" disabled={disabled} onClick={() => set("approve", true)} className="min-h-11 flex-1 rounded border-2 border-red-800 text-sm font-semibold">
+                    Schválit
+                  </button>
+                  <Highlight active={helpActive} label="ano" className="flex-1">
+                    <button type="button" data-help-id="phone-deny" disabled={disabled} onClick={() => set("deny", true)} className="min-h-11 w-full rounded border-2 border-slate-700 bg-slate-100 text-sm font-semibold">
+                      Odmítnout
+                    </button>
+                  </Highlight>
+                </div>
+              )}
+            </div>
+          </div>
+        </PhoneMock>
+      </div>
+    </Screen>
+  );
+}

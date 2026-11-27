@@ -68,3 +68,56 @@
     display: none !important;
   }
 }
+
+/*
+  Assessment test frame (src/assessment/shell/TestFrame.tsx): a fake 960×600 PC screen.
+  The app root is 18px, so inside the frame spacing and type are re-pinned to px.
+  That keeps the logical layout of every test identical to its plan (w-40 = 160px).
+*/
+[data-test-frame] {
+  --spacing: 4px;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+  --text-4xl: 36px;
+  --text-5xl: 48px;
+  --text-6xl: 60px;
+  --radius-sm: 2px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+@keyframes help-hand {
+  0% { left: var(--hx0); top: var(--hy0); opacity: 0; }
+  10% { opacity: 1; }
+  70% { left: var(--hx1); top: var(--hy1); opacity: 1; }
+  100% { left: var(--hx1); top: var(--hy1); opacity: 0; }
+}
+.help-hand {
+  position: absolute;
+  animation: help-hand 2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .help-hand {
+    animation: none !important;
+    left: var(--hx1);
+    top: var(--hy1);
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.shake {
+  animation: shake 0.3s ease-in-out;
+}
