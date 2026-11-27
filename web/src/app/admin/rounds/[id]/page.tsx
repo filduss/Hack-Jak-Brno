@@ -1,0 +1,154 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { Card, Heading, Lead } from "@/components/ui";
+import { isAdmin } from "@/lib/admin";
+import { MIN_GROUP_SIZE } from "@/lib/config";
+import { completedCount, listRounds, roundResults, roundSummary, type RoundRow } from "@/lib/round-results";
+import { formatDay, formatPeriod, lastDay, STATUS_LABEL_CS, type RoundStatus } from "@/lib/rounds";
+import { deleteRound, endRound } from "../../actions";
+import { ConfirmAction } from "../../forms";
+import { AdminFrame, AdminLogin, AreaMeters, NEED_SUPPORT_EXPLAINED, Section, Stat, StatRow, WorkplaceTable } from "../../parts";
+
+// One survey round. Planned and running: the code and a count. Ended: the aggregated results.
+
+export const metadata: Metadata = { title: "Průzkum · Správa · Digital Ready" };
+
+type Round = RoundRow & { status: RoundStatus };
+
+async function RoundTab({ params }: { params: Promise<{ id: string }> }) {
+  if (!(await isAdmin())) return <AdminLogin />;
+  const { id } = await params;
+  const rounds = await listRounds();
+  const round = rounds.find((r) => r.id === id);
+  if (!round) notFound();
+
+  // Older ended rounds, nearest first: the comparison for "minule".
+  const older = rounds.filter((r) => r.status === "ended" && r.startDate < round.startDate);
+  const done = await completedCount(round.id);
+
+  return (
+    <AdminFrame rounds={rounds} active={round.id}>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <Heading>{round.name}</Heading>
+          <Lead>
+            {STATUS_LABEL_CS[round.status]} · {formatPeriod(round.startDate, round.endDate)}
+            {round.endedAt && ` · ukončen ručně ${formatDay(lastDay(round))}`}
+          </Lead>
+        </div>
+        <Link
+          href={`/admin/rounds/${round.id}/edit`}
+          className="inline-flex min-h-11 items-center rounded-xl px-3 text-base font-medium text-accent hover:bg-accent-soft print:hidden"
+        >
+          Upravit
+        </Link>
+      </div>
+
+      {round.status !== "ended" ? (
+        <>
+          <Card className="mt-8">
+            <p className="text-base text-ink-muted">Kód pro zaměstnance</p>
+            <p className="mt-1 text-4xl font-semibold tracking-[0.15em] break-all">{round.code}</p>
+            <p className="mt-2 text-base text-ink-muted">
+              {round.status === "planned"
+                ? `Začne fungovat ${formatDay(round.startDate)}.`
+                : `Funguje do ${formatDay(round.endDate)} včetně. Je stejný pro všechny.`}
+            </p>
+          </Card>
+          {round.status === "running" && (
+            <>
+              <StatRow>
+                <Stat label="Dokončená posouzení" value={done} note="zatím" />
+              </StatRow>
+              <p className="mt-6 text-base text-ink-muted">
+                Výsledky se ukážou po skončení průzkumu, aby z průběžných čísel nešlo poznat jednotlivé lidi.
+              </p>
+              <div className="mt-6 print:hidden">
+                <ConfirmAction
+                  action={endRound}
+                  id={round.id}
+                  label="Ukončit průzkum teď"
+                  question="Ukončit průzkum teď? Kód přestane fungovat a ukážou se výsledky. Nejde to vrátit."
+                  confirmLabel="Ukončit průzkum"
+                />
+              </div>
+            </>
+          )}
+        </>
+      ) : (
+        <EndedResults round={round} older={older} />
+      )}
+
+      <div className="mt-16 border-t border-line pt-8 print:hidden">
+        <ConfirmAction
+          action={deleteRound}
+          id={round.id}
+          label="Smazat průzkum"
+          question={`Smazat průzkum „${round.name}“? Smažou se i všechny jeho odpovědi (${done} dokončených posouzení). Nejde to vrátit.`}
+          confirmLabel="Smazat"
+        />
+      </div>
+    </AdminFrame>
+  );
+}
+
+async function EndedResults({ round, older }: { round: Round; older: Round[] }) {
+  const results = await roundResults(round.id);
+  if (results.summary.suppressed) {
+    return (
+      <Card className="mt-8">
+        <p className="text-lg">Průzkum dokončilo méně než {MIN_GROUP_SIZE} lidí.</p>
+        <p className="mt-1 text-base text-ink-muted">Kvůli ochraně soukromí jeho výsledky neukazujeme.</p>
+      </Card>
+    );
+  }
+
+  // Nearest older round with visible results.
+  let before: { name: string; summary: Awaited<ReturnType<typeof roundSummary>> } | undefined;
+  for (const r of older) {
+    const summary = await roundSummary(r.id);
+    if (!summary.suppressed) {
+      before = { name: r.name, summary };
+      break;
+    }
+  }
+
+  return (
+    <>
+      <StatRow>
+        <Stat label="Dokončená posouzení" value={results.summary.respondents} />
+        <Stat
+          label="Potřebují osobní úvod"
+          value={results.level0NotPassed}
+          note="neprošli úvodním vyzkoušením s myší"
+        />
+      </StatRow>
+
+      <Section
+        title="Oblasti"
+        intro={`${NEED_SUPPORT_EXPLAINED}${before ? ` „Minule“ je průzkum ${before.name}.` : ""}`}
+      >
+        <AreaMeters now={results.summary.needSupportPct} before={before?.summary.needSupportPct} />
+      </Section>
+
+      <Section
+        title="Pracoviště"
+        intro={`Stejný podíl po pracovištích. Pracoviště s méně než ${MIN_GROUP_SIZE} odpověďmi skrýváme kvůli ochraně soukromí.`}
+      >
+        <WorkplaceTable rows={results.workplaces} />
+      </Section>
+
+      <p className="mt-10 text-base text-ink-muted">Kód {round.code} už nefunguje.</p>
+    </>
+  );
+}
+
+export default function RoundPage({ params }: PageProps<"/admin/rounds/[id]">) {
+  return (
+    <Suspense>
+      <RoundTab params={params} />
+    </Suspense>
+  );
+}

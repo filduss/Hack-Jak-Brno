@@ -1,183 +1,193 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AREAS } from "@/assessment/areas";
-import { scoreAreas } from "@/assessment/scoring";
-import { Heading, Lead, Screen } from "@/components/ui";
+import { ButtonLink, Card, Heading, Lead } from "@/components/ui";
 import { isAdmin } from "@/lib/admin";
-import { summarizeWorkplaces, type LatestResult, type WorkplaceSummary } from "@/lib/aggregate";
-import { MIN_GROUP_SIZE } from "@/lib/config";
-import { prisma } from "@/lib/prisma";
-import { adminLogout } from "./actions";
-import { CodesForm, LoginForm } from "./forms";
+import { MIN_GROUP_SIZE, TREND_MAX_ROUNDS } from "@/lib/config";
+import { completedCount, listRounds, roundSummary } from "@/lib/round-results";
+import { formatDay, formatPeriod } from "@/lib/rounds";
+import { AdminFrame, AdminLogin, NEED_SUPPORT_EXPLAINED, Section, Stat, StatRow } from "./parts";
+import { TrendChart } from "./trend-chart";
 
-// Admin / manager view: access codes and aggregated results only. No per-person data (P9).
+// Admin overview: how results change across ended survey rounds. Aggregates only, never a person (P9).
+// Running rounds show only how many people finished; their results appear when they end.
 
 export const metadata: Metadata = { title: "Správa · Digital Ready" };
 
-async function Admin() {
-  if (!(await isAdmin())) {
-    return (
-      <Screen center>
-        <Heading>Správa</Heading>
-        <Lead>Přihlaste se heslem pro správce.</Lead>
-        <LoginForm />
-      </Screen>
-    );
-  }
-  return <Dashboard />;
-}
+async function Overview() {
+  if (!(await isAdmin())) return <AdminLogin />;
 
-async function Dashboard() {
-  const [workplaces, codesTotal, codesUsed, needOnboarding, finished] = await Promise.all([
-    prisma.workplace.findMany({ select: { id: true, name: true } }),
-    prisma.participant.count(),
-    prisma.participant.count({ where: { firstUsedAt: { not: null } } }),
-    prisma.participant.count({ where: { level0Status: "not_passed" } }),
-    prisma.attempt.findMany({
-      where: { finishedAt: { not: null } },
-      orderBy: { finishedAt: "desc" },
-      select: {
-        participantId: true,
-        workplaceId: true,
-        answers: { select: { area: true, level: true, outcome: true } },
-      },
-    }),
+  const rounds = await listRounds();
+  const running = rounds.filter((r) => r.status === "running");
+  const ended = rounds.filter((r) => r.status === "ended"); // newest first
+  const [runningDone, summaries] = await Promise.all([
+    Promise.all(running.map((r) => completedCount(r.id))),
+    Promise.all(ended.map((r) => roundSummary(r.id))),
   ]);
-
-  // Each person counts once, with their latest finished attempt.
-  const latest = new Map<string, LatestResult>();
-  for (const a of finished) {
-    if (!latest.has(a.participantId))
-      latest.set(a.participantId, { workplaceId: a.workplaceId, scores: scoreAreas(a.answers) });
-  }
-  const summaries = summarizeWorkplaces(
-    workplaces.sort((a, b) => a.name.localeCompare(b.name, "cs")),
-    [...latest.values()],
-  );
+  const endedRows = ended.map((r, i) => ({ ...r, summary: summaries[i] }));
+  // Charts: oldest left, newest right; only rounds big enough to show.
+  const trend = endedRows
+    .filter((r) => !r.summary.suppressed)
+    .slice(0, TREND_MAX_ROUNDS)
+    .reverse();
 
   return (
-    <Screen wide>
-      <div className="flex items-start justify-between gap-4 print:hidden">
-        <div>
-          <Heading>Přehled</Heading>
-          <Lead>Kde poslat podporu. Jen souhrny, nikdy výsledky jednotlivců.</Lead>
-        </div>
-        <form action={adminLogout}>
-          <button className="min-h-11 rounded-xl px-3 text-base text-ink-muted hover:bg-line/60 hover:text-ink">
-            Odhlásit
-          </button>
-        </form>
-      </div>
+    <AdminFrame rounds={rounds} active="overview">
+      <Heading>Přehled</Heading>
+      <Lead>Jak se mění digitální dovednosti mezi průzkumy. Jen souhrny, nikdy výsledky jednotlivců.</Lead>
 
-      <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 print:hidden">
-        <Stat label="Vydané kódy" value={codesTotal} />
-        <Stat label="Použité kódy" value={codesUsed} />
-        <Stat label="Dokončená posouzení" value={latest.size} />
-        <Stat label="Potřebují osobní úvod" value={needOnboarding} note="neprošli úvodním vyzkoušením" />
-      </dl>
+      {rounds.length === 0 ? (
+        <Card className="mt-10">
+          <p className="text-lg">Zatím tu není žádný průzkum.</p>
+          <p className="mt-1 text-base text-ink-muted">
+            Založte průzkum, dejte zaměstnancům jeho kód a po skončení tu uvidíte výsledky.
+          </p>
+          <ButtonLink href="/admin/rounds/new" className="mt-6 sm:w-auto">
+            Založit první průzkum
+          </ButtonLink>
+        </Card>
+      ) : (
+        <>
+          {running.map((r, i) => (
+            <Link
+              key={r.id}
+              href={`/admin/rounds/${r.id}`}
+              className="mt-8 flex items-center justify-between gap-4 rounded-3xl border border-line bg-surface px-6 py-5 hover:border-accent"
+            >
+              <span>
+                <span className="block text-lg font-semibold">Probíhá: {r.name}</span>
+                <span className="block text-base text-ink-muted">
+                  Do {formatDay(r.endDate)} · zatím {runningDone[i]} dokončených posouzení
+                </span>
+              </span>
+              <span aria-hidden className="text-2xl text-ink-muted">
+                ›
+              </span>
+            </Link>
+          ))}
 
-      <section className="mt-12 print:hidden">
-        <h2 className="text-2xl font-semibold tracking-tight">Pracoviště</h2>
-        <p className="mt-2 text-base text-ink-muted">
-          Podíl lidí, kterým v dané oblasti pomůže kurz nebo podpora (úroveň Základní nebo Začínáte). Pracoviště s méně
-          než {MIN_GROUP_SIZE} odpověďmi skrýváme kvůli ochraně soukromí.
-        </p>
-        <WorkplaceTable rows={summaries} />
-      </section>
+          {ended.length > 0 && (
+            <StatRow>
+              <Stat label="Ukončené průzkumy" value={ended.length} />
+              <Stat
+                label="Dokončená posouzení"
+                value={endedRows.reduce((sum, r) => sum + r.summary.respondents, 0)}
+                note="ve všech ukončených průzkumech"
+              />
+            </StatRow>
+          )}
 
-      <section className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight print:hidden">Přístupové kódy</h2>
-        <p className="mt-2 mb-5 text-base text-ink-muted print:hidden">
-          Každý zaměstnanec dostane jeden kód. Kód je jediné, co o člověku víme.
-        </p>
-        <CodesForm />
-      </section>
-    </Screen>
-  );
-}
+          {trend.length === 0 ? (
+            <Card className="mt-10">
+              <p className="text-lg">Výsledky se tu ukážou, až skončí první průzkum.</p>
+              <p className="mt-1 text-base text-ink-muted">
+                Průzkum musí dokončit aspoň {MIN_GROUP_SIZE} lidí, jinak výsledky kvůli soukromí skrýváme.
+              </p>
+            </Card>
+          ) : (
+            <Section
+              title="Kolik lidí potřebuje podporu"
+              intro={`${NEED_SUPPORT_EXPLAINED} Nejnovější průzkum je zvýrazněný.`}
+            >
+              <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {AREAS.map((a) => {
+                  const latest = trend.at(-1)!.summary.needSupportPct[a.id];
+                  const before = trend.at(-2)?.summary.needSupportPct[a.id];
+                  return (
+                    <li key={a.id} className="rounded-3xl border border-line bg-surface px-5 pt-4 pb-5">
+                      <h3 className="text-lg font-semibold">{a.nameCs}</h3>
+                      <p className="mt-1">
+                        <span className="text-3xl font-semibold tracking-tight">
+                          {latest === undefined ? "–" : `${latest} %`}
+                        </span>
+                        {before !== undefined && (
+                          <span className="ml-2 text-base text-ink-muted">minule {before} %</span>
+                        )}
+                      </p>
+                      <TrendChart
+                        area={a.nameCs}
+                        points={trend.map((r) => ({ label: r.name, value: r.summary.needSupportPct[a.id] }))}
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
 
-function Stat({ label, value, note }: { label: string; value: number; note?: string }) {
-  return (
-    <div className="rounded-3xl border border-line bg-surface px-5 py-4">
-      <dt className="text-base text-ink-muted">{label}</dt>
-      <dd className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">{value}</dd>
-      {note && <dd className="mt-1 text-sm text-ink-muted">{note}</dd>}
-    </div>
-  );
-}
-
-// Sequential single-hue tint: the more people need support, the deeper the cell. Text stays ink.
-function tint(pct: number) {
-  if (pct >= 75) return "bg-need-3";
-  if (pct >= 50) return "bg-need-2";
-  if (pct >= 25) return "bg-need-1";
-  return "";
-}
-
-function WorkplaceTable({ rows: all }: { rows: WorkplaceSummary[] }) {
-  const rows = all.filter((r) => r.respondents !== 0);
-  const empty = all.filter((r) => r.respondents === 0);
-  return (
-    <>
-      <div className="mt-6 overflow-x-auto rounded-3xl border border-line bg-surface">
-        <table className="w-full min-w-[46rem] text-left text-base">
-          <thead>
-            <tr className="border-b border-line text-sm text-ink-muted">
-              <th scope="col" className="px-5 py-3 font-medium">
-                Pracoviště
-              </th>
-              <th scope="col" className="px-3 py-3 text-right font-medium">
-                Lidí
-              </th>
-              {AREAS.map((a) => (
-                <th key={a.id} scope="col" className="px-3 py-3 text-right font-medium">
-                  {a.nameCs}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {rows.map((r) => (
-              <tr key={r.id}>
-                <th scope="row" className="px-5 py-3 font-medium">
-                  {r.name}
-                </th>
-                {r.suppressed ? (
-                  <td colSpan={AREAS.length + 1} className="px-3 py-3 text-right text-ink-muted">
-                    Méně než {MIN_GROUP_SIZE} odpovědí, skryto
-                  </td>
-                ) : (
-                  <>
-                    <td className="px-3 py-3 text-right tabular-nums">{r.respondents}</td>
-                    {AREAS.map((a) => {
-                      const pct = r.needSupportPct[a.id];
-                      return (
-                        <td
-                          key={a.id}
-                          className={`px-3 py-3 text-right tabular-nums ${pct !== undefined ? tint(pct) : ""}`}
-                        >
-                          {pct !== undefined ? `${pct} %` : "–"}
-                        </td>
-                      );
-                    })}
-                  </>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {empty.length > 0 && (
-        <p className="mt-4 text-base text-ink-muted">Zatím bez odpovědí: {empty.map((r) => r.name).join(", ")}.</p>
+              <details className="mt-6">
+                <summary className="inline-flex min-h-11 cursor-pointer items-center text-base font-medium text-accent">
+                  Zobrazit čísla v tabulce
+                </summary>
+                <TrendTable rows={endedRows} />
+              </details>
+            </Section>
+          )}
+        </>
       )}
-    </>
+    </AdminFrame>
+  );
+}
+
+type EndedRow = Awaited<ReturnType<typeof listRounds>>[number] & {
+  summary: Awaited<ReturnType<typeof roundSummary>>;
+};
+
+/** Table twin of the charts: every ended round, newest first. */
+function TrendTable({ rows }: { rows: EndedRow[] }) {
+  return (
+    <div className="mt-4 overflow-x-auto rounded-3xl border border-line bg-surface">
+      <table className="w-full min-w-[46rem] text-left text-base">
+        <thead>
+          <tr className="border-b border-line text-sm text-ink-muted">
+            <th scope="col" className="px-5 py-3 font-medium">
+              Průzkum
+            </th>
+            <th scope="col" className="px-3 py-3 text-right font-medium">
+              Lidí
+            </th>
+            {AREAS.map((a) => (
+              <th key={a.id} scope="col" className="px-3 py-3 text-right font-medium">
+                {a.nameCs}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {rows.map((r) => (
+            <tr key={r.id}>
+              <th scope="row" className="px-5 py-3 font-medium">
+                {r.name}
+                <span className="block text-sm font-normal text-ink-muted">{formatPeriod(r.startDate, r.endDate)}</span>
+              </th>
+              {r.summary.suppressed ? (
+                <td colSpan={AREAS.length + 1} className="px-3 py-3 text-right text-ink-muted">
+                  Méně než {MIN_GROUP_SIZE} dokončených, skryto
+                </td>
+              ) : (
+                <>
+                  <td className="px-3 py-3 text-right tabular-nums">{r.summary.respondents}</td>
+                  {AREAS.map((a) => {
+                    const pct = r.summary.needSupportPct[a.id];
+                    return (
+                      <td key={a.id} className="px-3 py-3 text-right tabular-nums">
+                        {pct === undefined ? "–" : `${pct} %`}
+                      </td>
+                    );
+                  })}
+                </>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
 export default function AdminPage() {
   return (
     <Suspense>
-      <Admin />
+      <Overview />
     </Suspense>
   );
 }

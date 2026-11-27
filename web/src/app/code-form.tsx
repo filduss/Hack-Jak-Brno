@@ -23,10 +23,9 @@ export function CodeForm() {
         autoComplete="off"
         autoCapitalize="characters"
         spellCheck={false}
-        placeholder="ABC-DEF"
         aria-invalid={!!state.error}
         aria-describedby={state.error ? "code-error" : undefined}
-        className={`${INPUT_CLASS} h-18 text-center text-3xl font-semibold tracking-[0.2em] uppercase placeholder:font-normal placeholder:text-line-strong/60`}
+        className={`${INPUT_CLASS} h-18 text-center text-3xl font-semibold tracking-[0.2em] uppercase`}
       />
       <div id="code-error">
         <FormError>{state.error}</FormError>

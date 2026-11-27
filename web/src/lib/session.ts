@@ -4,17 +4,20 @@
 // browser drops it when it closes: hospital computers are shared (see CLAUDE.md, privacy).
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { roundStatus } from "@/lib/rounds";
 
 export const SESSION_COOKIE = "dr_session";
 
-export type Step = "check" | "workplace" | "assessment" | "results";
+export type Step = "check" | "workplace" | "assessment" | "results" | "closed";
 
 export const STEP_PATH: Record<Step, string> = {
   check: "/check",
   workplace: "/workplace",
   assessment: "/assessment",
   results: "/results",
+  closed: "/closed",
 };
 
 export async function setSession(participantId: string) {
@@ -37,9 +40,11 @@ export async function getParticipant() {
 }
 
 export async function loadParticipant(id: string) {
+  await connection(); // round status depends on today's date: per request, never prerendered
   const participant = await prisma.participant.findUnique({
     where: { id },
     include: {
+      round: { select: { id: true, startDate: true, endDate: true, endedAt: true } },
       attempts: {
         orderBy: { startedAt: "desc" },
         select: { id: true, finishedAt: true, startedAt: true, workplaceId: true },
@@ -49,7 +54,8 @@ export async function loadParticipant(id: string) {
   if (!participant) return null;
   const openAttempt = participant.attempts.find((a) => !a.finishedAt) ?? null;
   const finishedAttempts = participant.attempts.filter((a) => a.finishedAt);
-  return { ...participant, openAttempt, finishedAttempts };
+  const roundOpen = roundStatus(participant.round) === "running";
+  return { ...participant, openAttempt, finishedAttempts, roundOpen };
 }
 
 export type Participant = NonNullable<Awaited<ReturnType<typeof getParticipant>>>;
@@ -66,6 +72,8 @@ export function level0PassedForRun(p: Participant): boolean {
 
 /** Where this participant belongs in the flow right now. */
 export function currentStep(p: Participant): Step {
+  // Once the round has ended the code stops working: only your own finished result stays visible.
+  if (!p.roundOpen) return p.finishedAttempts.length > 0 ? "results" : "closed";
   if (p.openAttempt) return "assessment";
   if (level0PassedForRun(p)) return "workplace";
   if (p.finishedAttempts.length > 0) return "results"; // returning: see results, retake from there
@@ -73,10 +81,11 @@ export function currentStep(p: Participant): Step {
 }
 
 const ALLOWED: Record<Step, (p: Participant) => boolean> = {
-  check: (p) => !p.openAttempt && !level0PassedForRun(p),
-  workplace: (p) => !p.openAttempt && level0PassedForRun(p),
-  assessment: (p) => !!p.openAttempt,
-  results: (p) => !p.openAttempt && p.finishedAttempts.length > 0,
+  check: (p) => p.roundOpen && !p.openAttempt && !level0PassedForRun(p),
+  workplace: (p) => p.roundOpen && !p.openAttempt && level0PassedForRun(p),
+  assessment: (p) => p.roundOpen && !!p.openAttempt,
+  results: (p) => p.finishedAttempts.length > 0 && (!p.openAttempt || !p.roundOpen),
+  closed: (p) => !p.roundOpen && p.finishedAttempts.length === 0,
 };
 
 /**
