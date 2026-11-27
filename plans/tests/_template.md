@@ -9,30 +9,50 @@
 | Time limit · pass time | 30 s · 20 s (justify if different) |
 | Completion | auto (when …) / button |
 | Variants | ≥ 3 |
-| Kit components | … |
+| Kit components | … (names from `shared/mock-os-kit.md`) |
 | Effort | S / M / L |
 
 ## Why this test
-One or two sentences: what real hospital situation it mimics and why it shows this competence at this level.
+What real hospital situation it mimics and why it shows this competence at this level.
 
-## Scenario and screen
-What the user sees (ASCII sketch), what is pre-filled, where distractors are.
+## Screen
+ASCII sketch with frame coordinates of the main blocks (960×600).
 
-## Instruction (Czech)
-> „…“ *(English gloss)*
+## Instruction and help text (Czech)
+- `instruction`: „…“ *(gloss)*
+- `help`: „…“ *(gloss)*
 
-## Interaction
-Step by step what the user can do, including the keyboard/click alternative for every drag.
+## Types (`score.ts`)
+```ts
+export interface VariantData { ... }
+export interface State { ... }
+export function initialState(v: VariantData): State { ... }
+```
 
-## Variants
-Table: what changes per variant (data, wording, distractor positions). Role-specific skins if any.
+## Variant data (`variants.ts`)
+Every variant spelled out (all strings, ids, keyed answers).
+
+## Component (`Component.tsx`)
+1. JSX structure with kit components and their props.
+2. Every handler: what it changes in `State`, when it calls `complete()`.
+3. What `disabled` blocks.
+
+## Help (when `helpActive`)
+- Which elements get `<Highlight active={helpActive} label="…">`.
+- `<HelpPointer active={helpActive} fromHelpId="…" toHelpId="…" />` pairs (add the `data-help-id`s).
+- Anything that must NOT happen (never auto-solve).
 
 ## Scoring (`score.ts`)
-State shape, rubric → `score` 0..1, `criticalError` conditions, `details` payload.
-Expected outcomes for typical behaviours (pass / ok / fail examples).
+Full TypeScript of `score(state, v)`.
+
+## Unit tests (`score.test.ts`)
+Table of inputs → expected score / critical.
+
+## Definition (`definition.ts`)
+The exact `TestDefinition` object.
 
 ## Edge cases
-Time-out mid-drag, double actions, undo, etc.
 
 ## Acceptance checklist
 - [ ] …
+- [ ] Help: bubble text correct, highlight/pointer visible, works with reduced motion; result shows `helpUsed: true` and never `pass`.

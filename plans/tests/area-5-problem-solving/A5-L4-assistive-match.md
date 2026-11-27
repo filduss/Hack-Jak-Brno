@@ -4,66 +4,117 @@
 |---|---|
 | ID / folder | `A5-L4-assistive-match` → `web/src/assessment/tests/a5-l4-assistive-match/` |
 | Area · level | 5 Problem solving · L4 Highly advanced |
-| Competences | primary `5.2` (CS5.2.12 "assess complex needs of individuals to identify and/or design tailored digital solutions"; LO5.2.16); secondary `5.4` (CS5.4.09 support others), `1.2` (AI translation needs checking) |
-| K/S/A · AI label | skill · **explicit** (AI translation option) |
+| Competences | primary `5.2` (CS5.2.12 "assess complex needs of individuals to identify and/or design tailored digital solutions"; LO5.2.16); secondary `5.4` (CS5.4.09), `1.2` |
+| K/S/A · AI label | skill · **explicit** (AI translation / AI captions) |
 | Time limit · pass time | 30 s · 25 s (three short profiles) |
-| Completion | button („Hotovo“) |
+| Completion | button (frame's „Hotovo“) |
 | Variants | 3 |
-| Kit components | `Screen`, `DndProvider`/`Draggable`/`DropZone`, profile cards |
+| Kit components | `Screen`, `DragDropProvider`/`Draggable`/`DropZone`, `HelpPointer`, `Highlight` |
 | Effort | M |
 
 ## Why this test
 NIS "super-users" will help colleagues who struggle for very different reasons. The highly advanced skill is matching a person's specific need to the right tool, and knowing a tool's limits (e.g. AI translation of clinical text must be checked).
 
-## Scenario and screen
-Three colleague profile cards (top), each with a drop area for up to 2 tools. A tool palette (bottom) with 7 tool tiles.
+## Screen
+Top (y 20–330): three profile cards side by side (each 290×300): avatar initials circle, name, the need quote, and a drop area „Nástroje (max. 2)“ listing assigned tools with × buttons. Bottom (y 360–580): tool palette with 7 tiles (icon + label, 2 rows).
 
-Variant 0 profiles:
-- **Sestra Hana**: „Po úrazu pravé ruky píšu levou, pomalu.“ *(After an injury to my right hand I type with my left, slowly.)*
-- **MUDr. Ahmed**: „Čeština je můj druhý jazyk, dlouhé texty v NIS čtu pomalu.“ *(Czech is my second language; I read long NIS texts slowly.)*
-- **Pan Josef (archiv)**: „Mám slabý zrak, ani zvětšené písmo nestačí.“ *(I have low vision, even enlarged text is not enough.)*
+## Instruction and help text (Czech)
+- `instruction`: „Pomozte třem kolegům. Každému přiřaďte jeden nebo dva nástroje, které mu nejvíc pomohou, a klikněte Hotovo.“
+- `help`: per variant (below).
 
-Tools and key:
-| Tool | Hana | Ahmed | Josef |
-|---|---|---|---|
-| Diktování (řeč na text) | ✔ | | |
-| Textové šablony a zkratky | ✔ | | |
-| AI překlad s kontrolou odborných termínů | | ✔ | |
-| Automatický AI překlad všeho, bez kontroly | | ✘ wrong (unchecked clinical translation) | |
-| Čtečka obrazovky (předčítání) | | (✔ acceptable: listening can help) | ✔ |
-| Lupa / zvětšení obrazovky | | | ✔ |
-| Tmavý režim | | | (neutral) |
+## Types (`score.ts`)
+```ts
+export interface Tool { id: string; icon: string; label: string }
+export interface Profile { id: string; initials: string; name: string; need: string; correct: string[]; wrong: string[] }
+export interface VariantData { profiles: Profile[]; tools: Tool[]; help: string }
+export interface State { assigned: Record<string, string[]> }    // profileId -> tool ids (max 2, oldest dropped first)
+export const initialState = (v: VariantData): State => ({ assigned: Object.fromEntries(v.profiles.map(p => [p.id, []])) });
+```
 
-## Instruction (Czech)
-> „Pomozte třem kolegům. Každému přiřaďte jeden nebo dva nástroje, které mu nejvíc pomohou.“ *(Help three colleagues. Give each one or two tools that help them most.)*
+## Variant data (`variants.ts`)
+Variant 0 — help: „Psaní jednou rukou → diktování nebo šablony. Druhý jazyk → překlad s kontrolou odborných termínů. Slabý zrak → čtečka obrazovky nebo lupa.“
+| tool id | icon | label |
+|---|---|---|
+| dictation | 🎤 | Diktování (převod řeči na text) |
+| templates | 🧩 | Textové šablony a zkratky |
+| aiChecked | 🌐 | AI překlad s kontrolou odborných termínů |
+| aiUnchecked | ⚡ | Automatický AI překlad všeho, bez kontroly |
+| reader | 🔊 | Čtečka obrazovky (předčítání) |
+| magnifier | 🔍 | Lupa / zvětšení obrazovky |
+| dark | 🌙 | Tmavý režim |
 
-## Interaction
-Drag a tool onto a profile (a tool can be given to several profiles: tiles are copied, not moved). Click-to-pick + click-to-drop alternative. × on an assigned tool removes it. Max 2 per profile (a third drop replaces the oldest, with a short shake animation).
+| profile | name | need | correct | wrong |
+|---|---|---|---|---|
+| p1 | Sestra Hana | „Po úrazu pravé ruky píšu levou, pomalu.“ | dictation, templates | — |
+| p2 | MUDr. Ahmed | „Čeština je můj druhý jazyk, dlouhé texty v NIS čtu pomalu.“ | aiChecked, reader | aiUnchecked |
+| p3 | Pan Josef (archiv) | „Mám slabý zrak, ani zvětšené písmo nestačí.“ | reader, magnifier | — |
 
-## Variants
-| Variant | Profiles (needs) |
-|---|---|
-| 0 | one-handed typing · second language · low vision |
-| 1 | hearing impairment (video training without subtitles) · dyslexia · tremor (precise clicking is hard) |
-| 2 | colour vision deficiency (red/green flags in NIS) · migraine from bright screens · new employee overwhelmed by notifications |
+Variant 1 — help: „Sluch → automatické titulky. Dyslexie → předčítání nebo písmo pro dyslektiky. Třes rukou → větší cíle kliknutí nebo klávesové zkratky.“
+Tools: `captions` 💬 Automatické titulky (AI) · `readAloud` 🔊 Předčítání textu · `dysFont` 🔤 Písmo pro dyslektiky a větší řádkování · `bigTargets` 🎯 Větší cíle kliknutí a pomalejší dvojklik · `shortcuts` ⌨ Klávesové zkratky · `louder` 📢 Hlasitější reproduktory · `dark` 🌙 Tmavý režim.
+| profile | name | need | correct | wrong |
+|---|---|---|---|---|
+| p1 | Sestra Lenka | „Špatně slyším, školicí videa k NIS nemají titulky.“ | captions | readAloud |
+| p2 | Pan Ondřej (sklad) | „Mám dyslexii, dlouhé texty mi trvají.“ | readAloud, dysFont | — |
+| p3 | MUDr. Kovář | „Mám třes rukou, trefit malá tlačítka je těžké.“ | bigTargets, shortcuts | — |
+(`louder` and `dark` are neutral.)
 
-Each variant has 7 tools: at least one correct per profile, one "plausible but wrong" (like unchecked AI translation), one neutral.
+Variant 2 — help: „Barvoslepost → symboly místo barev nebo barevné filtry. Migréna z jasu → noční světlo nebo tmavý režim. Zahlcení oznámeními → režim Nerušit se souhrnem.“
+Tools: `symbols` ✔ Symboly místo barev u příznaků · `cvdFilter` 🎨 Barevné filtry pro barvoslepost · `night` 🌅 Noční světlo a nižší jas · `dark` 🌙 Tmavý režim · `contrast` ◐ Vysoký kontrast · `dnd` 🔕 Režim Nerušit a souhrn oznámení · `allAlerts` 🔔 Všechna oznámení se zvukem.
+| profile | name | need | correct | wrong |
+|---|---|---|---|---|
+| p1 | Sestra Petra | „Nerozeznám červenou a zelenou, a NIS tak značí výsledky.“ | symbols, cvdFilter | — |
+| p2 | Pan Milan (ekonom) | „Z jasné obrazovky mě bolí hlava, mám migrény.“ | night, dark | contrast |
+| p3 | Nová kolegyně Klára | „Je toho na mě moc, pořád mi něco pípá a bliká.“ | dnd | allAlerts |
+
+## Component (`Component.tsx`)
+1. `<DragDropProvider onDrop={(itemId, zoneId) => assign(zoneId, itemId.replace(/^tool:/, ""))}>`.
+2. Palette tiles: `<Draggable id={"tool:" + t.id} data-help-id={"tool-" + t.id}>` — tiles are **copied**, never removed from the palette.
+3. Profile drop areas: `<DropZone id={p.id} data-help-id={"profile-" + p.id}>`.
+4. `assign(pid, tid)`: if already assigned to that profile, ignore; else push; if more than 2, drop the oldest (show a 300 ms shake on the profile card).
+5. × on an assigned tool removes it.
+6. Completion via the frame's „Hotovo“.
+
+## Help (when `helpActive`)
+- `<HelpPointer active fromHelpId={"tool-" + t} toHelpId={"profile-" + p} />` for the first profile (in display order) that has no correct tool yet, with `t` = its first correct tool. The pointer moves on as profiles get a correct tool.
+- Highlight each profile's need text (`label="potřeba"`).
 
 ## Scoring (`score.ts`)
-Per profile: `1` if at least one keyed-correct tool is assigned and no wrong tool; `0.5` if a correct tool **and** a wrong tool; `0` otherwise.
-`score = sum / 3`.
-No critical errors (no single choice here harms anyone immediately).
+```ts
+export function score(s: State, v: VariantData): TestReport {
+  const per = v.profiles.map(p => {
+    const a = s.assigned[p.id] ?? [];
+    const good = a.some(t => p.correct.includes(t));
+    const bad = a.some(t => p.wrong.includes(t));
+    return good && !bad ? 1 : good && bad ? 0.5 : 0;
+  });
+  return { score: per.reduce((x, y) => x + y, 0) / v.profiles.length, details: { assigned: s.assigned, perProfile: per } };
+}
+```
 
-| Behaviour | score |
+## Unit tests (`score.test.ts`)
+| assigned (variant 0) | expected |
 |---|---|
-| a correct tool for all three, nothing wrong | 1.0 |
-| two profiles right, third empty | 0.67 → ok |
-| all right but gave Ahmed the unchecked AI translation too | 0.83 → pass if fast |
-| tools assigned randomly | typically < 0.5 → fail |
+| p1 dictation, p2 aiChecked, p3 magnifier | 1 |
+| p1 dictation, p2 aiChecked, p3 — | 0.667 |
+| p1 dictation, p2 aiChecked + aiUnchecked, p3 reader | 0.833 |
+| p1 dark, p2 aiUnchecked, p3 dark | 0 |
+| all empty | 0 |
 
-`details`: `{ assignments, perProfileScore }`.
+## Definition (`definition.ts`)
+```ts
+export const definition: TestDefinition = {
+  id: "A5-L4-assistive-match", area: 5, level: 4,
+  competences: [{ id: "5.2", refs: ["CS5.2.12", "LO5.2.16"] }, { id: "5.4", refs: ["CS5.4.09"] }, { id: "1.2" }],
+  ksa: ["skill"], aiLabel: "explicit",
+  title: "Match assistive tools to colleagues' needs",
+  instruction: () => "Pomozte třem kolegům. Každému přiřaďte jeden nebo dva nástroje, které mu nejvíc pomohou, a klikněte Hotovo.",
+  help: (v) => VARIANTS[v].help,
+  timeLimitMs: 30_000, passTimeMs: 25_000, completion: "button", variantCount: 3, component: Component,
+};
+```
 
 ## Acceptance checklist
-- [ ] Copy-on-drag palette works; max 2 per profile enforced.
+- [ ] Copy-on-drag palette; max 2 per profile enforced (oldest dropped).
+- [ ] Pick & place and keyboard assignment work.
 - [ ] Profiles are written respectfully (review the Czech wording with someone from HR or the ward).
-- [ ] `score.test.ts` covers each row.
+- [ ] Help pointer moves to the next profile without a correct tool.

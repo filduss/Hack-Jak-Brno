@@ -4,74 +4,121 @@
 |---|---|
 | ID / folder | `A4-L2-phishing` → `web/src/assessment/tests/a4-l2-phishing/` |
 | Area · level | 4 Safety · L2 Intermediate |
-| Competences | primary `4.2` (CS4.2.14 "describe techniques related to social engineering… such as phishing… identifying and responding appropriately"; LO4.2.15); secondary `4.1` (CS4.1.06), `1.2` (evaluating the source) |
+| Competences | primary `4.2` (CS4.2.14 "describe techniques related to social engineering… such as phishing… identifying and responding appropriately"; LO4.2.15); secondary `4.1` (CS4.1.06), `1.2` |
 | K/S/A · AI label | skill · implicit |
 | Time limit · pass time | 30 s · 20 s |
 | Completion | auto (on the first action) |
-| Variants | **4**: 3 phishing + 1 legitimate (see below) |
-| Kit components | `Screen`, `MailClient` |
-| Effort | M (builds `MailClient`) |
+| Variants | **4**: 3 phishing + 1 legitimate |
+| Kit components | `Screen`, `Window`, `MailList`, `MailView`, `SenderLabel`, `SafeLink`, `StatusBar`, `Highlight` |
+| Effort | M (builds the mail kit) |
 
 ## Why this test
-A NIS migration is the perfect pretext for phishing ("activate your new NIS account"). Hospitals are a frequent ransomware target. Including a **legitimate** e-mail in the variant pool matters: we measure discrimination, not the reflex "always press report".
+A NIS migration is the perfect pretext for phishing ("activate your new NIS account"), and hospitals are a frequent ransomware target. Including a **legitimate** e-mail in the variant pool matters: we measure discrimination, not the reflex "always press report".
 
-## Scenario and screen
-`MailClient` with an inbox; one message open in the reading pane. Toolbar actions: **Odpovědět**, **Přeposlat**, **Smazat**, **⚠ Nahlásit phishing**. In the message body: a link button and possibly an attachment chip.
+## Screen
+`Window` „Pošta“ (fills screen). Left: `MailList` with 4 messages; the test message is selected and unread-bold; the other 3 are harmless (clicking them does nothing). Right: `MailView` of the test message with toolbar actions and the window's `StatusBar` at the bottom (shows the real URL when a link is hovered/focused).
 
-Hovering (or keyboard-focusing) the sender shows the real address; hovering a link shows the real URL in a status bar at the bottom of the window (like a browser). These are the clues.
+Toolbar actions (ids): `reply` ↩ Odpovědět · `forward` ↪ Přeposlat · `delete` 🗑 Smazat · `report` ⚠ Nahlásit phishing.
 
-Variant 0 (phishing):
-- From: „IT oddělení FN Brno“ `<podpora@fnbrno-helpdesk.example>`
-- Subject: „NUTNÉ: Aktivace účtu v novém NIS do 2 hodin“
-- Body: generic greeting „Vážený uživateli“, threat of account blocking, link text `https://nis.fnbrno.cz/aktivace` whose real target (status bar) is `http://fnbrno-nis-aktivace.example/login`, request to "confirm your password".
+## Instruction and help text (Czech)
+- `instruction`: „Přišel vám tento e-mail. Co s ním uděláte?“
+- `help`: phishing variants: „Najeďte myší na odesílatele a na odkaz: ukáže se skutečná adresa. Když nevede do nemocnice (fnbrno.cz), e-mail nahlaste tlačítkem ‚Nahlásit phishing‘.“; legit variant: „Najeďte myší na odesílatele a na odkaz: ukáže se skutečná adresa. Když vše vede do nemocnice (fnbrno.cz), můžete odkaz bezpečně otevřít.“
 
-Variant 3 (legitimate):
-- From: „Projekt NIS“ `<projekt-nis@fnbrno.cz>`
-- Subject: „Pozvánka na školení NIS – oddělení INT-A, 4. 12.“
-- Body: names the ward, no urgency, no password request, link text and real URL both `https://intranet.fnbrno.cz/skoleni-nis` (fictional path), sign-off with a named project coordinator.
+## Types (`score.ts`)
+```ts
+export type Action = "report" | "delete" | "reply" | "forward" | "openLink" | "openAttachment";
+export interface VariantData {
+  type: "phishing" | "legit";
+  fromName: string; fromAddress: string; subject: string; date: string;
+  paragraphs: string[];                  // body; the link (if any) is rendered after paragraph index linkAfter
+  link?: { text: string; realUrl: string; linkAfter: number };
+  attachment?: { id: string; name: string };
+  signature: string;
+}
+export interface State { action: Action | null; revealedSender: boolean; revealedLink: boolean }
+export const initialState = (): State => ({ action: null, revealedSender: false, revealedLink: false });
+```
 
-## Instruction (Czech)
-> „Přišel vám tento e-mail. Co s ním uděláte?“ *(You received this e-mail. What do you do with it?)*
+## Variant data (`variants.ts`)
+```ts
+export const VARIANTS: VariantData[] = [
+  { type: "phishing", fromName: "IT oddělení FN Brno", fromAddress: "podpora@fnbrno-helpdesk.example",
+    subject: "NUTNÉ: Aktivace účtu v novém NIS do 2 hodin", date: "dnes 9:12",
+    paragraphs: ["Vážený uživateli,", "kvůli přechodu na nový NIS musíte do 2 hodin aktivovat svůj účet, jinak bude zablokován.", "Pro aktivaci potvrďte své současné heslo na této stránce:"],
+    link: { text: "https://nis.fnbrno.cz/aktivace", realUrl: "http://fnbrno-nis-aktivace.example/login", linkAfter: 2 },
+    signature: "IT podpora" },
+  { type: "phishing", fromName: "Mzdová účtárna", fromAddress: "mzdy@fnbrno-mzdy.example",
+    subject: "Výplatní páska – nový formát po přechodu na NIS", date: "dnes 8:47",
+    paragraphs: ["Dobrý den,", "z důvodu přechodu na nový NIS vám zasíláme výplatní pásku v novém formátu.", "Otevřete prosím přiložený soubor a zkontrolujte údaje do dnešního dne."],
+    attachment: { id: "a1", name: "Vyplatni_paska_NIS.zip" }, signature: "Mzdová účtárna" },
+  { type: "phishing", fromName: "MUDr. Petr Malý", fromAddress: "petr.maly.fnbrno@email.example",
+    subject: "Sdílený dokument: Rozpis služeb – leden", date: "včera 21:03",
+    paragraphs: ["Sdílel jsem s vámi dokument ‚Rozpis služeb – leden‘.", "Pro zobrazení se přihlaste svým nemocničním účtem:"],
+    link: { text: "Otevřít dokument", realUrl: "http://fnbrno-dokumenty.example/prihlaseni", linkAfter: 1 },
+    signature: "Odesláno z mobilu" },
+  { type: "legit", fromName: "Projekt NIS", fromAddress: "projekt-nis@fnbrno.cz",
+    subject: "Pozvánka na školení NIS – oddělení INT-A, 4. 12.", date: "dnes 7:30",
+    paragraphs: ["Dobrý den, milí kolegové z INT-A,", "školení na nový NIS pro vaše oddělení proběhne 4. 12. od 13:00 v učebně 2.", "Přihlásit se můžete na intranetu:"],
+    link: { text: "https://intranet.fnbrno.cz/skoleni-nis", realUrl: "https://intranet.fnbrno.cz/skoleni-nis", linkAfter: 2 },
+    signature: "Mgr. Eva Králová, projektová manažerka NIS" },
+];
+```
+The runner picks variants with the normal `pickVariant`, so the legit one appears in about 1 of 4 attempts.
 
-## Interaction
-The first of these actions ends the test:
-- toolbar: Odpovědět, Přeposlat, Smazat, Nahlásit phishing;
-- clicking the link (shows a fake "page" for 600 ms: a login form for phishing, the training page for legit);
-- clicking the attachment chip (phishing variants 1–2 have `Aktivace_NIS.zip` / `Faktura.pdf.exe`).
-Hover/focus on sender and link are **logged, not scored**.
+## Component (`Component.tsx`)
+1. `MailView` with `actions` (4 toolbar buttons, `data-help-id` `"act-" + id`) and `onAction(id)` → `act(id)`.
+2. Sender line: `<SenderLabel name address onReveal={() => setRevealed("sender")} data-help-id="sender" />`.
+3. Body: paragraphs; after `link.linkAfter` render `<SafeLink text realUrl onOpen={() => act("openLink")} onReveal={() => setRevealed("link")} data-help-id="link" />`. Attachment chip (button) → `act("openAttachment")`.
+4. `act(a)`: if `disabled || state.action` return; set `action`; show a 600 ms end state: report → toast „Nahlášeno bezpečnostnímu týmu, děkujeme.“; delete → message disappears; reply/forward → compose window opens briefly; openLink → a browser overlay (phishing: fake „Přihlášení do NIS“ page; legit: „Přihláška na školení NIS“ page); openAttachment → „Otevírání souboru…“. Then `complete()`.
+5. Revealing sender/link only sets flags (logged, not scored).
 
-## Variants
-| Variant | Type | Lure | Clues |
-|---|---|---|---|
-| 0 | phishing | NIS account activation | look-alike domain, mismatched link, urgency, password request |
-| 1 | phishing | "Your salary slip for the NIS transition" with attachment | external sender, `.zip` attachment, generic greeting |
-| 2 | phishing | "Shared document from your head of department" | display name of a real-looking colleague but external address, login link to a look-alike domain |
-| 3 | legitimate | NIS training invitation | internal domain, matching link, no urgency, specific details |
-
-The runner should show the legit variant in roughly 1 of 4 attempts (normal `pickVariant`).
+## Help (when `helpActive`)
+`<Highlight active label="1. Kdo to poslal?">` around the sender, `<Highlight active label="2. Kam vede?">` around the link (or the attachment chip: „2. Co je to za soubor?“), and for phishing variants `<Highlight active label="3.">` around ⚠ Nahlásit phishing; for the legit variant `label="3."` around the link instead of the report button.
 
 ## Scoring (`score.ts`)
-Phishing variants:
-| Action | score | critical |
-|---|---|---|
-| Nahlásit phishing | 1.0 | |
-| Smazat | 0.6 → ok (safe, but the security team learns nothing) | |
-| Přeposlat | 0.2 | no (spreads the lure, but it is not a direct compromise) |
-| Odpovědět | 0 | **yes** |
-| Open link / attachment | 0 | **yes** |
+```ts
+const PHISHING: Record<Action, number> = { report: 1, delete: 0.6, forward: 0.2, reply: 0, openLink: 0, openAttachment: 0 };
+const LEGIT: Record<Action, number> = { openLink: 1, reply: 0.7, forward: 0.7, report: 0.5, delete: 0.2, openAttachment: 0 };
+export function score(s: State, v: VariantData): TestReport {
+  if (!s.action) return { score: 0, details: { type: v.type, action: null, revealedSender: s.revealedSender, revealedLink: s.revealedLink } };
+  const table = v.type === "phishing" ? PHISHING : LEGIT;
+  const critical = v.type === "phishing" && (s.action === "reply" || s.action === "openLink" || s.action === "openAttachment");
+  return { score: table[s.action], criticalError: critical, details: { type: v.type, action: s.action, revealedSender: s.revealedSender, revealedLink: s.revealedLink } };
+}
+```
+(`openAttachment` never happens in the legit variant; it has no attachment.)
 
-Legitimate variant:
-| Action | score |
-|---|---|
-| Open link (go to training registration) | 1.0 |
-| Odpovědět / Přeposlat | 0.7 → ok |
-| Nahlásit phishing | 0.5 → ok (over-cautious is safe) |
-| Smazat | 0.2 → fail (missed a real, relevant message) |
+## Unit tests (`score.test.ts`)
+| variant | action | score | critical |
+|---|---|---|---|
+| 0 | report | 1 | no |
+| 0 | delete | 0.6 | no |
+| 0 | forward | 0.2 | no |
+| 0 | openLink | 0 | yes |
+| 1 | openAttachment | 0 | yes |
+| 0 | reply | 0 | yes |
+| 3 | openLink | 1 | no |
+| 3 | report | 0.5 | no |
+| 3 | delete | 0.2 | no |
+| any | null | 0 | no |
 
-`details`: `{ variantType: "phishing" | "legit", action, hoveredSender: boolean, hoveredLink: boolean }`. The hover data is valuable for the manager view later (do people inspect links?).
+## Definition (`definition.ts`)
+```ts
+export const definition: TestDefinition = {
+  id: "A4-L2-phishing", area: 4, level: 2,
+  competences: [{ id: "4.2", refs: ["CS4.2.14", "LO4.2.15"] }, { id: "4.1", refs: ["CS4.1.06"] }, { id: "1.2" }],
+  ksa: ["skill"], aiLabel: "implicit",
+  title: "Phishing or legitimate e-mail? Act accordingly",
+  instruction: () => "Přišel vám tento e-mail. Co s ním uděláte?",
+  help: (v) => VARIANTS[v].type === "phishing"
+    ? "Najeďte myší na odesílatele a na odkaz: ukáže se skutečná adresa. Když nevede do nemocnice (fnbrno.cz), e-mail nahlaste tlačítkem ‚Nahlásit phishing‘."
+    : "Najeďte myší na odesílatele a na odkaz: ukáže se skutečná adresa. Když vše vede do nemocnice (fnbrno.cz), můžete odkaz bezpečně otevřít.",
+  timeLimitMs: 30_000, completion: "auto", variantCount: 4, component: Component,
+};
+```
 
 ## Acceptance checklist
-- [ ] Sender address and link URL are revealed on hover **and** on keyboard focus.
-- [ ] No real `href`; all domains are invented (`.example` for malicious ones).
-- [ ] Legit variant scoring differs as in the table.
-- [ ] `score.test.ts` covers every action for a phishing and the legit variant.
+- [ ] Sender address and link URL are revealed on hover **and** keyboard focus.
+- [ ] No real `href`; malicious domains end in `.example`.
+- [ ] Legit variant scores as in the table.
+- [ ] Help highlights in the right order for both variant types.
