@@ -1,30 +1,39 @@
 # Our challenge
 
-**Status:** NOT CHOSEN YET
+**Status:** CHOSEN — 02 Digital Ready (FN Brno), 2026-11-27
 
 Single source of truth for what we are building and how it is judged. Fill in the official part as soon as the challenge is picked; `/judge` scores against it.
 
 ## Official (copy from the brief / organizers, verbatim where possible)
 
-- **Challenge name:**
-- **Zadavatel (owner) and contact mentor:**
-- **Problem statement:**
-- **Provided data / APIs / access:**
-- **Required deliverables:** (repo? demo? slides? video?)
-- **Submission deadline and format:**
-- **Pitch length and format:**
-- **Judging criteria and weights:**
-- **Side challenges we also target:** (e.g. InterSystems — see `docs/hackathon.md`)
+- **Challenge name:** 02 Digital Ready
+- **Zadavatel (owner) and contact mentor:** Fakultní nemocnice Brno · mentor: TODO
+- **Problem statement (verbatim):**
+  > FN Brno připravuje nový nemocniční informační systém a jeho úspěch stojí i na tom, jak jsou na změnu připravení lidé. Sestra s 24 lety praxe, mladý lékař i administrativa potřebují úplně jinou podporu. Postavte prototyp, který zaměstnanci přes krátké interaktivní posouzení z praktických situací ukáže profil jeho připravenosti (digitální kompetence, postoj ke změně, zapojení do projektu, připravenost na nový NIS) a doporučí vzdělávání na míru podle role. Posouzení jde opakovat a sledovat posun v čase. Vedení dostane agregovaný přehled pracovišť, která potřebují víc podpory — bez stigmatizace jednotlivců a s ohledem na soukromí. Inspirací může být model EMRAM, vítaná je gamifikace nebo krátké výukové moduly.
+- **Provided data / APIs / access:** TODO (ask the owner)
+- **Required deliverables:** TODO
+- **Submission deadline and format:** TODO
+- **Pitch length and format:** TODO
+- **Judging criteria and weights:** TODO
+- **Side challenges we also target:** undecided (InterSystems — see `docs/hackathon.md`)
 
 ## Our take
 
-- **Problem in one sentence:**
-- **Target user** (who exactly: nurse, doctor, patient, admin?):
-- **Solution in one sentence:**
-- **Demo flow** (the 60–90 s the jury sees, step by step):
+- **Problem in one sentence:** A new NIS fails if staff are not ready, and today nobody knows who needs what kind of help before go-live.
+- **Target user:** every FN Brno employee who will use the NIS (nurses, doctors, admin staff); secondary user: department heads and the NIS project team.
+- **Solution in one sentence:** A 5-minute, game-like assessment of practical hospital situations, mapped to the EU DigComp 3.0 framework, that gives each employee a readiness profile and role-specific training, and gives management a privacy-safe heat map of departments that need support.
+- **Demo flow:** TODO (draft: nurse opens app → Level 0 passes → 10 quick tasks in a mock NIS → readiness pulse → profile + 3 recommendations → switch to manager view → department heat map, small groups suppressed → retake shows progress).
 - **MVP must-haves:**
-- **Nice-to-haves:**
-- **Out of scope** (decided, with reason):
+  - Level 0 gate (first attempt only) that routes non-users to in-person onboarding.
+  - ~10 interactive tasks, 2 per DigComp area, adaptive Basic/Intermediate/Advanced.
+  - Short readiness pulse (attitude to change, project involvement, NIS readiness).
+  - Employee profile per area + max 3 role-based recommendations.
+  - Manager dashboard: aggregates per department × role, minimum group size 5.
+  - Retake with change over time.
+- **Nice-to-haves:** micro-learning modules in-app, EMRAM-style department stages, badges, task variants generator.
+- **Out of scope** (decided, with reason): Highly advanced DigComp level (cannot be measured in 5 min); individual results for managers (privacy and anti-stigma requirement in the brief).
+
+Design rules for the assessment live in `.claude/agents/assessment-designer.md`; the DigComp summary in `docs/reference/digcomp-3.0.md`.
 
 ## How to run
 
