@@ -12,11 +12,35 @@ npm run dev     # http://localhost:3000
 
 `.env` is optional: without it the DB is `web/dev.db`. To change it, `cp .env.example .env`.
 
+## Try it
+
+| What | Where |
+|---|---|
+| Employee flow | http://localhost:3000, code `DEMO01` … `DEMO05` (each `npm run db:seed` makes them fresh again) |
+| Admin (codes + aggregates) | http://localhost:3000/admin, password `digitalready` in dev, or `ADMIN_PASSWORD` from `.env` (required in production) |
+
+## Where things live
+
+| Path | What |
+|---|---|
+| `src/app/` | Screens: `/` code, `/check` Level 0, `/workplace`, `/assessment`, `/results`, `/courses`, `/privacy`, `/admin` |
+| `src/app/actions.ts` | Server actions for the employee flow (every one re-reads the session) |
+| `src/lib/session.ts` | Session cookie and flow routing: which step a participant may see |
+| `src/lib/config.ts` | Thresholds: Level 0 time limit, 10-minute cap, `MIN_GROUP_SIZE`, code alphabet |
+| `src/lib/aggregate.ts` | Admin aggregation with small-group suppression (pure) |
+| `src/assessment/plan.ts` | Task specs in an attempt. **Add real tasks here** |
+| `src/assessment/task-components.tsx` | Mechanic → React component. **Register task UIs here** |
+| `src/assessment/scoring.ts` | Answers → area levels (pure, P6) |
+| `src/assessment/courses.ts` | Course catalogue and recommendations (placeholders) |
+| `src/components/ui.tsx` | Shared UI building blocks; design tokens are in `src/app/globals.css` |
+
+A task component gets `{ spec, onComplete }` and calls `onComplete({ outcome, durationMs })` once. The runner saves each answer, so an attempt resumes after a reload.
+
 ## Database
 
 | Command | What it does |
 |---|---|
-| `npm run db:migrate` | After editing `prisma/schema.prisma`: create and apply a migration |
+| `npm run db:migrate` | After editing `prisma/schema.prisma`: create and apply a migration, regenerate the client |
 | `npm run db:seed` | Insert or update the synthetic seed data |
 | `npm run db:reset` | Drop the DB, re-apply migrations, re-seed |
 | `npm run db:studio` | Browse the data in Prisma Studio |
@@ -29,6 +53,8 @@ The client is generated into `src/generated/prisma` (git-ignored). Import the sh
 - **Next.js 16 has breaking changes**, see `AGENTS.md`. Read `node_modules/next/dist/docs/` before using an API you remember from older versions.
 - `cacheComponents` is on. A server component that reads the DB must `await connection()` (from `next/server`) before the query and be wrapped in `<Suspense>`; otherwise the synchronous SQLite driver runs the query at build time and the page shows stale data. See `src/app/page.tsx`.
 - **Prisma 7, not 8.** `npm i prisma` currently installs an 8.0 release candidate, which has no SQLite support. Keep `prisma`, `@prisma/client` and `@prisma/adapter-better-sqlite3` pinned to the same 7.x version.
-- `Department` in the schema is only an example model; replace it with the real data model.
+- Prisma 7's `migrate dev` no longer regenerates the client; `npm run db:migrate` does both.
+- Reading cookies needs a `<Suspense>` boundary too: pages keep a static shell and put the session-dependent part in an async component inside `<Suspense>` (see `src/app/results/page.tsx`).
+- Privacy and UI rules for every change: root `CLAUDE.md`.
 - Assessment rules (scoring, privacy, Level 0): `../.claude/agents/assessment-designer.md`.
 - Synthetic data only; no real names or personal numbers in the schema or seed.

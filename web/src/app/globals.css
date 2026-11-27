@@ -1,26 +1,70 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+  Design tokens. Rules: "UI principles" in the root CLAUDE.md.
+  Calm, warm and adult: off-white paper, near-black ink, one teal accent.
+  All text pairs meet WCAG AA (body ink 15:1, muted ink 5.9:1, white on accent 6.1:1).
+*/
+@theme {
+  --color-canvas: #f6f5f1; /* page background, warm off-white */
+  --color-surface: #ffffff; /* cards, inputs */
+  --color-ink: #1d1d1f; /* primary text */
+  --color-ink-muted: #5e5e66; /* secondary text */
+  --color-line: #e3e1da; /* decorative borders */
+  --color-line-strong: #8a8880; /* input borders (3:1 non-text contrast) */
+  --color-accent: #0e6e67; /* primary actions */
+  --color-accent-strong: #0a5953; /* hover / pressed */
+  --color-accent-soft: #e4f1ee; /* selected rows, soft highlights */
+  --color-ok: #1e6b43;
+  --color-ok-soft: #e6f3ea;
+  --color-attention: #8a4b0f;
+  --color-attention-soft: #fbf0e2;
+  /* Admin table: one-hue sequential tint, more people needing support = deeper. */
+  --color-need-1: #eef6f4;
+  --color-need-2: #dceeea;
+  --color-need-3: #c5e3dd;
+
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+/* In the base layer so component utilities (e.g. the input focus halo) can override it. */
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: light;
+    /* 18px base: everything in rem scales with it, readable for every age. */
+    font-size: 112.5%;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+
+  /* One clear, high-contrast focus ring for keyboard users everywhere. */
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body {
+    background: white;
+  }
+  .no-print {
+    display: none !important;
+  }
 }
