@@ -92,7 +92,7 @@ export const AREA_GUIDE: Record<AreaId, AreaGuide> = {
       },
     ],
     actionsCs: [
-      "Nacvičit šablony, které budou v NIS (předávka podle SBAR, zápis z porady), na příkladech z vlastního pracoviště.",
+      "Nacvičit přenášení textu mezi dokumenty (kopírovat, vložit na správné místo) a práci s tabulkami na příkladech z vlastního pracoviště.",
       "Pro začínající: 15 minut základních úprav (tučné písmo, vložit text, uložit) s kolegou vedle sebe.",
       "Pro pokročilejší: ukázat, jak rutinu udělá počítač, například pravidla v poště.",
     ],

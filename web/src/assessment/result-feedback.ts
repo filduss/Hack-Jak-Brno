@@ -81,9 +81,9 @@ export const AREA_INFO: Record<AreaId, AreaInfo> = {
     aboutCs: "Napsat a upravit dokument, vyplnit formulář a nechat počítač dělat rutinu za vás.",
     nextCs: {
       below_basic: "Zkuste s kolegou otevřít dokument, změnit v něm slovo a uložit ho.",
-      basic: "Procvičte formuláře a šablony: každá informace má své pole (třeba SBAR při předávce).",
+      basic: "Procvičte kopírování a vkládání: z e-mailu do zprávy, každý text na správné místo.",
       intermediate: "Zkuste si nechat rutinu udělat počítačem, třeba pravidlem, které třídí e-maily.",
-      advanced: "Všímejte si, aby grafy a tabulky ukazovaly data poctivě a srozumitelně.",
+      advanced: "Vyzkoušejte v tabulkách podmíněné formátování: hodnoty mimo normu se pak zvýrazní samy.",
       highly_advanced: "Sdílejte s kolegy, jak tvořit přehledné a přístupné dokumenty.",
     },
   },
@@ -166,12 +166,11 @@ export const TASK_INFO: Record<string, TaskInfo> = {
     situationCs: same("Zvýraznit důležité slovo v dokumentu a uložit"),
     tipCs: same("Dvakrát klikněte na slovo, pak na tlačítko B a nakonec na Uložit."),
   },
-  "A3-L2-structured-handover": {
-    situationCs: (r) => (clinical(r) ? "Vyplnit předávku podle SBAR" : "Vyplnit zápis z porady"),
-    tipCs: (r) =>
-      clinical(r)
-        ? "S = co se děje teď, B = co bylo předtím, A = co si o tom myslíte, R = co potřebujete od kolegy."
-        : "Téma = o čem se jednalo, Co zaznělo = informace a názory, Rozhodnutí = na čem jste se shodli, Úkol = kdo co do kdy.",
+  "A3-L2-insert-from-mail": {
+    situationCs: (r) => (clinical(r) ? "Doplnit do zprávy závěr a doporučení z e-mailu" : "Doplnit do dokumentu části z e-mailu"),
+    tipCs: same(
+      "Klikněte na odstavec, zkopírujte ho (Ctrl+C), klikněte do prázdné části dokumentu a vložte (Ctrl+V). Nadpis části napoví, co do ní patří.",
+    ),
   },
   "A3-L3-mail-rule": {
     situationCs: same("Nastavit pravidlo, které samo třídí e-maily"),
@@ -179,10 +178,10 @@ export const TASK_INFO: Record<string, TaskInfo> = {
       "Nejdřív podmínky (od koho, jaký předmět), pak akce (barva, složka, upozornění). Náhled ukáže, co pravidlo zachytí.",
     ),
   },
-  "A3-L4-fix-chart": {
-    situationCs: same("Opravit zavádějící graf pro vedení"),
+  "A3-L4-conditional-format": {
+    situationCs: same("Nastavit v tabulce, aby se hodnoty mimo normu zvýraznily samy"),
     tipCs: same(
-      "Osa Y od nuly, měsíce popořadě, titulek podle dat. Vývoj v čase ukažte sloupci nebo čarou, ne koláčem.",
+      "Označte celý sloupec (klikněte na jeho písmeno), pak Podmíněné formátování → Větší než / Menší než a zadejte hranici. Ruční barva se při změně čísel nepřizpůsobí.",
     ),
   },
   "A4-L1-lock-screen": {
@@ -197,10 +196,10 @@ export const TASK_INFO: Record<string, TaskInfo> = {
       "Najeďte myší na odesílatele a odkaz, ukáže se skutečná adresa. Když nevede do nemocnice, e-mail nahlaste.",
     ),
   },
-  "A4-L3-secure-send": {
-    situationCs: same("Zkontrolovat e-mail s údaji pacienta před odesláním"),
+  "A4-L3-review-mail": {
+    situationCs: same("Zkontrolovat e-mail kolegyně s údaji pacienta před odesláním"),
     tipCs: same(
-      "Zkontrolujte adresáta (pracovní adresa), kopii, přílohu (jen tento pacient) a šifrování mimo nemocnici.",
+      "Projděte adresáta (pracovní adresa), kopii, předmět a text (jen tento pacient, bez rodného čísla), přílohy a šifrování mimo nemocnici.",
     ),
   },
   "A4-L4-mfa-vishing": {
@@ -209,9 +208,11 @@ export const TASK_INFO: Record<string, TaskInfo> = {
       "Přihlášení, které jste nezačali, odmítněte. Nahlaste to IT bezpečnosti a změňte heslo. Kód nikomu nedávejte.",
     ),
   },
-  "A5-L1-printer-offline": {
-    situationCs: same("Vytisknout zprávu, když tiskárna nejde"),
-    tipCs: same("Rozbalte seznam tiskáren, vyberte tu, která je „připravená“, a klikněte Tisknout."),
+  "A5-L1-print-queue": {
+    situationCs: same("Vytisknout dokument, když se zasekne fronta tisku"),
+    tipCs: same(
+      "Když se po Tisknout nic nevytiskne, otevřete frontu tisku. Úlohu, která hlásí chybu, vyberte a zrušte, váš dokument pak projde.",
+    ),
   },
   "A5-L2-adjust-setting": {
     situationCs: same("Upravit počítač podle potřeby kolegyně"),

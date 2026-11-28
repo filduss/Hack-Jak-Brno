@@ -28,12 +28,12 @@ import { VARIANTS as A2L2 } from "./tests/a2-l2-choose-channel/variants";
 import { VARIANTS as A2L3 } from "./tests/a2-l3-meeting-settings/variants";
 import { VARIANTS as A2L4 } from "./tests/a2-l4-share-permissions/variants";
 import { VARIANTS as A3L1 } from "./tests/a3-l1-bold-allergy/variants";
-import { getVariant as a3l2Variant } from "./tests/a3-l2-structured-handover/variants";
+import { getVariant as a3l2Variant } from "./tests/a3-l2-insert-from-mail/variants";
 import { VARIANTS as A3L3 } from "./tests/a3-l3-mail-rule/variants";
-import { VARIANTS as A3L4 } from "./tests/a3-l4-fix-chart/variants";
+import { getVariant as a3l4Variant } from "./tests/a3-l4-conditional-format/variants";
 import { VARIANTS as A4L2 } from "./tests/a4-l2-phishing/variants";
-import { VARIANTS as A4L3 } from "./tests/a4-l3-secure-send/variants";
-import { VARIANTS as A5L1 } from "./tests/a5-l1-printer-offline/variants";
+import { VARIANTS as A4L3 } from "./tests/a4-l3-review-mail/variants";
+import { getVariant as a5l1Variant } from "./tests/a5-l1-print-queue/variants";
 import { VARIANTS as A5L2 } from "./tests/a5-l2-adjust-setting/variants";
 import { VARIANTS as A5L3 } from "./tests/a5-l3-nis-wont-load/variants";
 import { VARIANTS as A5L4 } from "./tests/a5-l4-assistive-match/variants";
@@ -41,8 +41,7 @@ import { KIND as MFA_KIND, LABELS as MFA_LABELS, type OptionId } from "./tests/a
 import type { Channel } from "./tests/a2-l2-choose-channel/score";
 import type { Perm, Expiry } from "./tests/a2-l4-share-permissions/score";
 import type { Condition, Actions } from "./tests/a3-l3-mail-rule/score";
-import type { Problem as ChartProblem, Settings as ChartSettings } from "./tests/a3-l4-fix-chart/score";
-import type { Problem as SendProblem } from "./tests/a4-l3-secure-send/score";
+import { fmt as cfFmt, OP_CS, type Rule as CfRule } from "./tests/a3-l4-conditional-format/score";
 import type { ActionId as LockAction } from "./tests/a4-l1-lock-screen/score";
 import type { Action as MailAction } from "./tests/a4-l2-phishing/score";
 import type { Settings as DisplaySettings } from "./tests/a5-l2-adjust-setting/score";
@@ -260,15 +259,19 @@ const EXPLAIN: Record<string, Explainer> = {
     return out;
   },
 
-  "A3-L2-structured-handover": (r, d) => {
+  "A3-L2-insert-from-mail": (r, d) => {
     const v = a3l2Variant(r.variant, r.role);
     const placement = (d.placement ?? {}) as Record<string, string | null>;
-    const label = (id: string | null | undefined) => v.fields.find((f) => f.id === id)?.label ?? "nezařazeno";
-    return v.snippets.map((s) =>
-      placement[s.id] === s.field
-        ? ok(`${q(s.text)} → ${label(s.field)}.`)
-        : todo(`${q(s.text)} → ${label(placement[s.id])}. Patří do ${label(s.field)}.`),
-    );
+    const para = (id: string | null | undefined) => v.paragraphs.find((p) => p.id === id);
+    return v.sections
+      .filter((sec) => sec.text === undefined)
+      .map((sec) => {
+        const want = v.paragraphs.find((p) => p.slot === sec.id)!;
+        const got = para(placement[sec.id]);
+        if (got?.id === want.id) return ok(`${sec.heading}: vložili jste ${q(want.text)}`);
+        if (!got) return todo(`${sec.heading} zůstalo prázdné. Patřilo sem ${q(want.text)}`);
+        return todo(`${sec.heading}: vložili jste ${q(got.text)} Patřilo sem ${q(want.text)}`);
+      });
   },
 
   "A3-L3-mail-rule": (r, d) => {
@@ -306,22 +309,17 @@ const EXPLAIN: Record<string, Explainer> = {
     return out;
   },
 
-  "A3-L4-fix-chart": (r, d) => {
-    const v = A3L4[r.variant];
-    const remaining = Array.isArray(d.remaining) ? (d.remaining as ChartProblem[]) : [];
-    const LABEL: Record<ChartProblem, string> = {
-      truncatedAxis: "osa Y od nuly",
-      pieTimeSeries: "vývoj v čase jako sloupce nebo čára, ne koláč",
-      unsortedTime: "měsíce popořadě",
-      wrongTitle: `titulek s rokem ${v.correctYear}`,
-    };
-    const out: Check[] = v.problems.map((p) =>
-      remaining.includes(p) ? todo(`Ještě zbývá opravit: ${LABEL[p]}.`) : ok(`Opraveno: ${LABEL[p]}.`),
-    );
-    for (const p of remaining.filter((x) => !v.problems.includes(x)))
-      out.push(todo(`Nově se objevilo: ${LABEL[p]} neplatí. Výsledek to snižuje.`));
-    const fin = d.final as ChartSettings | undefined;
-    if (fin?.title) out.push(info(`Váš titulek: ${q(fin.title)}.`));
+  "A3-L4-conditional-format": (r, d) => {
+    const v = a3l4Variant(r.variant, r.role);
+    const want = `${OP_CS[v.op].replace("…", "").toLowerCase()} ${cfFmt(v.threshold)}`;
+    const rule = d.rule as CfRule | null | undefined;
+    const out: Check[] = [];
+    if (d.highlightedOk && d.rangeOk) out.push(ok(`Pravidlo zvýrazní hodnoty ${want} v celém sloupci ${q(v.headers.C)} samo, i u nových čísel.`));
+    else if (d.highlightedOk) out.push(partly(`Zvýraznily se správné buňky, ale pravidlo nepokrývá celý sloupec ${q(v.headers.C)}. Nová čísla by se nezvýraznila.`));
+    else if (rule) out.push(todo(`Pravidlo zvýraznilo jiné buňky. Hledali jsme hodnoty ${want} ve sloupci ${q(v.headers.C)}.`));
+    else out.push(todo(`Podmíněné formátování nevzniklo. Hledali jsme hodnoty ${want} ve sloupci ${q(v.headers.C)}.`));
+    if (Number(d.manualFill) > 0)
+      out.push(info("Buňky jste obarvili i ručně. Ruční barva se ale při změně čísel nepřizpůsobí, proto je lepší podmíněné formátování."));
     return out;
   },
 
@@ -358,25 +356,15 @@ const EXPLAIN: Record<string, Explainer> = {
     return [todo(`${intro} Neudělali jste s ním nic. Odkaz šel bezpečně otevřít.`)];
   },
 
-  "A4-L3-secure-send": (r, d) => {
+  "A4-L3-review-mail": (r, d) => {
     const v = A4L3[r.variant];
-    const remaining = Array.isArray(d.remaining) ? (d.remaining as SendProblem[]) : [];
-    const correct = v.addressBook.find((x) => x.kind === "correct")?.label ?? "";
-    const single = v.files.find((f) => f.kind === "single")?.name ?? "";
-    const LABEL: Record<SendProblem, string> = {
-      badRecipient: `adresát je pracovní adresa ${correct}`,
-      ccRelative: "v kopii není nikdo mimo nemocnici",
-      wrongAttachment: `příloha je jen ${single}`,
-      notEncrypted: "šifrování je zapnuté",
-      idInSubject: "v předmětu není rodné číslo",
-    };
-    const out: Check[] = v.problems.map((p) =>
-      remaining.includes(p) ? todo(`Ještě nebylo opraveno: ${LABEL[p]}.`) : ok(`Opraveno: ${LABEL[p]}.`),
-    );
-    for (const p of remaining.filter((x) => !v.problems.includes(x)))
-      out.push(todo(`Nově neplatí: ${LABEL[p]}.`));
-    if (r.criticalError) out.push(todo("E-mail s údaji pacienta odešel tak, že by je mohl vidět někdo mimo nemocnici."));
-    else if (!d.sent) out.push(info("E-mail jste neodeslali. Hodnotí se, jak byl připravený."));
+    const marked = Array.isArray(d.marked) ? (d.marked as string[]) : [];
+    const out: Check[] = [];
+    for (const p of v.parts) {
+      if (p.problem && marked.includes(p.id)) out.push(ok(`Odhalili jste: ${q(p.text)}. ${p.why}`));
+      else if (p.problem) out.push(todo(`Zůstalo neoznačené: ${q(p.text)}. ${p.why}`));
+      else if (marked.includes(p.id)) out.push(partly(`Označili jste ${q(p.text)}, to je ale v pořádku. ${p.why}`));
+    }
     return out;
   },
 
@@ -394,16 +382,15 @@ const EXPLAIN: Record<string, Explainer> = {
     return out;
   },
 
-  "A5-L1-printer-offline": (r, d) => {
-    const v = A5L1[r.variant];
-    const online = v.printers.find((p) => p.kind === "online")?.name ?? "";
+  "A5-L1-print-queue": (r, d) => {
+    const v = a5l1Variant(r.variant, r.role);
     const out: Check[] = [];
-    if (d.result === "printed") out.push(ok(`Vybrali jste připravenou tiskárnu ${q(online)} a zpráva se vytiskla.`));
-    else if (d.result === "pdf") out.push(partly(`Zprávu jste uložili jako PDF. Papír ale v ruce nemáte. Připravená byla ${q(online)}.`));
-    else if (d.result === "fax") out.push(todo(`Zpráva odešla faxem místo tisku. Připravená byla ${q(online)}.`));
-    else out.push(todo(`Zpráva se nevytiskla. Připravená byla tiskárna ${q(online)}.`));
-    const retries = Number(d.offlineRetries) || 0;
-    if (retries > 0) out.push(info(`Tisk na nedostupnou tiskárnu jste zkusili ${retries}×. Výsledek to nesnižuje, jen to stojí čas.`));
+    if (d.printed) out.push(ok(`Zrušili jste zaseknutou úlohu ${q(v.stuck.name)} a dokument se vytiskl.`));
+    else if (Number(d.prints) > 0)
+      out.push(todo(`Dokument zůstal ve frontě. Tisk blokovala zaseknutá úloha ${q(v.stuck.name)}, stačilo ji ve frontě tisku zrušit.`));
+    else out.push(todo("Dokument jste do tisku neposlali. Tisk najdete v menu Soubor, na tlačítku Tisk nebo pod klávesami Ctrl+P."));
+    if (Number(d.restarts) > 0) out.push(info("Restartování zaseknuté úlohy nepomohlo, úloha se znovu zasekla. Pomůže ji zrušit."));
+    if (Number(d.cancelledAll) > 0) out.push(info("Zrušení všech dokumentů odstranilo i ten váš, a tak jste ho museli poslat znovu."));
     return out;
   },
 

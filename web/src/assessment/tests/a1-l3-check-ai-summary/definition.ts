@@ -10,9 +10,9 @@ export const definition: TestDefinition = {
   ksa: ["skill"],
   aiLabel: "explicit",
   title: "Spot the errors in an AI-generated lab summary",
-  instruction: () => "Označte věty ze shrnutí, které nesouhlasí s tabulkou.",
-  hint: () => "Shrnutí napsal asistent AI. Pak klikněte Hotovo.",
-  help: () => "Porovnejte každou větu s řádkem v tabulce. Ukazujeme vám řádky, na které se vyplatí podívat. Nakonec klikněte Hotovo.",
+  instruction: () => "Shrnutí výsledků napsala umělá inteligence. Označte věty, které nesouhlasí s tabulkou.",
+  hint: () => "AI se může mýlit. Až budete mít vše označené, klikněte Hotovo.",
+  help: () => "Porovnejte každou větu od AI s řádkem v tabulce. Ukazujeme vám řádky, na které se vyplatí podívat. Nakonec klikněte Hotovo.",
   helpAfterMs: 25_000,
   completion: "button",
   retry: "keep",
@@ -21,7 +21,7 @@ export const definition: TestDefinition = {
   component: Component,
   mobile: {
     component: MobileComponent,
-    hint: () => "Shrnutí napsal asistent AI. Pak dejte Hotovo.",
-    help: () => "Přepínejte mezi Shrnutím AI a Výsledky, označte nesprávné věty a pak dejte Hotovo.",
+    hint: () => "AI se může mýlit. Až budete mít vše označené, dejte Hotovo.",
+    help: () => "Přepínejte mezi Shrnutím od AI a Výsledky, označte nesprávné věty a pak dejte Hotovo.",
   },
 };

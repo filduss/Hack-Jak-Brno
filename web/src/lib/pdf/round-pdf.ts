@@ -53,8 +53,8 @@ const FONT_FILES = [
 ];
 
 function taskLabelCs(taskId: string): string {
-  if (taskId === "A3-L2-structured-handover") {
-    return "Vyplnit strukturovaný formulář (předávka SBAR nebo zápis z porady)";
+  if (taskId === "A3-L2-insert-from-mail") {
+    return "Doplnit do dokumentu části z e-mailu (zpráva nebo oběžník)";
   }
   return TASK_INFO[taskId]?.situationCs("nonmedical") ?? taskId;
 }
