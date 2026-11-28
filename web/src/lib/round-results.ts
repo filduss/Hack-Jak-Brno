@@ -2,6 +2,7 @@
 import { connection } from "next/server";
 import { scoreAreas } from "@/assessment/scoring";
 import { latestPerParticipant, summarizeRound, summarizeWorkplaces, type LatestResult } from "./aggregate";
+import { summarizeReadiness } from "./emram/evaluate";
 import { prisma } from "./prisma";
 import { roundStatus, type RoundStatus } from "./rounds";
 
@@ -59,5 +60,20 @@ export async function roundResults(roundId: string) {
       workplaces.sort((a, b) => a.name.localeCompare(b.name, "cs")),
       results,
     ),
+  };
+}
+
+/**
+ * Readiness stages of an ended round (plan: plans/admin-emram.md). Aggregate-only: the output holds
+ * no head counts. Callers must not use it for a round that still runs.
+ */
+export async function roundReadiness(roundId: string) {
+  const [results, workplaces] = await Promise.all([
+    latestResults(roundId),
+    prisma.workplace.findMany({ select: { id: true, name: true } }),
+  ]);
+  return {
+    suppressed: summarizeRound(results).suppressed,
+    ...summarizeReadiness(workplaces.sort((a, b) => a.name.localeCompare(b.name, "cs")), results),
   };
 }

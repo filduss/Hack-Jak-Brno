@@ -140,7 +140,14 @@ async function EndedResults({ round, older }: { round: Round; older: Round[] }) 
         <WorkplaceTable rows={results.workplaces} />
       </Section>
 
-      <p className="mt-10 text-base text-ink-muted">Kód {round.code} už nefunguje.</p>
+      <Link
+        href={`/admin/stages?round=${round.id}`}
+        className="mt-8 inline-flex min-h-11 items-center text-base font-medium text-accent print:hidden"
+      >
+        Stupně připravenosti tohoto průzkumu ›
+      </Link>
+
+      <p className="mt-6 text-base text-ink-muted">Kód {round.code} už nefunguje.</p>
     </>
   );
 }
