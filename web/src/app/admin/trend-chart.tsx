@@ -17,7 +17,7 @@ export function TrendChart({ area, points }: { area: string; points: TrendPoint[
   return (
     <div className="mt-5 grid grid-cols-[2.6rem_1fr] gap-x-2">
       {/* y axis ticks */}
-      <div className="relative h-32" aria-hidden>
+      <div className="relative h-52" aria-hidden>
         {TICKS.map((t) => (
           <span
             key={t}
@@ -30,7 +30,7 @@ export function TrendChart({ area, points }: { area: string; points: TrendPoint[
       </div>
 
       {/* plot */}
-      <div className="relative h-32">
+      <div className="relative h-52">
         {TICKS.map((t) => (
           <div key={t} aria-hidden className="absolute inset-x-0 h-px bg-line" style={{ top: `${100 - t}%` }} />
         ))}
