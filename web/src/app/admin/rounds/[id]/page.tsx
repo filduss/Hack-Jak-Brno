@@ -13,7 +13,7 @@ import { AdminFrame, AdminLogin, AreaMeters, NEED_SUPPORT_EXPLAINED, Section, St
 
 // One survey round. Planned and running: the code and a count. Ended: the aggregated results.
 
-export const metadata: Metadata = { title: "Průzkum · Správa · Digital Ready" };
+export const metadata: Metadata = { title: "Průzkum · Správa · Myška" };
 
 type Round = RoundRow & { status: RoundStatus };
 

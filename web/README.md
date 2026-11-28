@@ -1,4 +1,4 @@
-# Digital Ready — web app
+# Myška — web app
 
 Next.js 16 (React 19, TypeScript, App Router, Tailwind 4) + Prisma 7 + SQLite. One process serves both the UI and the server code that talks to the database.
 

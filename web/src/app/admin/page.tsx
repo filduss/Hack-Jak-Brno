@@ -13,7 +13,7 @@ import { TrendChart } from "./trend-chart";
 // Admin overview: how results change across ended survey rounds. Aggregates only, never a person (P9).
 // Running rounds show only how many people finished; their results appear when they end.
 
-export const metadata: Metadata = { title: "Správa · Digital Ready" };
+export const metadata: Metadata = { title: "Správa · Myška" };
 
 async function Overview() {
   if (!(await isAdmin())) return <AdminLogin />;

@@ -4,7 +4,7 @@ import "./globals.css";
 // System font stack (SF on Apple, Segoe UI on Windows): native, legible, nothing downloaded.
 
 export const metadata: Metadata = {
-  title: "Digital Ready",
+  title: "Myška",
   description: "Krátké posouzení digitálních dovedností pro zaměstnance FN Brno",
 };
 

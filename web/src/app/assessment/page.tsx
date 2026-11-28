@@ -8,7 +8,7 @@ import { PlatformRunner } from "./runner";
 // Step 4: the assessment. The adaptive task engine; tests live in src/assessment/tests.
 // A reload starts the run again (answers are saved together when it ends).
 
-export const metadata: Metadata = { title: "Posouzení · Digital Ready" };
+export const metadata: Metadata = { title: "Posouzení · Myška" };
 
 async function Runner() {
   await requireStep("assessment");

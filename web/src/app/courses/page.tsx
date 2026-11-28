@@ -4,7 +4,7 @@ import { COURSES } from "@/assessment/courses";
 import { Heading, Lead, Screen } from "@/components/ui";
 import { TopBar } from "@/components/top-bar";
 
-export const metadata: Metadata = { title: "Kurzy · Digital Ready" };
+export const metadata: Metadata = { title: "Kurzy · Myška" };
 
 export default function CoursesPage() {
   return (

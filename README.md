@@ -1,6 +1,6 @@
 # Hack-Jak-Brno
 
-Digital Ready: a short digital-skills assessment for FN Brno staff (Hack jak Brno 2026, challenge 02). What we build and why: `docs/challenge.md`.
+Myška: a short digital-skills assessment for FN Brno staff (Hack jak Brno 2026, challenge 02). What we build and why: `docs/challenge.md`.
 
 ## Run it
 

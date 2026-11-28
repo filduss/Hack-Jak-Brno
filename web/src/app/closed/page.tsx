@@ -6,7 +6,7 @@ import { logout } from "../actions";
 
 // The round ended while this person was still in it (before finishing). Nothing more is recorded.
 
-export const metadata: Metadata = { title: "Průzkum skončil · Digital Ready" };
+export const metadata: Metadata = { title: "Průzkum skončil · Myška" };
 
 async function Guard() {
   await requireStep("closed");

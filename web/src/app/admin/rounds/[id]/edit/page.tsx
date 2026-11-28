@@ -7,7 +7,7 @@ import { listRounds } from "@/lib/round-results";
 import { RoundForm } from "../../../forms";
 import { AdminFrame, AdminLogin } from "../../../parts";
 
-export const metadata: Metadata = { title: "Upravit průzkum · Správa · Digital Ready" };
+export const metadata: Metadata = { title: "Upravit průzkum · Správa · Myška" };
 
 async function Edit({ params }: { params: Promise<{ id: string }> }) {
   if (!(await isAdmin())) return <AdminLogin />;

@@ -8,7 +8,7 @@ import { WorkplaceForm } from "./workplace-form";
 
 // Step 3: workplace. Stored on the attempt, used only for aggregated admin views.
 
-export const metadata: Metadata = { title: "Pracoviště · Digital Ready" };
+export const metadata: Metadata = { title: "Pracoviště · Myška" };
 
 async function Form() {
   const participant = await requireStep("workplace");

@@ -13,7 +13,7 @@ import { requireStep } from "@/lib/session";
 // Step 5: the employee's own result (5 areas, plain Czech) and up to 3 courses.
 // Only the employee sees this page; admin sees aggregates only.
 
-export const metadata: Metadata = { title: "Výsledek · Digital Ready" };
+export const metadata: Metadata = { title: "Výsledek · Myška" };
 
 async function Results() {
   const participant = await requireStep("results");

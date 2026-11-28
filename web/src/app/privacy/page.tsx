@@ -5,7 +5,7 @@ import { ButtonLink, Heading, Lead, Screen } from "@/components/ui";
 // TODO(privacy review): controller identity, DPO contact, legal basis and retention period
 // must come from FN Brno before real use. Keep this page true to what the code does.
 
-export const metadata: Metadata = { title: "Ochrana údajů · Digital Ready" };
+export const metadata: Metadata = { title: "Ochrana údajů · Myška" };
 
 const SECTIONS: { title: string; body: string }[] = [
   {

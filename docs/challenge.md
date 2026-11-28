@@ -1,6 +1,7 @@
 # Our challenge
 
 **Status:** CHOSEN — 02 Digital Ready (FN Brno), 2026-11-27
+**Product name:** Myška (logo: `web/src/app/icon.svg`, also `web/public/myska.svg`), 2026-11-28
 
 Single source of truth for what we are building and how it is judged. Fill in the official part as soon as the challenge is picked; `/judge` scores against it.
 

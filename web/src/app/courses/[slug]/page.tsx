@@ -14,7 +14,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/courses/[slug]">): Promise<Metadata> {
   const course = findCourse((await params).slug);
-  return { title: `${course?.titleCs ?? "Kurz"} · Digital Ready` };
+  return { title: `${course?.titleCs ?? "Kurz"} · Myška` };
 }
 
 export default function CoursePage({ params }: PageProps<"/courses/[slug]">) {
