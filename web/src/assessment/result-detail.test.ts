@@ -110,7 +110,7 @@ describe("measureTask", () => {
   });
 
   it("explains skipped and critical", () => {
-    expect(text(recordFor("skipped"))).toContain("Další úkol");
+    expect(text(recordFor("skipped"))).toContain("Přeskočit úkol");
     expect(text(recordFor("critical"))).toContain("rizikový");
   });
 

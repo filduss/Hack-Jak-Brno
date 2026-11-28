@@ -205,7 +205,11 @@ export function TestFrame({
           skip={skip}
           locked={locked}
           hideLeave={hideLeave}
-          actions={definition.completion === "button" && <HotovoButton onClick={complete} disabled={locked} className="w-full px-4" />}
+          actions={
+            definition.completion === "button" && (
+              <HotovoButton onClick={complete} disabled={locked} className="min-h-14 w-full px-4" />
+            )
+          }
         >
           <FrameScaleContext.Provider value={{ scale: 1, frameRef, frame: frameEl }}>
             <div
@@ -279,8 +283,20 @@ export function HotovoButton({ onClick, disabled, className = "" }: { onClick: (
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex min-h-14 items-center justify-center rounded-2xl bg-accent px-10 text-lg font-semibold text-white hover:bg-accent-strong disabled:opacity-40 ${className}`}
+      className={`inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-accent px-8 text-lg font-semibold text-white shadow-[0_2px_8px_rgba(14,110,103,0.24)] transition-all hover:bg-accent-strong active:scale-[0.98] disabled:opacity-40 ${className}`}
     >
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        className="size-5 shrink-0"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M5 13l4 4L19 7" />
+      </svg>
       Hotovo
     </button>
   );

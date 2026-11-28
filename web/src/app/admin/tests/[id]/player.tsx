@@ -16,7 +16,7 @@ const END_REASON: Record<EndReason, string> = {
   solved: "Vyřešeno",
   wrong: "Jiná volba (jeden pokus)",
   critical: "Rizikový krok",
-  skipped: "Přeskočeno (Další úkol)",
+  skipped: "Přeskočeno (Přeskočit úkol)",
 };
 
 const isRole = (v: unknown): v is Role => ROLES.includes(v as Role);

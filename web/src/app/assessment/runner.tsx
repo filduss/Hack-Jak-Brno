@@ -85,8 +85,8 @@ export function PlatformRunner() {
     return (
       <>
         <TopBar />
-        <Screen wide tight>
-          <div className="mx-auto max-w-xl">
+        <Screen center wide tight>
+          <div className="mx-auto w-full max-w-md rounded-3xl border border-line bg-surface px-8 py-9 shadow-[0_8px_30px_rgba(29,29,31,0.05)]">
             <Heading>Ještě chvilku</Heading>
             <FormError>{error}</FormError>
             <Button className="mt-8" onClick={() => last.current && save(last.current)}>
@@ -101,10 +101,17 @@ export function PlatformRunner() {
   return (
     <>
       <TopBar />
-      <Screen wide tight>
-        <p role="status" className="py-24 text-center text-xl text-ink-muted">
-          Ukládám vaše odpovědi…
-        </p>
+      <Screen center wide tight>
+        <div
+          role="status"
+          className="mx-auto my-auto flex w-full max-w-md flex-col items-center gap-4 rounded-3xl border border-line bg-surface px-8 py-10 text-center shadow-[0_8px_30px_rgba(29,29,31,0.05)]"
+        >
+          <span
+            aria-hidden
+            className="size-10 rounded-full border-[3px] border-accent-soft border-t-accent motion-safe:animate-spin"
+          />
+          <p className="text-xl font-medium text-ink">Ukládám vaše odpovědi…</p>
+        </div>
       </Screen>
     </>
   );

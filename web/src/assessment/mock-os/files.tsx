@@ -49,7 +49,7 @@ export function FileTile({
   return (
     <div
       onClick={onClick}
-      className={`flex w-44 flex-col items-center gap-2 rounded-md border p-3 text-center transition-all duration-150 ${
+      className={`flex w-56 flex-col items-center gap-2 rounded-md border p-3.5 text-center transition-all duration-150 ${
         selected
           ? "border-accent bg-accent-soft/75 shadow-sm ring-2 ring-accent/20"
           : "border-line bg-surface shadow-2xs hover:border-line-strong/60 hover:shadow-xs"
@@ -57,7 +57,7 @@ export function FileTile({
       {...rest}
     >
       <FileKindBadge kind={kind} size="lg" />
-      <span className="line-clamp-2 text-sm leading-tight font-medium break-all text-ink">{name}</span>
+      <span className="line-clamp-2 text-sm leading-tight font-medium [overflow-wrap:anywhere] text-ink">{name}</span>
     </div>
   );
 }
