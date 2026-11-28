@@ -20,7 +20,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   { id: "A1-L3-check-ai-summary", area: 1, level: 3, competence: "1.2" },
   { id: "A1-L4-source-triage", area: 1, level: 4, competence: "1.2" },
   { id: "A2-L1-send-file-chat", area: 2, level: 1, competence: "2.2" },
-  { id: "A2-L2-choose-channel", area: 2, level: 2, competence: "2.1" },
+  { id: "A2-L2-reply-all", area: 2, level: 2, competence: "2.1" },
   { id: "A2-L3-meeting-settings", area: 2, level: 3, competence: "2.4" },
   { id: "A2-L4-share-permissions", area: 2, level: 4, competence: "2.2" },
   { id: "A3-L1-bold-allergy", area: 3, level: 1, competence: "3.2" },

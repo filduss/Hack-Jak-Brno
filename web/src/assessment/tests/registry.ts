@@ -7,7 +7,7 @@ import { definition as a3l1 } from "./a3-l1-bold-allergy/definition";
 import { definition as a4l1 } from "./a4-l1-lock-screen/definition";
 import { definition as a5l1 } from "./a5-l1-print-queue/definition";
 import { definition as a1l2 } from "./a1-l2-search-guideline/definition";
-import { definition as a2l2 } from "./a2-l2-choose-channel/definition";
+import { definition as a2l2 } from "./a2-l2-reply-all/definition";
 import { definition as a3l2 } from "./a3-l2-insert-from-mail/definition";
 import { definition as a4l2 } from "./a4-l2-phishing/definition";
 import { definition as a5l2 } from "./a5-l2-adjust-setting/definition";

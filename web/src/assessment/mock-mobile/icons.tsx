@@ -98,3 +98,9 @@ export const ArrowDownIcon = ({ className }: { className?: string }) => (
   <Svg className={className}><path d="M12 5v14" /><path d="M6 13l6 6 6-6" /></Svg>
 );
 
+export const PowerIcon = ({ className }: { className?: string }) => (
+  <Svg className={className}><path d="M12 3v9" /><path d="M6.3 6.3a8 8 0 1 0 11.4 0" /></Svg>
+);
+export const RestartIcon = ({ className }: { className?: string }) => (
+  <Svg className={className}><path d="M20 12a8 8 0 1 1-2.3-5.7" /><path d="M20 4v5h-5" /></Svg>
+);

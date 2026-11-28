@@ -16,6 +16,8 @@
 Shared ward computers left with an open patient record are one of the most common real privacy incidents. Locking the screen is the single most valuable basic habit for the NIS rollout.
 
 ## Screen
+> **Desktop update 2026-11-28:** the desktop view is now a plain Windows-like desktop (folder icons + an open „Poznámky“ window, no patient data, no toast). Its start menu shows only Zamknout · Vypnout · Restartovat (order from `menuOrder`). Instructions no longer mention patients and ask how to keep the computer protected while away. Only one variant is kept (variantCount 1). Mobile is unchanged. The original spec below is kept as history.
+
 `Screen` with taskbar and start menu. `NisWindow` maximised (above the taskbar) showing a fictional patient record (patient banner + a few lines: diagnosis, medication list), with minimise (_) and close (×) buttons. Bottom-right above the taskbar, a notification toast (`role="alert"`): the variant's reason, e.g. „🔔 Pokoj 6 – pacient volá“.
 
 Start menu items (ids): `lock` 🔒 Zamknout · `logout` 🚪 Odhlásit se · `sleep` 🌙 Režim spánku · `shutdown` ⏻ Vypnout · `restart` 🔄 Restartovat. Order per variant.

@@ -40,7 +40,7 @@ function Group({ title, tests }: { title: string; tests: TestDefinition[] }) {
               </span>
               <span className="mt-1 text-lg font-semibold text-ink">{t.instruction(0, "nonmedical")}</span>
               <span className="mt-1 text-sm text-ink-muted">
-                {t.id} · {t.variantCount} {t.variantCount >= 5 ? "variant" : "varianty"}
+                {t.id} · {t.variantCount} {t.variantCount === 1 ? "varianta" : t.variantCount >= 5 ? "variant" : "varianty"}
                 {t.mobile ? " · počítač i telefon" : " · jen počítač"}
               </span>
             </Link>

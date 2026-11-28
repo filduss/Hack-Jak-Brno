@@ -143,10 +143,10 @@ export const TASK_INFO: Record<string, TaskInfo> = {
     situationCs: same("Poslat kolegovi soubor v chatu"),
     tipCs: same("Klikněte na sponku 📎, vyberte soubor a klikněte Odeslat."),
   },
-  "A2-L2-choose-channel": {
-    situationCs: same("Vybrat správný způsob, jak co sdělit"),
+  "A2-L2-reply-all": {
+    situationCs: same("Odpovědět jen odesílateli"),
     tipCs: same(
-      "Naléhavé věci telefonem, informace pro celý tým do týmového chatu, formální žádost s přílohou e-mailem.",
+      "Odpovědět jde jen odesílateli, Odpovědět všem i všem v poli Komu. U e-mailu pro celé oddělení většinou stačí Odpovědět.",
     ),
   },
   "A2-L3-meeting-settings": {
