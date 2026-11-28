@@ -70,6 +70,11 @@ model Attempt {
   // Position group (role) asked right before the tasks: "medical" | "nonmedical" | "administrative".
   // null = not chosen yet (or an attempt from before this field existed). Values: src/lib/roles.ts.
   role          String?
+  // Layout the run used: "desktop" | "mobile" (src/lib/devices.ts). Each test has a different
+  // desktop and mobile version, so admin aggregates the two separately and never mixes them.
+  // Decided by the screen size when the run starts (viewport, not the user agent).
+  // Default only for attempts from before this field existed.
+  device        String      @default("desktop")
   startedAt     DateTime    @default(now())
   finishedAt    DateTime?
   // The questionnaire after the test was answered or skipped. Flow routing only: the answers
@@ -79,6 +84,7 @@ model Attempt {
 
   @@index([participantId])
   @@index([workplaceId])
+  @@index([device])
 }
 
 // Every workplace ticked on /workplace (several are allowed: people who work on more wards).

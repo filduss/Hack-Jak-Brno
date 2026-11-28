@@ -48,7 +48,15 @@ export async function loadParticipant(id: string) {
       round: { select: { id: true, startDate: true, endDate: true, endedAt: true } },
       attempts: {
         orderBy: { startedAt: "desc" },
-        select: { id: true, finishedAt: true, startedAt: true, workplaceId: true, role: true, followupDone: true },
+        select: {
+          id: true,
+          finishedAt: true,
+          startedAt: true,
+          workplaceId: true,
+          role: true,
+          device: true,
+          followupDone: true,
+        },
       },
     },
   });

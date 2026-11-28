@@ -36,7 +36,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
   },
   {
     title: "Co ukládáme",
-    body: "Pracoviště a skupinu pozic (lékařské, nelékařské, administrativní), které vyberete, a u každé úlohy, jak dopadla a jak dlouho trvala (délka o výsledku nerozhoduje, pomáhá nám jen úlohy vylepšovat). Dále kdy a s jakou verzí těchto podmínek jste souhlasili, abychom mohli souhlas doložit. Nic víc.",
+    body: "Pracoviště a skupinu pozic (lékařské, nelékařské, administrativní), které vyberete, zda jste posouzení dělali na počítači, nebo na telefonu (poznáme to podle velikosti obrazovky, nic dalšího o zařízení neukládáme), a u každé úlohy, jak dopadla a jak dlouho trvala (délka o výsledku nerozhoduje, pomáhá nám jen úlohy vylepšovat). Dále kdy a s jakou verzí těchto podmínek jste souhlasili, abychom mohli souhlas doložit. Nic víc.",
   },
   {
     title: "Co neukládáme",
@@ -52,7 +52,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
   },
   {
     title: "Kdo co vidí",
-    body: "Své výsledky vidíte jen vy. Vedení vidí jen souhrn za celé pracoviště, až od pěti lidí a až po skončení průzkumu. Když zaškrtnete více pracovišť, započítáme vaše výsledky do souhrnu každého z nich. Vedení vidí také orientační stupeň připravenosti pracoviště. Počítá se jen ze souhrnu a nikdy z výsledků jednotlivců. Údaje nikomu mimo nemocnici nepředáváme.",
+    body: "Své výsledky vidíte jen vy. Vedení vidí jen souhrn za celé pracoviště, až od pěti lidí a až po skončení průzkumu. Výsledky z počítače a z telefonu vedení vidí zvlášť, protože úkoly jsou na nich jinak uspořádané. Když zaškrtnete více pracovišť, započítáme vaše výsledky do souhrnu každého z nich. Vedení vidí také orientační stupeň připravenosti pracoviště. Počítá se jen ze souhrnu a nikdy z výsledků jednotlivců. Údaje nikomu mimo nemocnici nepředáváme.",
   },
   {
     title: "Nerozhoduje o vás počítač",
@@ -110,8 +110,8 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
 /** Data map (field → purpose → how long): makes the DPIA FN Brno must do before real use easier. */
 const DATA_MAP: { what: string; why: string; howLong: string }[] = [
   {
-    what: "Pracoviště a skupina pozic",
-    why: "Souhrny za pracoviště, znění úloh",
+    what: "Pracoviště, skupina pozic a typ zařízení (počítač / telefon)",
+    why: "Souhrny za pracoviště a zvlášť za počítač a telefon, znění úloh",
     howLong: "Do smazání průzkumu",
   },
   {

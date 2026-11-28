@@ -10,7 +10,8 @@
 // 2026-11-28.2: optional contact on the IT mentor sign-up.
 // 2026-11-28.3: several workplaces may be ticked; results count in each of them.
 // 2026-11-28.4: duration no longer decides anything (one try per task, no time limit); kept for task tuning only.
-export const CONSENT_VERSION = "2026-11-28.4";
+// 2026-11-28.5: layout/device (desktop or mobile from viewport) stored on the attempt; admin views them separately.
+export const CONSENT_VERSION = "2026-11-28.5";
 
 /** Form value of the unticked checkbox on the start screen. Anything else means "no consent". */
 export const CONSENT_FIELD = "consent";

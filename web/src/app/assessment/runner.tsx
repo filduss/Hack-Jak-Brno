@@ -4,7 +4,7 @@
 //   2. Stage 1 warm-up (src/assessment/stages/stage1): basic input practice, not scored or stored
 //   3. Rounds (src/assessment/stages/rounds, plans/round-tests/): round 1 plays level 1 of every
 //      area; each later round plays the next level only in areas passed in the round before
-// When rounds end, only test id, outcome and duration go to the server (submitAssessment);
+// When rounds end, only test id, outcome, duration and layout go to the server (submitAssessment);
 // then we open /feedback and /results. The full task reports stay only in this tab's memory for
 // the detailed result view (results/detail-store.ts).
 import { useRouter } from "next/navigation";
@@ -41,7 +41,10 @@ export function PlatformRunner() {
     setError(undefined);
     startSaving(async () => {
       try {
-        const r = await submitAssessment(results.map((t) => ({ testId: t.testId, outcome: t.outcome, durationMs: t.durationMs })));
+        const r = await submitAssessment(
+          results.map((t) => ({ testId: t.testId, outcome: t.outcome, durationMs: t.durationMs })),
+          layout,
+        );
         if ("error" in r) setError(r.error);
         else {
           endRun();

@@ -4,6 +4,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { normalizeCode } from "@/lib/codes";
+import { isDevice } from "@/lib/devices";
 import { isRole } from "@/lib/roles";
 import { formatDay, roundStatus } from "@/lib/rounds";
 import {
@@ -125,11 +126,12 @@ const MAX_ANSWERS = MAX_TESTS;
 
 /**
  * Stores one finished round-based run and closes the attempt. The client sends only what we keep
- * (test id, engine outcome, duration); area, competence and level come from the catalogue.
+ * (test id, engine outcome, duration, layout/device); area, competence and level come from the catalogue.
  * Returns instead of redirecting, so the client can tell a save error from a redirect.
  */
 export async function submitAssessment(
   input: { testId: string; outcome: string; durationMs: number }[],
+  device: string,
 ): Promise<{ next: string } | { error: string }> {
   const p = await getParticipant();
   if (!p) return { next: "/" };
@@ -138,6 +140,7 @@ export async function submitAssessment(
   const attemptId = p.openAttempt.id;
   // The role is saved on the intro before the tasks start; a run without it is not a valid run.
   if (!p.openAttempt.role) return { error: "Vyberte prosím své pozice a začněte znovu." };
+  if (!isDevice(device)) return { error: "Odpovědi se nepodařilo uložit. Zkuste to prosím znovu." };
 
   const rows = (Array.isArray(input) ? input : []).slice(0, MAX_ANSWERS).flatMap((r) => {
     const test = catalogueEntry(String(r?.testId));
@@ -158,7 +161,7 @@ export async function submitAssessment(
   await prisma.$transaction([
     prisma.answer.deleteMany({ where: { attemptId } }),
     prisma.answer.createMany({ data: rows.map((r, seq) => ({ attemptId, seq, ...r })) }),
-    prisma.attempt.update({ where: { id: attemptId }, data: { finishedAt: new Date() } }),
+    prisma.attempt.update({ where: { id: attemptId }, data: { finishedAt: new Date(), device } }),
   ]);
   return { next: "/feedback" };
 }

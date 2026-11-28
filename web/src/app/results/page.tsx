@@ -44,7 +44,8 @@ type SearchParams = Promise<{ zobrazeni?: string }>;
 async function Results({ searchParams }: { searchParams: SearchParams }) {
   const participant = await requireStep("results");
   const view: View = (await searchParams).zobrazeni === "podrobne" ? "detailed" : "quick";
-  const [latest, previous] = participant.finishedAttempts;
+  const [latest] = participant.finishedAttempts;
+  const previous = participant.finishedAttempts.slice(1).find((a) => a.device === latest.device);
   const answersOf = (attemptId: string) =>
     prisma.answer.findMany({
       where: { attemptId },
