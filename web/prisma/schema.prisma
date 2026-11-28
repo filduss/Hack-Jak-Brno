@@ -20,6 +20,7 @@ model Workplace {
   code      String    @unique
   name      String
   attempts  Attempt[]
+  attemptWorkplaces AttemptWorkplace[]
   mentors   MentorVolunteer[]
 }
 
@@ -61,8 +62,11 @@ model Attempt {
   id            String      @id @default(uuid())
   participantId String
   participant   Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  // The first ticked workplace in list order (shown on the questionnaire, kept on a mentor volunteer).
+  // All ticked workplaces, this one included, are in `workplaces`; results count in each of them.
   workplaceId   String
   workplace     Workplace   @relation(fields: [workplaceId], references: [id])
+  workplaces    AttemptWorkplace[]
   // Position group (role) asked right before the tasks: "medical" | "nonmedical" | "administrative".
   // null = not chosen yet (or an attempt from before this field existed). Values: src/lib/roles.ts.
   role          String?
@@ -74,6 +78,18 @@ model Attempt {
   answers       Answer[]
 
   @@index([participantId])
+  @@index([workplaceId])
+}
+
+// Every workplace ticked on /workplace (several are allowed: people who work on more wards).
+// Decision: docs/notes/2026-11-28-1640-jakub-several-workplaces.md
+model AttemptWorkplace {
+  attemptId   String
+  attempt     Attempt   @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  workplaceId String
+  workplace   Workplace @relation(fields: [workplaceId], references: [id])
+
+  @@id([attemptId, workplaceId])
   @@index([workplaceId])
 }
 

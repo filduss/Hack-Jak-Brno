@@ -7,7 +7,7 @@ import { evaluateStage, reachedPct, summarizeReadiness, weakestPct } from "./eva
 import type { Stage } from "./stages";
 
 const allAreas = (level: AreaLevel): AreaScores => Object.fromEntries(AREAS.map((a) => [a.id, level]));
-const person = (workplaceId: string, scores: AreaScores): LatestResult => ({ workplaceId, scores });
+const person = (workplaceId: string, scores: AreaScores): LatestResult => ({ workplaceIds: [workplaceId], scores });
 /** group("w", [["basic", 5], ["below_basic", 5]]): many people, every area at the same level. */
 const group = (workplaceId: string, spec: [AreaLevel, number][]): LatestResult[] =>
   spec.flatMap(([level, n]) => Array.from({ length: n }, () => person(workplaceId, allAreas(level))));

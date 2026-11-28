@@ -5,8 +5,9 @@ import type { AreaScores } from "@/assessment/scoring";
 import type { AreaId } from "@/assessment/types";
 import { MIN_GROUP_SIZE } from "./config";
 
-/** One person's latest finished attempt: the only per-person input, never output. */
-export type LatestResult = { workplaceId: string; scores: AreaScores };
+/** One person's latest finished attempt: the only per-person input, never output. A person who
+ *  ticked several workplaces counts in each of them (and once in round-wide figures). */
+export type LatestResult = { workplaceIds: string[]; scores: AreaScores };
 
 /** Per area: share (0–100) at Basic or below, i.e. who would benefit from support. */
 export type NeedSupport = Partial<Record<AreaId, number>>;
@@ -52,7 +53,7 @@ export function summarizeWorkplaces(
   minGroupSize = MIN_GROUP_SIZE,
 ): WorkplaceSummary[] {
   return workplaces.map((w) => {
-    const group = results.filter((r) => r.workplaceId === w.id);
+    const group = results.filter((r) => r.workplaceIds.includes(w.id));
     const n = group.length;
     if (n < minGroupSize) {
       return { id: w.id, name: w.name, respondents: n === 0 ? 0 : null, suppressed: n > 0, needSupportPct: {} };

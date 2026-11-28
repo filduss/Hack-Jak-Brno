@@ -60,7 +60,7 @@ describe("demo profiles", () => {
     for (let i = 0; i < p.people; i++) {
       const scores: AreaScores = {};
       for (const { id } of AREAS) scores[id] = levels[id][i];
-      results.push({ workplaceId: p.workplace, scores });
+      results.push({ workplaceIds: [p.workplace], scores });
     }
   }
   const r = summarizeReadiness(workplaces, results);

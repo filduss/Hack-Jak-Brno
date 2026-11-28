@@ -42,14 +42,20 @@ async function latestAttempts(roundId: string) {
     select: {
       participantId: true,
       workplaceId: true,
+      workplaces: { select: { workplaceId: true } },
       answers: { orderBy: { seq: "asc" }, select: { seq: true, taskId: true, area: true, level: true, outcome: true } },
     },
   });
   return latestPerParticipant(attempts);
 }
 
+/** All workplaces of an attempt. Attempts from before several were allowed have only workplaceId. */
+function workplaceIdsOf(a: { workplaceId: string; workplaces: { workplaceId: string }[] }): string[] {
+  return [...new Set([a.workplaceId, ...a.workplaces.map((w) => w.workplaceId)])];
+}
+
 async function latestResults(roundId: string): Promise<LatestResult[]> {
-  return (await latestAttempts(roundId)).map((a) => ({ workplaceId: a.workplaceId, scores: scoreAreas(a.answers) }));
+  return (await latestAttempts(roundId)).map((a) => ({ workplaceIds: workplaceIdsOf(a), scores: scoreAreas(a.answers) }));
 }
 
 /** Whole-round summary only (for comparisons across rounds). */
@@ -64,7 +70,7 @@ export async function roundResults(roundId: string) {
     prisma.participant.count({ where: { roundId, level0Status: "not_passed" } }),
     prisma.workplace.findMany({ select: { id: true, name: true } }),
   ]);
-  const results = attempts.map((a) => ({ workplaceId: a.workplaceId, scores: scoreAreas(a.answers) }));
+  const results = attempts.map((a) => ({ workplaceIds: workplaceIdsOf(a), scores: scoreAreas(a.answers) }));
   return {
     summary: summarizeRound(results),
     // Per-task counts over the whole round (never per workplace), each hidden below MIN_GROUP_SIZE.

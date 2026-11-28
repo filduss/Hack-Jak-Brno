@@ -90,11 +90,17 @@ export async function chooseWorkplace(_prev: FormState, formData: FormData): Pro
   if (!p) redirect("/");
   if (!p.roundOpen || p.openAttempt || !level0PassedForRun(p)) redirect(STEP_PATH[currentStep(p)]);
 
-  const workplaceId = String(formData.get("workplaceId") ?? "");
-  const workplace = workplaceId ? await prisma.workplace.findUnique({ where: { id: workplaceId } }) : null;
-  if (!workplace) return { error: "Vyberte prosím své pracoviště ze seznamu." };
+  // Several workplaces may be ticked; keep the order of the form, drop unknown ids and repeats.
+  const wanted = [...new Set(formData.getAll("workplaceId").map(String))];
+  const known = new Set(
+    (await prisma.workplace.findMany({ where: { id: { in: wanted } }, select: { id: true } })).map((w) => w.id),
+  );
+  const ids = wanted.filter((id) => known.has(id));
+  if (ids.length === 0) return { error: "Vyberte prosím své pracoviště ze seznamu." };
 
-  await prisma.attempt.create({ data: { participantId: p.id, workplaceId: workplace.id } });
+  await prisma.attempt.create({
+    data: { participantId: p.id, workplaceId: ids[0], workplaces: { create: ids.map((workplaceId) => ({ workplaceId })) } },
+  });
   redirect("/assessment");
 }
 

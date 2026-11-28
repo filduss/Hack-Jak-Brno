@@ -1,7 +1,8 @@
 "use client";
 // Workplace as a sentence the person finishes: "Pracuji …". Each option is a card with a real
-// radio button (native keyboard: Tab into the group, arrows to move), and the chosen ending fills
-// the blank in the heading. Two columns on desktop so all ten fit on one screen without scrolling;
+// checkbox (native keyboard: Tab to a card, Space to tick); several may be ticked, for people who
+// work on more wards (docs/notes/2026-11-28-1640-jakub-several-workplaces.md). The first ticked
+// ending (list order) fills the blank in the heading, "a další" marks more ("Pracuji na interně a další."). Two columns on desktop so all ten fit on one screen without scrolling;
 // a dropdown would hide the choices, which is harder for people new to computers.
 import { useActionState, useId, useState } from "react";
 import { chooseWorkplace, type FormState } from "@/app/actions";
@@ -12,27 +13,27 @@ type Option = { id: string; phrase: string };
 
 export function WorkplaceForm({ workplaces }: { workplaces: Option[] }) {
   const [state, action, pending] = useActionState<FormState, FormData>(chooseWorkplace, {});
-  const [selectedId, setSelectedId] = useState<string>();
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [clientError, setClientError] = useState<string>();
   const headingId = useId();
 
-  const selected = workplaces.find((w) => w.id === selectedId);
+  const selected = workplaces.filter((w) => selectedIds.has(w.id));
 
   return (
     <form
       action={action}
       onSubmit={(e) => {
-        if (!selected) {
+        if (selected.length === 0) {
           e.preventDefault();
-          setClientError("Vyberte prosím, kde pracujete. Stačí klepnout na jednu z možností.");
+          setClientError("Vyberte prosím, kde pracujete. Stačí klepnout na jednu nebo více možností.");
         } else grantRunStep("assessment");
       }}
     >
       {/* One fixed size, so the longest ending still fits on one line on desktop and nothing jumps. */}
       <h1 id={headingId} className="text-[2rem] leading-tight font-semibold tracking-tight">
         Pracuji{" "}
-        {selected ? (
-          <span className="text-accent">{selected.phrase}.</span>
+        {selected.length > 0 ? (
+          <span className="text-accent">{selected[0].phrase}{selected.length > 1 && " a další"}.</span>
         ) : (
           <>
             <span
@@ -44,7 +45,7 @@ export function WorkplaceForm({ workplaces }: { workplaces: Option[] }) {
         )}
       </h1>
       <p className="mt-1 text-lg text-ink-muted">
-        Vyberte, co o vás platí nejvíc. Pomůže nám to připravit školení pro vaše pracoviště.
+        Vyberte, kde pracujete. Když na více místech, zaškrtněte všechna. Pomůže nám to připravit školení pro vaše pracoviště.
       </p>
 
       <fieldset aria-labelledby={headingId} className="mt-4 grid auto-rows-fr gap-2 sm:grid-cols-2">
@@ -55,12 +56,15 @@ export function WorkplaceForm({ workplaces }: { workplaces: Option[] }) {
               className="choice-card min-h-[3.125rem] gap-3.5 rounded-2xl px-4 py-2 text-lg leading-snug"
             >
               <input
-                type="radio"
+                type="checkbox"
                 name="workplaceId"
                 value={w.id}
-                checked={w.id === selectedId}
-                onChange={() => {
-                  setSelectedId(w.id);
+                checked={selectedIds.has(w.id)}
+                onChange={(e) => {
+                  const next = new Set(selectedIds);
+                  if (e.target.checked) next.add(w.id);
+                  else next.delete(w.id);
+                  setSelectedIds(next);
                   setClientError(undefined);
                 }}
               />
