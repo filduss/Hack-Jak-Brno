@@ -25,7 +25,17 @@ export function RunDev() {
   };
 
   if (seed !== null && results === null) {
-    const runner = <RoundRunner key={seed} role={role} seed={seed} layout={layout} onDone={setResults} onDevTick={setTick} />;
+    const runner = (
+      <RoundRunner
+        key={seed}
+        role={role}
+        seed={seed}
+        layout={layout}
+        disableLandscapeCheck={layout === "mobile"}
+        onDone={setResults}
+        onDevTick={setTick}
+      />
+    );
     return (
       <div className="flex min-h-dvh flex-col">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-1 border-b border-line bg-surface px-4 py-2 text-sm text-ink-muted tabular-nums">

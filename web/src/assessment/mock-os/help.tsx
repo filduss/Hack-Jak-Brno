@@ -10,10 +10,11 @@ interface HighlightProps {
   children: ReactNode;
   className?: string;
   shape?: "rect" | "round";
+  badgeSide?: "left" | "right";
 }
 
 /** Dashed, pulsing amber outline with a text badge (visible without colour). Children stay interactive. */
-export function Highlight({ active, label = "Sem", children, className = "", shape = "rect" }: HighlightProps) {
+export function Highlight({ active, label = "Sem", children, className = "", shape = "rect", badgeSide = "right" }: HighlightProps) {
   const badgeId = useId();
   return (
     <div className={`relative ${className}`} aria-describedby={active ? badgeId : undefined}>
@@ -28,7 +29,9 @@ export function Highlight({ active, label = "Sem", children, className = "", sha
           />
           <span
             id={badgeId}
-            className="pointer-events-none absolute -top-4 -right-2 z-30 rounded bg-amber-500 px-1.5 py-0.5 text-xs font-bold whitespace-nowrap text-black"
+            className={`pointer-events-none absolute -top-3 z-30 rounded bg-amber-500 px-1.5 py-0.5 text-xs font-bold whitespace-nowrap text-black ${
+              badgeSide === "left" ? "left-1" : "right-1"
+            }`}
           >
             {label}
           </span>

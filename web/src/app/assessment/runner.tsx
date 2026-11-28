@@ -69,7 +69,7 @@ export function PlatformRunner() {
   }
 
   if (phase.kind === "stage1") {
-    const el = <Stage1 onFinish={() => setPhase({ ...phase, kind: "rounds" })} />;
+    const el = <Stage1 layout={layout} onFinish={() => setPhase({ ...phase, kind: "rounds" })} />;
     return layout === "mobile" ? <div className="flex h-dvh flex-col">{el}</div> : el;
   }
 

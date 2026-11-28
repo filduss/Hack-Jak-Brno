@@ -12,10 +12,24 @@ import { TestFrame } from "./TestFrame";
 
 const BADGE = { pass: "bg-emerald-600", ok: "bg-amber-500", fail: "bg-red-600" } as const;
 
+type PreviewSize =
+  | { id: "desktop"; label: "Počítač"; layout: "desktop" }
+  | { id: "m390"; label: "Mobil 390×844"; layout: "mobile"; width: 390; height: 844 }
+  | { id: "m360"; label: "Mobil 360×640"; layout: "mobile"; width: 360; height: 640 }
+  | { id: "m430"; label: "Mobil 430×932"; layout: "mobile"; width: 430; height: 932 };
+
+const PREVIEWS: PreviewSize[] = [
+  { id: "desktop", label: "Počítač", layout: "desktop" },
+  { id: "m390", label: "Mobil 390×844", layout: "mobile", width: 390, height: 844 },
+  { id: "m360", label: "Mobil 360×640", layout: "mobile", width: 360, height: 640 },
+  { id: "m430", label: "Mobil 430×932", layout: "mobile", width: 430, height: 932 },
+];
+
 export function DevSandbox() {
   const [testId, setTestId] = useState(ALL_TESTS[0].id);
   const [variant, setVariant] = useState(0);
   const [role, setRole] = useState<Role>("nonmedical");
+  const [previewId, setPreviewId] = useState<PreviewSize["id"]>("desktop");
   const [runKey, setRunKey] = useState(0);
   const [result, setResult] = useState<TestResult | null>(null);
   const [tick, setTick] = useState({ activeMs: 0, points: 100, helpUsed: false, wrongAttempts: 0 });
@@ -23,6 +37,7 @@ export function DevSandbox() {
   if (process.env.NODE_ENV === "production") return <p>Not available</p>;
 
   const def = ALL_TESTS.find((t) => t.id === testId)!;
+  const preview = PREVIEWS.find((p) => p.id === previewId)!;
   const restart = (v = variant) => {
     setVariant(v);
     setResult(null);
@@ -81,33 +96,79 @@ export function DevSandbox() {
             ))}
           </select>
         </label>
+        <label className="flex flex-col text-sm">
+          Rozložení
+          <select
+            className={sel}
+            value={previewId}
+            onChange={(e) => {
+              setPreviewId(e.target.value as PreviewSize["id"]);
+              restart();
+            }}
+          >
+            {PREVIEWS.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        </label>
         <button type="button" className={sel} onClick={() => restart()}>
           Restart
         </button>
         <button type="button" className={sel} onClick={() => restart((variant + 1) % def.variantCount)}>
           Next variant
         </button>
-        <Link className="ml-auto text-accent underline" href="/assessment/dev/run">
-          Run full assessment →
-        </Link>
+        <div className="ml-auto flex items-center gap-4 text-sm">
+          <Link className="text-accent underline" href="/assessment/dev/mobile-kit">
+            Mobile kit →
+          </Link>
+          <Link className="text-accent underline" href="/assessment/dev/run">
+            Run full assessment →
+          </Link>
+        </div>
       </div>
 
       <div className="mt-4 rounded-2xl border border-line bg-surface px-4 py-3 text-sm">
         <p className="font-semibold text-ink">Jen pro vývoj – účastník body nevidí</p>
         <div className="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-ink-muted tabular-nums">
           <span>Aktivní čas: {(tick.activeMs / 1000).toFixed(1)} s</span>
-          <span>Body: <strong className="text-ink">{tick.points}</strong></span>
+          <span>
+            Body: <strong className="text-ink">{tick.points}</strong>
+          </span>
           <span>Nápověda: {tick.helpUsed ? "ano (−30)" : "ne"}</span>
           <span>Další pokusy: {tick.wrongAttempts}</span>
-          <span>Limit pro splnění: {Math.floor((passDeadlineMs(false) - 1) / 1000)} s (s nápovědou {Math.floor((passDeadlineMs(true) - 1) / 1000)} s)</span>
+          <span>
+            Limit pro splnění: {Math.floor((passDeadlineMs(false) - 1) / 1000)} s (s nápovědou{" "}
+            {Math.floor((passDeadlineMs(true) - 1) / 1000)} s)
+          </span>
           <span>Max čas: {TIME_LIMIT_MS / 1000} s</span>
         </div>
       </div>
 
-      {/* The Stage layout fills its parent's height: give it one. */}
-      <div className="mt-4 flex h-[80dvh] flex-col rounded-3xl border border-line">
-        <TestFrame key={runKey} definition={def} variant={variant} role={role} onFinish={setResult} onDevTick={setTick} />
-      </div>
+      {preview.layout === "mobile" ? (
+        <div className="mt-4 flex justify-center">
+          <div
+            style={{ width: preview.width, height: preview.height }}
+            className="flex flex-col overflow-hidden rounded-[28px] border-8 border-slate-800 bg-surface"
+          >
+            <TestFrame
+              key={runKey}
+              definition={def}
+              variant={variant}
+              role={role}
+              layout="mobile"
+              disableLandscapeCheck
+              onFinish={setResult}
+              onDevTick={setTick}
+            />
+          </div>
+        </div>
+      ) : (
+        <div className="mt-4 flex h-[80dvh] flex-col rounded-3xl border border-line">
+          <TestFrame key={runKey} definition={def} variant={variant} role={role} layout="desktop" onFinish={setResult} onDevTick={setTick} />
+        </div>
+      )}
 
       {result && (
         <div className="mt-6">

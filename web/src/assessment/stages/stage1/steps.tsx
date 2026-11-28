@@ -11,11 +11,14 @@ export interface StepProps {
 
 export interface StepDef {
   title: string;
+  titleMobile?: string;
   hint?: string;
+  hintMobile?: string;
   /** Ms without success before the "Nápověda" button expands (a click, any time, shows the help and "Přeskočit krok"). */
   helpAfterMs: number;
   /** Plain practical advice: how to do it, never that something went wrong. */
   help: string;
+  helpMobile?: string;
   component: ComponentType<StepProps>;
 }
 
@@ -80,7 +83,7 @@ function TraceStep({ onDone }: StepProps) {
       onPointerUp={(e) => e.pointerType !== "mouse" && clear()}
       onPointerCancel={clear}
       style={{ touchAction: "none" }}
-      className="relative h-60 w-[min(560px,calc(100vw-7rem))]"
+      className="relative h-60 w-full max-w-[560px]"
     >
       <button
         ref={dotRef}
@@ -164,7 +167,7 @@ const DEPARTMENTS = ["Chirurgie", "Kardiologie", "Neurologie", "Ortopedie"];
 function DropdownStep({ onDone }: StepProps) {
   const [dept, setDept] = useState("");
   return (
-    <label className="flex w-80 flex-col gap-2 text-xl font-medium">
+    <label className="flex w-full max-w-80 flex-col gap-2 text-xl font-medium">
       Oddělení
       <select
         value={dept}
@@ -202,7 +205,7 @@ function TypeStep({ onDone }: StepProps) {
           setValue(e.target.value);
           if (e.target.value.replace(/\s/g, "") === WARD_CODE) onDone();
         }}
-        className="h-24 w-72 rounded-2xl border-2 border-line-strong bg-surface text-center text-5xl font-semibold tracking-[0.3em] focus:border-accent focus:ring-4 focus:ring-accent/20 focus:outline-none"
+        className="h-24 w-full max-w-72 rounded-2xl border-2 border-line-strong bg-surface text-center text-5xl font-semibold tracking-[0.3em] focus:border-accent focus:ring-4 focus:ring-accent/20 focus:outline-none"
       />
     </label>
   );
@@ -227,9 +230,9 @@ function DragStep({ onDone }: StepProps) {
   };
   return (
     <FrameScaleContext.Provider value={{ scale: 1, frameRef: ref, frame: el }}>
-      <div ref={setFrame} className="relative flex flex-wrap items-center justify-center gap-8">
+      <div ref={setFrame} className="relative flex w-full flex-wrap items-center justify-center gap-4 sm:gap-8">
         <DragDropProvider onDrop={onDrop} disabled={placed}>
-          <div tabIndex={0} aria-label="Dokument" className="h-60 w-72 overflow-y-auto rounded-2xl border-2 border-line-strong p-5">
+          <div tabIndex={0} aria-label="Dokument" className="h-48 w-full max-w-72 overflow-y-auto rounded-2xl border-2 border-line-strong p-4 sm:h-60 sm:p-5">
             {DOC_LINES.map((l) => (
               <p key={l} className="py-3 text-xl">
                 {l}
@@ -245,7 +248,7 @@ function DragStep({ onDone }: StepProps) {
           </div>
           <DropZone id="slot">
             <div
-              className={`flex h-36 w-60 items-center justify-center rounded-2xl border-4 border-dashed text-xl ${
+              className={`flex h-28 w-full min-w-52 max-w-60 items-center justify-center rounded-2xl border-4 border-dashed text-xl sm:h-36 ${
                 placed ? "border-ok bg-ok-soft" : "border-line-strong text-ink-muted"
               }`}
             >
@@ -265,9 +268,11 @@ function DragStep({ onDone }: StepProps) {
 export const STAGE1_STEPS: StepDef[] = [
   {
     title: "Najeďte myší na kolečko a držte ji na něm.",
+    titleMobile: "Klepněte na kolečko a držte na něm prst.",
     hint: "Kolečko se pomalu pohybuje. Vydržte, dokud se nevyplní.",
     helpAfterMs: 1_000,
     help: "Posuňte myš tak, aby byla šipka uvnitř kolečka, a pomalu ji veďte za ním. Když na chvíli uhnete, nevadí, kolečko se plní dál.",
+    helpMobile: "Klepněte prstem na kolečko a držte ho na něm, dokud se nevyplní. Když na chvíli uhnete, nevadí, kolečko se plní dál.",
     component: TraceStep,
   },
   {
@@ -298,8 +303,10 @@ export const STAGE1_STEPS: StepDef[] = [
   {
     title: "V rámečku najděte štítek Podepsat.",
     hint: "Posuňte text v rámečku dolů a přetáhněte štítek na prázdné místo.",
+    hintMobile: "Posuňte text dolů, klepněte na štítek a pak na prázdné místo.",
     helpAfterMs: 1_000,
     help: "Najeďte myší na text v rámečku a otočte kolečkem myši (nebo text posuňte prstem). Štítek je úplně dole. Klepněte na něj a potom na prázdné místo.",
+    helpMobile: "Posuňte text v rámečku prstem nahoru, aby byl vidět konec. Štítek Podepsat je úplně dole. Klepněte na něj a potom na prázdné místo.",
     component: DragStep,
   },
 ];

@@ -14,11 +14,12 @@ interface RoundRunnerProps {
   role: Role;
   seed: number; // random per attempt: picks each test's variant
   layout: Layout;
+  disableLandscapeCheck?: boolean;
   onDone: (results: TestResult[]) => void;
   onDevTick?: Parameters<typeof TestFrame>[0]["onDevTick"]; // dev pages only
 }
 
-export function RoundRunner({ role, seed, layout, onDone, onDevTick }: RoundRunnerProps) {
+export function RoundRunner({ role, seed, layout, disableLandscapeCheck, onDone, onDevTick }: RoundRunnerProps) {
   const [rounds, setRounds] = useState<RoundsState>(startRounds);
   const [results, setResults] = useState<TestResult[]>([]);
   const [intro, setIntro] = useState(true);
@@ -51,6 +52,7 @@ export function RoundRunner({ role, seed, layout, onDone, onDevTick }: RoundRunn
       variant={variant}
       role={role}
       layout={layout}
+      disableLandscapeCheck={disableLandscapeCheck}
       onFinish={onFinish}
       progress={{ kind: "rounds", round: rounds.round, task }}
       onDevTick={onDevTick}
