@@ -103,10 +103,3 @@ export interface AreaEstimate {
   confidence: "normal" | "low";
   testsTaken: number;
 }
-
-export interface AssessmentSummary {
-  areas: AreaEstimate[];
-  basicDigitalSkills: boolean; // every area level ≥ 1
-  results: TestResult[];
-  gate: { shown: boolean; passed: boolean | null; helpUsed: boolean; durationMs: number | null };
-}

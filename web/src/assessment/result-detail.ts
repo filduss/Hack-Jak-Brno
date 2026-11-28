@@ -11,8 +11,9 @@
 // Tone: formal "vy", never "špatně" / "chyba"; a part not done says what was expected instead.
 // Decision note: docs/notes/2026-11-28-1448-honza-quick-and-detailed-results.md
 import { AREA_LEVEL_LABEL_CS } from "./areas";
-import { DEFAULT_PASS_TIME_MS, HELP_SCORE_FACTOR, OK_SCORE, PASS_SCORE } from "./config";
+import { TIME_LIMIT_MS } from "./config";
 import type { EndReason } from "./engine/outcome";
+import { passDeadlineMs } from "./engine/points";
 import type { AreaLevel } from "./types";
 import type { Layout, Role } from "./test-types";
 import type { TaskStatus } from "./result-feedback";
@@ -163,7 +164,7 @@ const EXPLAIN: Record<string, Explainer> = {
     const out: Check[] = [];
     const share = keyed ? correct / keyed : 0;
     out.push(
-      (share === 1 ? ok : share >= OK_SCORE ? partly : todo)(
+      (share === 1 ? ok : share >= 0.5 ? partly : todo)(
         `Ve správném pořadí bylo ${correct} z ${keyed} dvojic zdrojů (spolehlivější nad méně spolehlivým).`,
       ),
     );
@@ -470,38 +471,51 @@ export function explainTask(r: DetailRecord): Check[] {
 }
 
 const pct = (x: number) => `${Math.round(Math.max(0, Math.min(1, x)) * 100)} %`;
-const sec = (ms: number) => `${Math.max(1, Math.round(ms / 1000))} s`;
-const factor = String(HELP_SCORE_FACTOR).replace(".", ",");
+const secs = (ms: number) => Math.max(1, Math.floor(ms / 1000));
 
-/** How the outcome of one task was computed, in the order the rule applies (engine/outcome.ts). */
+/** Last whole second that still passes, e.g. 25 (no help) / 15 (help) with the defaults. */
+export const passSeconds = (helpUsed: boolean) => Math.floor((passDeadlineMs(helpUsed) - 1) / 1000);
+
+/** How the outcome of one task was computed, in seconds and words (never points). */
 export function measureTask(r: DetailRecord): Check[] {
   const out: Check[] = [];
-  const effective = r.helpUsed ? r.rawScore * HELP_SCORE_FACTOR : r.rawScore;
-  out.push(info(`Správně jste měli ${pct(r.rawScore)} úkolu.`));
-  if (r.helpUsed)
-    out.push(
-      info(
-        r.rawScore > 0
-          ? `Použili jste nápovědu. Počítá se proto ${pct(effective)} (×${factor}) a úkol může být nejvýš „Zčásti“.`
-          : "Použili jste nápovědu. S ní může být úkol nejvýš „Zčásti“.",
-      ),
-    );
-  if (r.skipped) out.push(info("Úkol jste přeskočili, proto „Ještě ne“. To je v pořádku, ukazuje to, co se vyplatí procvičit."));
-  else if (r.durationMs > DEFAULT_PASS_TIME_MS && effective >= PASS_SCORE && !r.helpUsed && !r.criticalError)
-    out.push(info(`Úkol trval ${sec(r.durationMs)}. Pro „Zvládnuto“ je potřeba do ${sec(DEFAULT_PASS_TIME_MS)}, proto „Zčásti“.`));
-  else out.push(info(`Úkol trval ${sec(r.durationMs)} (pro „Zvládnuto“ do ${sec(DEFAULT_PASS_TIME_MS)}).`));
-  if (r.criticalError)
-    out.push(info("Jeden krok byl rizikový pro pacienta nebo pro data. Proto „Ještě ne“, i když zbytek mohl být v pořádku."));
+  const reason: EndReason = r.endReason ?? (r.skipped ? "skipped" : r.outcome === "pass" ? "solved" : "timeout");
+  const withHelp = r.helpUsed ? " s nápovědou" : "";
+  switch (reason) {
+    case "solved":
+      out.push(
+        info(
+          r.outcome === "pass"
+            ? `Vyřešili jste ho${withHelp} za ${secs(r.durationMs)} s, tedy včas.`
+            : `Vyřešili jste ho${withHelp} za ${secs(r.durationMs)} s. Jako zvládnutý se počítá do ${passSeconds(r.helpUsed)} s${withHelp}.`,
+        ),
+      );
+      break;
+    case "timeout":
+      out.push(info(`Na úkol je nejvýš ${secs(TIME_LIMIT_MS)} s, pak se pokračuje dalším. Ukazuje to, co se vyplatí procvičit.`));
+      break;
+    case "skipped":
+      out.push(info("Úkol jste přeskočili, proto „Ještě ne“. To je v pořádku, ukazuje to, co se vyplatí procvičit."));
+      break;
+    case "critical":
+      out.push(info("Jeden krok byl rizikový pro pacienta nebo pro data, proto úkol hned skončil jako „Ještě ne“."));
+      break;
+  }
+  if ((r.wrongAttempts ?? 0) > 0) {
+    out.push(info(`Než jste úkol dokončili, vyzkoušeli jste i jiný postup (${r.wrongAttempts}×). Opravit se je v pořádku.`));
+  }
+  void pct;
   return out;
 }
 
 /** The general rule shown once at the top of the detailed view. */
 export const RULES_CS: string[] = [
-  `Každý úkol má několik částí. Úkol je „Zvládnutý“, když máte správně aspoň ${pct(PASS_SCORE)}, bez nápovědy a včas (většinou do 20 s, u delších úkolů do 25 s).`,
-  `„Zčásti“ znamená aspoň ${pct(OK_SCORE)} správně, nebo všechno správně s nápovědou či po čase. Méně je „Ještě ne“, stejně jako rizikový krok (třeba schválit cizí přihlášení).`,
-  "V každé oblasti začínáte středně těžkým úkolem. Když se povede, přijde těžší, když ne, lehčí. V oblasti jsou nejvýš 3 úkoly.",
-  "Úroveň oblasti je nejtěžší úkol, který vám vyšel aspoň zčásti, pokud pod ním žádný úkol nezůstal na „Ještě ne“.",
-  "Nic dalšího neměříme: ani pohyb myši, ani váhání. Čas se počítá jen kvůli pravidlu pro „Zvládnuto“.",
+  `Úkol je zvládnutý, když ho vyřešíte nejvýš za ${passSeconds(false)} s. S nápovědou nejvýš za ${passSeconds(true)} s, protože nápověda ukáže cestu.`,
+  `Když se něco nepovede, můžete to zkusit znovu. Na každý úkol je nejvýš ${secs(TIME_LIMIT_MS)} s, pak se pokračuje dalším.`,
+  "Rizikový krok (třeba schválit cizí přihlášení nebo otevřít podvodný odkaz) úkol hned ukončí jako „Ještě ne“.",
+  "V každé oblasti začínáte nejlehčím úkolem. Když se povede, přijde v té oblasti o stupeň těžší. Když ne, další úkol v ní už nebude.",
+  "Úroveň oblasti je nejtěžší úkol, který se vám povedl.",
+  "Nic dalšího neměříme: ani pohyb myši, ani váhání. Čas se počítá jen kvůli pravidlům výše.",
 ];
 
 const LEVEL_RANK: Record<string, number> = { basic: 1, intermediate: 2, advanced: 3, highly_advanced: 4 };
@@ -533,10 +547,10 @@ export function areaReasonCs(steps: Step[], level: AreaLevel, confidence: "norma
   const usable = [...solved].filter((r) => r < lowestFail);
   const top = usable.length ? Math.max(...usable) : 0;
   const parts: string[] = [];
-  if (top === 0) parts.push(`Žádný úkol v této oblasti zatím nevyšel ani zčásti, proto úroveň „${AREA_LEVEL_LABEL_CS[level]}“.`);
+  if (top === 0) parts.push(`Žádný úkol v této oblasti se vám zatím nepovedl, proto úroveň „${AREA_LEVEL_LABEL_CS[level]}“.`);
   else {
     parts.push(
-      `Nejtěžší úkol, který vám vyšel aspoň zčásti, byl ${TASK_LEVEL_CS[RANK_LEVEL[top]]}, proto úroveň „${AREA_LEVEL_LABEL_CS[level]}“.`,
+      `Nejtěžší úkol, který se vám povedl, byl ${TASK_LEVEL_CS[RANK_LEVEL[top]]}, proto úroveň „${AREA_LEVEL_LABEL_CS[level]}“.`,
     );
     if (lowestFail === top + 1) parts.push(`${cap(TASK_LEVEL_CS[RANK_LEVEL[top + 1]])} zatím nevyšel.`);
   }

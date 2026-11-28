@@ -91,13 +91,18 @@ describe("demo profiles", () => {
 });
 
 describe("answersForLevel", () => {
-  it("scores back to exactly the requested level, through the real staircase", () => {
+  it("scores back to exactly the requested level in round shape", () => {
     for (const level of ["below_basic", "basic", "intermediate", "advanced", "highly_advanced"] as const) {
       for (const area of [1, 2, 3, 4, 5] as const) {
         const answers = answersForLevel(area, level).map((a, seq) => ({ ...a, seq, area }));
         expect(scoreAreas(answers)[area]).toBe(level);
-        expect(answers.length).toBeLessThanOrEqual(3);
+        expect(answers.length).toBeLessThanOrEqual(4);
         for (const a of answers) expect(a.taskId).toMatch(new RegExp(`^A${area}-`));
+        answers.forEach((a, idx) => {
+          expect(a.taskId).toContain(`-L${idx + 1}-`);
+          const isLast = idx === answers.length - 1;
+          expect(a.outcome).toBe(isLast && level !== "highly_advanced" ? "fail" : "pass");
+        });
       }
     }
   });

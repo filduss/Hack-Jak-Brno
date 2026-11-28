@@ -5,9 +5,19 @@ import { scoreAreas, scoreAreasDetailed } from "./scoring";
 const a = (seq: number, area: number, level: string, outcome: string) => ({ seq, area, level, outcome });
 
 describe("scoreAreas", () => {
-  it("climbs the staircase: pass L2, pass L3, fail L4 -> advanced", () => {
+  it("highest level passed: pass L2, pass L3, fail L4 -> advanced", () => {
     const s = scoreAreas([a(0, 1, "intermediate", "pass"), a(1, 1, "advanced", "pass"), a(2, 1, "highly_advanced", "fail")]);
     expect(s).toEqual({ 1: "advanced" });
+  });
+
+  it("round-shaped history: A1 pass L1..L2 fail L3, A2 fail L1", () => {
+    const s = scoreAreas([
+      a(0, 1, "basic", "pass"),
+      a(1, 2, "basic", "fail"),
+      a(2, 1, "intermediate", "pass"),
+      a(3, 1, "advanced", "fail"),
+    ]);
+    expect(s).toEqual({ 1: "intermediate", 2: "below_basic" });
   });
 
   it("fail L2 then fail L1 -> below basic", () => {

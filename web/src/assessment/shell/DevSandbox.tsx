@@ -1,5 +1,6 @@
 "use client";
 // Dev sandbox: run any test in any variant and role in a real TestFrame (plans/round-tests/02-shell.md).
+// All tests; the real flow plays them in rounds (stages/rounds).
 import Link from "next/link";
 import { useState } from "react";
 import { TIME_LIMIT_MS } from "../config";

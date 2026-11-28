@@ -3,9 +3,6 @@
 // Only type imports from "@/…" (values via relative paths): the seed runs this file outside Next.
 import type { AreaId, AreaLevel } from "@/assessment/types";
 import type { Level, Outcome } from "@/assessment/test-types";
-import { MAX_TESTS_PER_AREA, START_LEVEL } from "../../assessment/config";
-import type { StepResult } from "../../assessment/engine/estimate";
-import { nextLevel, shouldStopArea } from "../../assessment/engine/staircase";
 import { CATALOGUE, LEVEL_KEY } from "../../assessment/tests/catalogue";
 import type { StageId } from "./stages";
 
@@ -112,22 +109,14 @@ const LEVEL_NUMBER: Record<AreaLevel, 0 | Level> = {
 
 export type SeedAnswer = { taskId: string; competence: string; level: string; outcome: Outcome };
 
-/**
- * One area of a real adaptive run that ends on exactly `level`: walked through the engine's own
- * staircase (start at START_LEVEL, its stop rules), passing every test up to `level` and failing above.
- * `scoreAreas` then returns `level` (demo-data.test.ts proves it).
- */
+/** Round-shaped answers for one area that score back to `level` (plans/round-tests D2/D3):
+ *  passed at levels 1..L, then failed at L+1 (unless L is 4). below_basic = failed at level 1. */
 export function answersForLevel(area: AreaId, level: AreaLevel): SeedAnswer[] {
-  const target = LEVEL_NUMBER[level];
-  const history: StepResult[] = [];
+  const target = LEVEL_NUMBER[level]; // 0 for below_basic … 4
   const answers: SeedAnswer[] = [];
-  let current: Level = START_LEVEL;
-  while (!shouldStopArea(history, MAX_TESTS_PER_AREA)) {
-    const test = CATALOGUE.find((t) => t.area === area && t.level === current)!;
-    const outcome: Outcome = current <= target ? "pass" : "fail";
-    history.push({ level: current, outcome });
-    answers.push({ taskId: test.id, competence: test.competence, level: LEVEL_KEY[current], outcome });
-    current = nextLevel(current, outcome);
+  for (let l = 1; l <= Math.min(target + 1, 4); l++) {
+    const test = CATALOGUE.find((t) => t.area === area && t.level === l)!;
+    answers.push({ taskId: test.id, competence: test.competence, level: LEVEL_KEY[l as Level], outcome: l <= target ? "pass" : "fail" });
   }
   return answers;
 }

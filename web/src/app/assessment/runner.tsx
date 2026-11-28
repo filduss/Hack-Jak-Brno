@@ -1,34 +1,39 @@
 "use client";
 // The real assessment, after Level 0 (/check) and the workplace:
 //   1. position group ("Pracuji …"), stored on the attempt (chooseRole)
-//   2. Stage 1 warm-up (src/assessment/stages/stage1): basic mouse and keyboard, not scored or stored
-//   3. Stage 2 (src/assessment/stages/stage2): 10 mock-PC simulator tasks, fixed order
-// When Stage 2 ends, only test id, outcome and duration go to the server (submitAssessment);
-// then we open /results. The full task reports stay only in this tab's memory for the detailed
-// result view (results/detail-store.ts). The adaptive runner stays on /assessment/dev/run as a reference.
+//   2. Stage 1 warm-up (src/assessment/stages/stage1): basic input practice, not scored or stored
+//   3. Rounds (src/assessment/stages/rounds, plans/round-tests/): round 1 plays level 1 of every
+//      area; each later round plays the next level only in areas passed in the round before
+// When rounds end, only test id, outcome and duration go to the server (submitAssessment);
+// then we open /feedback and /results. The full task reports stay only in this tab's memory for
+// the detailed result view (results/detail-store.ts).
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { chooseRole, submitAssessment } from "@/app/actions";
 import { rememberResultDetails } from "@/app/results/detail-store";
 import { endRun } from "@/app/run-gate";
 import type { DetailRecord } from "@/assessment/result-detail";
+import { useRunLayout } from "@/assessment/shell/layout-mode";
 import { RoleQuestion } from "@/assessment/shell/RoleQuestion";
+import { RoundRunner } from "@/assessment/stages/rounds/RoundRunner";
 import { Stage1 } from "@/assessment/stages/stage1/Stage1";
-import { Stage2 } from "@/assessment/stages/stage2/Stage2";
 import type { Role, TestResult } from "@/assessment/test-types";
 import { TopBar } from "@/components/top-bar";
 import { Button, FormError, Heading, Screen } from "@/components/ui";
 
 /** role: the chosen position group; seed: random per attempt (picks the test variants). */
 type Attempt = { role: Role; seed: number };
-type Phase = { kind: "role" } | ({ kind: "stage1" | "stage2" } & Attempt) | { kind: "saving" };
+type Phase = { kind: "role" } | ({ kind: "stage1" | "rounds" } & Attempt) | { kind: "saving" };
 
 export function PlatformRunner() {
+  const layout = useRunLayout();
   const [phase, setPhase] = useState<Phase>({ kind: "role" });
   const [error, setError] = useState<string>();
   const [saving, startSaving] = useTransition();
   const last = useRef<TestResult[] | null>(null);
   const router = useRouter();
+
+  if (layout === null) return null;
 
   const save = (results: TestResult[]) => {
     last.current = results;
@@ -63,8 +68,15 @@ export function PlatformRunner() {
     );
   }
 
-  if (phase.kind === "stage1") return <Stage1 onFinish={() => setPhase({ ...phase, kind: "stage2" })} />;
-  if (phase.kind === "stage2") return <Stage2 role={phase.role} seed={phase.seed} onDone={save} />;
+  if (phase.kind === "stage1") {
+    const el = <Stage1 onFinish={() => setPhase({ ...phase, kind: "rounds" })} />;
+    return layout === "mobile" ? <div className="flex h-dvh flex-col">{el}</div> : el;
+  }
+
+  if (phase.kind === "rounds") {
+    const el = <RoundRunner role={phase.role} seed={phase.seed} layout={layout} onDone={save} />;
+    return layout === "mobile" ? <div className="flex h-dvh flex-col">{el}</div> : el;
+  }
 
   if (error && !saving) {
     return (

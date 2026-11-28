@@ -1,3 +1,5 @@
+> **Superseded (2026-11-28):** scoring, timing, help and flow are now defined in `plans/round-tests/`. The task specs below are still the source for scenario intent and DigComp mapping.
+
 # Assessment tests — implementation plan
 
 This folder is the build plan for the Digital Ready assessment tests. It is written for an implementer (human or a smaller model) who did not take part in the design discussion. **Read this README fully, then the three files in `shared/`, then pick a test file.** Do not improvise interfaces: everything a test needs is specified in `shared/`.

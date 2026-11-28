@@ -1,3 +1,5 @@
+> **Superseded (2026-11-28):** scoring, timing, help and flow are now defined in `plans/round-tests/`. The task specs below are still the source for scenario intent and DigComp mapping.
+
 # Shell: TestFrame, AssessmentRunner, ResultsSummary, DevSandbox
 
 All files are `"use client"` React components in `web/src/assessment/shell/`. Use Tailwind classes for styling. All visible text is Czech.

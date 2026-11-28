@@ -184,6 +184,7 @@ async function main() {
 
   const random = rng(42);
   const followupRandom = rng(7); // separate stream, so the assessment data stays as before
+  const durationRandom = rng(99); // separate stream, so the demo levels per workplace stay unchanged
   let people = 0;
   for (const r of ROUNDS) {
     const round = await prisma.round.create({
@@ -194,10 +195,15 @@ async function main() {
       const profile = DEMO_PROFILES.find((p) => p.workplace === group.workplace)!;
       const levels = levelsForGroup(profile, group.people, group.behind, random);
       for (let k = 0; k < group.people; k++, i++, people++) {
-        // One adaptive run per person: areas in order, each walked through the real staircase.
-        const answers = AREAS.flatMap(({ id }) =>
-          answersForLevel(id, levels[id][k]).map((a) => ({ ...a, area: id })),
-        ).map((a, seq) => ({ ...a, seq, durationMs: Math.round(8_000 + random() * 20_000) }));
+        // One round-based run per person: all level-1 answers by area, then level 2, …
+        const perArea = AREAS.map(({ id }) => answersForLevel(id, levels[id][k]).map((a) => ({ ...a, area: id })));
+        const answers = (["basic", "intermediate", "advanced", "highly_advanced"] as const)
+          .flatMap((lvl) => perArea.flatMap((list) => list.filter((a) => a.level === lvl)))
+          .map((a, seq) => ({
+            ...a,
+            seq,
+            durationMs: Math.round(a.outcome === "pass" ? 6_000 + durationRandom() * 19_000 : 15_000 + durationRandom() * 24_000),
+          }));
         const finishedAt = momentIn(r, i);
         const role = pickRole(random, group.workplace);
         await prisma.participant.create({

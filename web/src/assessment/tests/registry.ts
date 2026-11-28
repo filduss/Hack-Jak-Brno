@@ -1,5 +1,5 @@
-// Every test of the assessment. The runner picks `ALL_TESTS.find(t => t.area === a && t.level === l)`.
-import type { TestDefinition } from "../test-types";
+// Every test of the assessment. The runner picks `testFor(area, level)`.
+import type { AreaId, Level, TestDefinition } from "../test-types";
 import { definition as l0Gate } from "./l0-gate/definition";
 import { definition as a1l1 } from "./a1-l1-move-file/definition";
 import { definition as a2l1 } from "./a2-l1-send-file-chat/definition";
@@ -27,5 +27,12 @@ export const ALL_TESTS: TestDefinition[] = [l0Gate, a1l1, a2l1, a3l1, a4l1, a5l1
 export function findTest(id: string): TestDefinition {
   const t = ALL_TESTS.find((x) => x.id === id);
   if (!t) throw new Error(`Unknown test ${id}`);
+  return t;
+}
+
+/** The one test of an area × level cell (D1). */
+export function testFor(area: AreaId, level: Level): TestDefinition {
+  const t = ALL_TESTS.find((x) => x.area === area && x.level === level);
+  if (!t) throw new Error(`No test for area ${area} level ${level}`);
   return t;
 }

@@ -7,8 +7,8 @@
 // (GDPR Art. 7(1): the controller must be able to show that consent was given).
 
 // Format YYYY-MM-DD, with ".N" for a further change on the same day (/privacy shows only the date).
-// 2026-11-28.2: optional contact on the IT mentor sign-up.
-export const CONSENT_VERSION = "2026-11-28.2";
+// 2026-11-28.3: duration decides whether a task counts as solved (round-based tests).
+export const CONSENT_VERSION = "2026-11-28.3";
 
 /** Form value of the unticked checkbox on the start screen. Anything else means "no consent". */
 export const CONSENT_FIELD = "consent";

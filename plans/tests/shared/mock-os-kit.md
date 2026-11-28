@@ -1,3 +1,5 @@
+> **Superseded (2026-11-28):** scoring, timing, help and flow are now defined in `plans/round-tests/`. The task specs below are still the source for scenario intent and DigComp mapping.
+
 # Mock-OS kit (`web/src/assessment/mock-os/`)
 
 Shared "fake PC" building blocks. Tests compose these and must not re-implement them. All are `"use client"`, styled with Tailwind, Czech labels, neutral Windows-like look (no copy of any real product's branding or logos). Build a piece when the first test needs it; keep props exactly as below so other tests can rely on them.

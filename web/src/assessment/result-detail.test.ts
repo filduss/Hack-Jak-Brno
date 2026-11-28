@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { areaReasonCs, explainTask, measureTask, RULES_CS, stepNoteCs, type DetailRecord } from "./result-detail";
+import { finalPoints, outcomeOf, type EndReason } from "./engine/outcome";
+import { areaReasonCs, explainTask, measureTask, passSeconds, RULES_CS, stepNoteCs, type DetailRecord } from "./result-detail";
 import { buildResultFeedback } from "./result-feedback";
 import { scoreAreasDetailed } from "./scoring";
 import { CATALOGUE } from "./tests/catalogue";
@@ -39,6 +40,9 @@ function untouchedRecords(): DetailRecord[] {
           durationMs: 30_000,
           skipped: true,
           helpUsed: true,
+          endReason: "skipped",
+          wrongAttempts: 0,
+          layout: "desktop",
           details: rep.details,
         });
       }
@@ -74,24 +78,57 @@ describe("explainTask", () => {
   });
 });
 
-describe("measureTask", () => {
-  const base: DetailRecord = {
+function recordFor(endReason: EndReason, durationMs: number, helpUsed: boolean, wrongAttempts = 0): DetailRecord {
+  const pts = finalPoints(endReason, durationMs, helpUsed);
+  return {
     testId: "A4-L1-lock-screen",
     variant: 0,
     role: "nonmedical",
-    rawScore: 1,
-    criticalError: false,
-    outcome: "ok",
-    durationMs: 22_000,
-    skipped: false,
-    helpUsed: false,
+    rawScore: endReason === "solved" ? 1 : 0,
+    criticalError: endReason === "critical",
+    outcome: outcomeOf(endReason, pts),
+    durationMs,
+    skipped: endReason === "skipped",
+    helpUsed,
+    endReason,
+    wrongAttempts,
+    layout: "desktop",
     details: { action: "lock" },
   };
-  it("explains a slow but correct task as the reason for Zčásti", () => {
-    expect(measureTask(base).map((c) => c.textCs).join(" ")).toContain("proto „Zčásti“");
+}
+
+describe("measureTask", () => {
+  it("explains solved on time vs slow at the exact boundary (no help)", () => {
+    const fast = recordFor("solved", 25_999, false);
+    expect(fast.outcome).toBe("pass");
+    expect(measureTask(fast).map((c) => c.textCs).join(" ")).toContain("za 25 s, tedy včas");
+
+    const slow = recordFor("solved", 26_000, false);
+    expect(slow.outcome).toBe("fail");
+    const slowText = measureTask(slow).map((c) => c.textCs).join(" ");
+    expect(slowText).toContain("za 26 s");
+    expect(slowText).toContain(`do ${passSeconds(false)} s`);
   });
-  it("explains the help factor", () => {
-    expect(measureTask({ ...base, helpUsed: true }).map((c) => c.textCs).join(" ")).toContain("60 %");
+
+  it("explains solved on time vs slow at the exact boundary (with help)", () => {
+    const fast = recordFor("solved", 15_999, true);
+    expect(fast.outcome).toBe("pass");
+    expect(measureTask(fast).map((c) => c.textCs).join(" ")).toContain("s nápovědou za 15 s, tedy včas");
+
+    const slow = recordFor("solved", 16_000, true);
+    expect(slow.outcome).toBe("fail");
+    const slowText = measureTask(slow).map((c) => c.textCs).join(" ");
+    expect(slowText).toContain("s nápovědou za 16 s");
+    expect(slowText).toContain(`do ${passSeconds(true)} s s nápovědou`);
+  });
+
+  it("explains timeout, skipped, critical, and wrongAttempts without mentioning points", () => {
+    expect(measureTask(recordFor("timeout", 39_000, false)).map((c) => c.textCs).join(" ")).toContain("39 s");
+    expect(measureTask(recordFor("skipped", 4_000, true)).map((c) => c.textCs).join(" ")).toContain("přeskočili");
+    expect(measureTask(recordFor("critical", 3_000, false)).map((c) => c.textCs).join(" ")).toContain("rizikový krok".replace("rizikový krok", "rizikový"));
+    expect(measureTask(recordFor("solved", 12_000, false, 2)).map((c) => c.textCs).join(" ")).toContain("2×");
+    expect(RULES_CS[0]).toContain("25 s");
+    expect(RULES_CS[0]).toContain("15 s");
   });
 });
 

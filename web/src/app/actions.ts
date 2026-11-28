@@ -17,7 +17,7 @@ import {
   setSession,
   STEP_PATH,
 } from "@/lib/session";
-import { MAX_TESTS_PER_AREA } from "@/assessment/config";
+import { MAX_TESTS } from "@/assessment/config";
 import { catalogueEntry, LEVEL_KEY } from "@/assessment/tests/catalogue";
 import { bandOfAttempt } from "@/lib/followup";
 import { hasFeedback, parseFollowupInput, type FollowupInput } from "@/lib/followup-input";
@@ -112,13 +112,13 @@ export async function chooseRole(role: string): Promise<{ error?: string }> {
   return {};
 }
 
-const OUTCOMES = ["pass", "ok", "fail"] as const;
+const OUTCOMES = ["pass", "fail"] as const;
 type EngineOutcome = (typeof OUTCOMES)[number];
-/** At most MAX_TESTS_PER_AREA tests in each of the 5 areas. */
-const MAX_ANSWERS = 5 * MAX_TESTS_PER_AREA;
+/** At most 5 areas × 4 levels = MAX_TESTS tests per round-based run. */
+const MAX_ANSWERS = MAX_TESTS;
 
 /**
- * Stores one finished adaptive run and closes the attempt. The client sends only what we keep
+ * Stores one finished round-based run and closes the attempt. The client sends only what we keep
  * (test id, engine outcome, duration); area, competence and level come from the catalogue.
  * Returns instead of redirecting, so the client can tell a save error from a redirect.
  */
