@@ -16,19 +16,22 @@ npm run dev     # http://localhost:3000
 
 | What | Where |
 |---|---|
-| Employee flow | http://localhost:3000, code `DEMO01` … `DEMO05` (each `npm run db:seed` makes them fresh again) |
+| Employee flow | http://localhost:3000, code `DEMO` (running demo round; `npm run db:seed` recreates the demo rounds) |
 | Test sandbox (any test, variant, role, help; dev only) | http://localhost:3000/assessment/dev |
 | Full adaptive run of the new tests (no DB; dev only) | http://localhost:3000/assessment/dev/run |
-| Admin (codes + aggregates) | http://localhost:3000/admin, password `digitalready` in dev, or `ADMIN_PASSWORD` from `.env` (required in production) |
+| Admin (survey rounds + aggregates) | http://localhost:3000/admin, password `digitalready` in dev, or `ADMIN_PASSWORD` from `.env` (required in production) |
 
 ## Where things live
 
 | Path | What |
 |---|---|
-| `src/app/` | Screens: `/` code, `/check` Level 0, `/workplace`, `/assessment`, `/results`, `/courses`, `/privacy`, `/admin` |
+| `src/app/` | Screens: `/` code, `/check` Level 0, `/workplace`, `/assessment`, `/results`, `/closed` (round ended mid-way), `/courses`, `/privacy` |
+| `src/app/admin/` | Admin: `/admin` overview across rounds, `/admin/rounds/[id]` one tab per round, `new` and `[id]/edit` forms |
 | `src/app/actions.ts` | Server actions for the employee flow (every one re-reads the session) |
 | `src/lib/session.ts` | Session cookie and flow routing: which step a participant may see |
 | `src/lib/config.ts` | Thresholds: Level 0 time limit, 10-minute cap, `MIN_GROUP_SIZE`, code alphabet |
+| `src/lib/rounds.ts` | Survey round status and dates in Prague time (pure) |
+| `src/lib/round-results.ts` | Loads a round's aggregated results for admin |
 | `src/lib/aggregate.ts` | Admin aggregation with small-group suppression (pure) |
 | `src/assessment/engine/` | Task engine (pure, unit-tested): outcome, area estimate, staircase, variants |
 | `src/assessment/tests/` | The 21 interactive tests, one folder each (`definition`, `variants`, `score`, `Component`); `registry.ts` lists them |

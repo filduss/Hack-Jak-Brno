@@ -29,7 +29,7 @@ The whole first attempt, including Level 0, readiness questions and the result s
 
 | Block | Time | Content |
 |---|---|---|
-| Level 0 gate (first attempt only) | ≤ 30 s | 2–3 micro-actions |
+| Level 0 gate (every run) | ≤ 30 s | 2–3 micro-actions |
 | Role pick | ~10 s | nurse / doctor / admin / other (department comes from login later; a dropdown in the prototype) |
 | Core tasks | ~3–4 min | adaptive staircase (P6): up to 3 tasks per area, typically ~12 tasks of 10–20 s; hard limit 30 s per task |
 | Readiness pulse | ~45 s | 4 short slider/choice items (P8) |
@@ -40,9 +40,9 @@ Every task has `timeLimitMs ≤ 30 000` and a `passTimeMs` (default 20 s). The w
 ### P4. Tasks, not quiz questions
 Each item is something the user **does** in a mock interface: drag a file into the right folder, click the suspicious element in an email, pick the right channel for an urgent message, order steps of a workflow, set a setting, spot the error in an AI-generated summary. Tasks mimic real PC behaviour; a plain multiple-choice question is allowed only when the competence cannot be shown by doing (mostly attitudes). One task = one screen = one clear instruction of at most ~20 Czech words. The task reports only a raw score 0–1 (and a `criticalError` flag for unsafe actions); the shell measures time and derives the outcome (P6).
 
-### P5. Level 0 gate — shown once
+### P5. Level 0 gate — at the start of every run
 Level 0 checks the **pre-requisites** DigComp assumes below Basic (§2.4.2; Austria's "Area 0"), e.g. for a person who has never used a touchscreen or mouse. It is not a DigComp level.
-- Shown **only on the very first attempt**, before anything else; never repeated once passed.
+- Shown **at the start of every run** (first attempt and every retake), before anything else; a pass counts only for that run (team decision, `docs/notes/2026-11-27-2245-filip-level0-every-run.md`).
 - 2–3 micro-actions with huge targets and one-line instructions, e.g. *tap the green button*, *drag the circle into the square*, *type the number shown*.
 - Pass = all actions done within 30 s total. Help may be used; then the gate still passes but all areas start at level 1 (same if the gate took more than 20 s). Make thresholds config values.
 - Fail ⇒ stop the assessment. Show a warm, non-judgemental screen ("We'll arrange a personal introduction with a colleague") and record `level0 = not_passed`. No score, no percentage, no "failed".
@@ -68,7 +68,7 @@ Area result = the highest level solved (pass/ok) with no failed level below it. 
 The brief asks for four dimensions: digital competence, attitude to change, involvement in the NIS project, readiness for the new NIS. Only the first comes from DigComp tasks. Cover the other three with a **readiness pulse** of about 4 quick items (sliders or single choice), e.g. how they feel about the change, whether they know what will change in their work, whether they took part in any NIS preparation, and their preferred learning format. Add one **self-confidence** item before the core tasks; comparing confidence with measured level gives competence 5.4 (accurate self-assessment) and a good pitch insight. Store readiness separately; never mix it into DigComp area levels. Its wording must not read as a loyalty test.
 
 ### P9. Privacy and no stigmatisation
-- The **employee** sees their own full profile and history. Nobody else sees individual results.
+- The **employee** sees their own full profile. Rounds use one shared code, so history exists only within one browser session ("zlepšení od minula" after a retake), never across rounds. Nobody else sees individual results.
 - **Managers** see only aggregates per department × role: level distributions per area, per-competence pass rates, Level 0 counts, readiness averages, trend between assessment rounds. Suppress any cell with fewer than **5 people** (`MIN_GROUP_SIZE`, configurable) and show "too few responses". No drill-down to a person, no lists of names, no ranking of individuals.
 - Store attempts under a pseudonymous user ID; keep the identity mapping separate from results. Do not show per-person timings anywhere in admin.
 - Frame the dashboard as "where to send support", not "who is behind". Department comparisons are fine; department "leaderboards of shame" are not.
@@ -107,7 +107,7 @@ New task specs follow `plans/tests/_template.md` (one Markdown file per task in 
 - [ ] The typical flow is ≤ 5 min; the sum is shown; the soft budget handles the worst case.
 - [ ] Every area × level cell (1–4) has a task; outcomes use the shared pass/ok/fail rule; help can never produce `pass`.
 - [ ] The NIS-critical competences (P7) are covered.
-- [ ] Level 0 is first-attempt-only, fails gracefully, and does not produce a score.
+- [ ] Level 0 opens every run, fails gracefully, and does not produce a score.
 - [ ] No real personal data; scenarios are fictional.
 - [ ] Admin outputs are aggregated with `MIN_GROUP_SIZE` suppression and no per-person view.
 - [ ] Readiness items are stored separately from DigComp levels.

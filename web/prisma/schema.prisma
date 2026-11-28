@@ -2,7 +2,8 @@
 //
 // Privacy by design (see "Privacy and EU law" in the root CLAUDE.md):
 // no names, e-mails, personal numbers, IP addresses or free text about a person.
-// A participant is only a random access code; who holds which code is never stored here.
+// A participant is a random session id inside a survey round. Everyone in a round types the
+// same code, so the code says nothing about who someone is.
 
 generator client {
   provider = "prisma-client"
@@ -22,16 +23,32 @@ model Workplace {
   attempts  Attempt[]
 }
 
-// One holder of an access code. `id` is a random UUID and doubles as the session cookie value.
+// Survey round (průzkum). The admin sets the dates and one code shared by everybody.
+// The code works only while the round runs; results are shown only after it ends.
+model Round {
+  id           String        @id @default(cuid())
+  name         String
+  code         String        @unique // normalised: uppercase A–Z and 0–9 only
+  startDate    String // YYYY-MM-DD, first day, Europe/Prague
+  endDate      String // YYYY-MM-DD, last day (inclusive), Europe/Prague
+  endedAt      DateTime? // set when the admin ends the round early
+  createdAt    DateTime      @default(now())
+  participants Participant[]
+}
+
+// One person's session in a round, created when the round code is entered.
+// `id` is a random UUID and doubles as the session cookie value.
 model Participant {
   id           String    @id @default(uuid())
-  code         String    @unique // normalised: uppercase, no spaces or dashes
+  roundId      String
+  round        Round     @relation(fields: [roundId], references: [id], onDelete: Cascade)
   createdAt    DateTime  @default(now())
-  firstUsedAt  DateTime?
   // Level 0 gate (basic device skills). null = not taken yet, "passed" | "not_passed".
   level0Status String?
   level0At     DateTime?
   attempts     Attempt[]
+
+  @@index([roundId])
 }
 
 // One run through the assessment. Retakes create new attempts, so progress can be tracked.

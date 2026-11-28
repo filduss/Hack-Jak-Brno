@@ -1,10 +1,11 @@
 // Seed script (synthetic data only). Run with: npm run db:seed
-// Safe to re-run: workplaces are upserted, demo codes are reset to "never used",
-// synthetic respondents are recreated.
+// Safe to re-run: workplaces are upserted; the demo rounds below are deleted and recreated
+// (with all their answers). Rounds an admin created by hand are left alone.
 import "dotenv/config";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { buildPlan } from "../src/assessment/plan";
+import { addDays, today } from "../src/lib/rounds";
 
 const prisma = new PrismaClient({
   adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL ?? "file:./dev.db" }),
@@ -26,18 +27,80 @@ const WORKPLACES = [
   { code: "OST", name: "Jiné pracoviště" },
 ];
 
-// Codes for trying the app; every seed run makes them fresh again.
-const DEMO_CODES = ["DEMO01", "DEMO02", "DEMO03", "DEMO04", "DEMO05"];
+type Group = { workplace: string; people: number; pCorrect: number };
+type SeedRound = {
+  name: string;
+  code: string;
+  startDate: string;
+  endDate: string;
+  endedAt?: Date;
+  groups: Group[];
+  level0NotPassed: number;
+};
 
-// Synthetic respondents per workplace and their chance to solve a task.
-// RAD has 3, below MIN_GROUP_SIZE, to show suppression in the admin view.
-const SYNTHETIC = [
-  { workplace: "INT", people: 12, pCorrect: 0.55 },
-  { workplace: "CHIR", people: 8, pCorrect: 0.7 },
-  { workplace: "EKO", people: 6, pCorrect: 0.8 },
-  { workplace: "RAD", people: 3, pCorrect: 0.6 },
+const now = today();
+
+// Three past rounds that improve over time, one running (code DEMO, for trying the app) and one planned.
+// RAD stays below MIN_GROUP_SIZE to show suppression in the workplace table.
+const ROUNDS: SeedRound[] = [
+  {
+    name: "Jaro 2026",
+    code: "JARO26",
+    startDate: "2026-03-02",
+    endDate: "2026-03-15",
+    groups: [
+      { workplace: "INT", people: 12, pCorrect: 0.42 },
+      { workplace: "CHIR", people: 8, pCorrect: 0.5 },
+      { workplace: "EKO", people: 6, pCorrect: 0.65 },
+      { workplace: "RAD", people: 3, pCorrect: 0.5 },
+    ],
+    level0NotPassed: 4,
+  },
+  {
+    name: "Léto 2026",
+    code: "LETO26",
+    startDate: "2026-06-08",
+    endDate: "2026-06-21",
+    groups: [
+      { workplace: "INT", people: 14, pCorrect: 0.52 },
+      { workplace: "CHIR", people: 9, pCorrect: 0.58 },
+      { workplace: "EKO", people: 7, pCorrect: 0.7 },
+      { workplace: "URG", people: 5, pCorrect: 0.45 },
+      { workplace: "RAD", people: 2, pCorrect: 0.55 },
+    ],
+    level0NotPassed: 3,
+  },
+  {
+    name: "Podzim 2026",
+    code: "PODZIM26",
+    startDate: "2026-10-05",
+    endDate: "2026-10-18",
+    endedAt: new Date("2026-10-16T14:00:00Z"), // ended early by the admin
+    groups: [
+      { workplace: "INT", people: 15, pCorrect: 0.62 },
+      { workplace: "CHIR", people: 10, pCorrect: 0.66 },
+      { workplace: "EKO", people: 6, pCorrect: 0.78 },
+      { workplace: "URG", people: 6, pCorrect: 0.55 },
+      { workplace: "RAD", people: 4, pCorrect: 0.6 },
+    ],
+    level0NotPassed: 2,
+  },
+  {
+    name: "Zima 2026",
+    code: "DEMO",
+    startDate: addDays(now, -2),
+    endDate: addDays(now, 11),
+    groups: [
+      { workplace: "INT", people: 4, pCorrect: 0.65 },
+      { workplace: "CHIR", people: 3, pCorrect: 0.7 },
+    ],
+    level0NotPassed: 1,
+  },
+  { name: "Jaro 2027", code: "JARO27", startDate: "2027-03-01", endDate: "2027-03-14", groups: [], level0NotPassed: 0 },
 ];
-const SYNTHETIC_LEVEL0_NOT_PASSED = 2;
+
+// Some areas are harder than others (area id -> shift in the chance to solve its task).
+const AREA_SHIFT: Record<number, number> = { 1: 0.1, 2: 0, 3: -0.1, 4: -0.15, 5: 0.05 };
 
 // Small deterministic PRNG so the demo looks the same after every reset.
 function rng(seed: number) {
@@ -47,68 +110,69 @@ function rng(seed: number) {
   };
 }
 
+/** A moment inside the round, before it stopped (and before now for the running round). */
+function momentIn(r: SeedRound, i: number): Date {
+  const start = new Date(`${r.startDate}T07:00:00Z`).getTime();
+  const stop = Math.min(r.endedAt?.getTime() ?? new Date(`${r.endDate}T15:00:00Z`).getTime(), Date.now() - 3_600_000);
+  return new Date(start + ((stop - start) * (i + 1)) / 60);
+}
+
 async function main() {
   for (const w of WORKPLACES) {
     await prisma.workplace.upsert({ where: { code: w.code }, update: { name: w.name }, create: w });
   }
   const workplaceId = Object.fromEntries((await prisma.workplace.findMany()).map((w) => [w.code, w.id]));
 
-  // Demo and synthetic participants are recreated from scratch.
-  const syntheticCodes = (await prisma.participant.findMany({ where: { code: { startsWith: "SYN" } } })).map(
-    (p) => p.code,
-  );
-  await prisma.participant.deleteMany({ where: { code: { in: [...DEMO_CODES, ...syntheticCodes] } } });
-  await prisma.participant.createMany({ data: DEMO_CODES.map((code) => ({ code })) });
+  await prisma.round.deleteMany({ where: { code: { in: ROUNDS.map((r) => r.code) } } });
 
   const random = rng(42);
   const plan = buildPlan();
-  const now = Date.now();
-  let n = 0;
-  for (const group of SYNTHETIC) {
-    for (let i = 0; i < group.people; i++) {
-      n++;
-      const finishedAt = new Date(now - n * 3_600_000);
-      await prisma.participant.create({
-        data: {
-          code: `SYN${String(n).padStart(3, "0")}`,
-          firstUsedAt: finishedAt,
-          level0Status: "passed",
-          level0At: finishedAt,
-          attempts: {
-            create: {
-              workplaceId: workplaceId[group.workplace],
-              startedAt: new Date(finishedAt.getTime() - 6 * 60_000),
-              finishedAt,
-              answers: {
-                create: plan.map((t) => ({
-                  taskId: t.id,
-                  area: t.area,
-                  competence: t.competence,
-                  level: t.level,
-                  outcome: random() < group.pCorrect ? "correct" : "wrong",
-                  durationMs: Math.round(20_000 + random() * 40_000),
-                })),
+  let people = 0;
+  for (const r of ROUNDS) {
+    const round = await prisma.round.create({
+      data: { name: r.name, code: r.code, startDate: r.startDate, endDate: r.endDate, endedAt: r.endedAt },
+    });
+    let i = 0;
+    for (const group of r.groups) {
+      for (let k = 0; k < group.people; k++, i++, people++) {
+        const finishedAt = momentIn(r, i);
+        await prisma.participant.create({
+          data: {
+            roundId: round.id,
+            createdAt: new Date(finishedAt.getTime() - 8 * 60_000),
+            level0Status: "passed",
+            level0At: new Date(finishedAt.getTime() - 7 * 60_000),
+            attempts: {
+              create: {
+                workplaceId: workplaceId[group.workplace],
+                startedAt: new Date(finishedAt.getTime() - 6 * 60_000),
+                finishedAt,
+                answers: {
+                  create: plan.map((t) => ({
+                    taskId: t.id,
+                    area: t.area,
+                    competence: t.competence,
+                    level: t.level,
+                    outcome: random() < group.pCorrect + (AREA_SHIFT[t.area] ?? 0) ? "correct" : "wrong",
+                    durationMs: Math.round(20_000 + random() * 40_000),
+                  })),
+                },
               },
             },
           },
-        },
+        });
+      }
+    }
+    for (let k = 0; k < r.level0NotPassed; k++, i++, people++) {
+      const at = momentIn(r, i);
+      await prisma.participant.create({
+        data: { roundId: round.id, createdAt: at, level0Status: "not_passed", level0At: at },
       });
     }
   }
-  for (let i = 0; i < SYNTHETIC_LEVEL0_NOT_PASSED; i++) {
-    n++;
-    await prisma.participant.create({
-      data: {
-        code: `SYN${String(n).padStart(3, "0")}`,
-        firstUsedAt: new Date(),
-        level0Status: "not_passed",
-        level0At: new Date(),
-      },
-    });
-  }
 
   console.log(
-    `Seeded ${WORKPLACES.length} workplaces, demo codes ${DEMO_CODES.join(", ")}, ${n} synthetic respondents.`,
+    `Seeded ${WORKPLACES.length} workplaces, ${ROUNDS.length} rounds (try code DEMO), ${people} synthetic people.`,
   );
 }
 

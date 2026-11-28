@@ -4,7 +4,16 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { normalizeCode } from "@/lib/codes";
-import { clearSession, currentStep, getParticipant, loadParticipant, setSession, STEP_PATH } from "@/lib/session";
+import { formatDay, roundStatus } from "@/lib/rounds";
+import {
+  clearSession,
+  currentStep,
+  getParticipant,
+  level0PassedForRun,
+  loadParticipant,
+  setSession,
+  STEP_PATH,
+} from "@/lib/session";
 import { findTaskSpec } from "@/assessment/plan";
 import type { Outcome } from "@/assessment/types";
 
@@ -14,23 +23,33 @@ export async function enterCode(_prev: FormState, formData: FormData): Promise<F
   const code = normalizeCode(String(formData.get("code") ?? ""));
   if (code.length === 0) return { error: "Napište prosím svůj kód." };
 
-  const participant = await prisma.participant.findUnique({ where: { code } });
-  if (!participant) return { error: "Tento kód neznáme. Zkontrolujte ho prosím a zkuste to znovu." };
+  const round = await prisma.round.findUnique({ where: { code } });
+  if (!round) return { error: "Tento kód neznáme. Zkontrolujte ho prosím a zkuste to znovu." };
+  const status = roundStatus(round);
+  if (status === "planned") return { error: `Průzkum začíná ${formatDay(round.startDate)}. Přijďte prosím potom.` };
+  if (status === "ended") return { error: "Tento průzkum už skončil. Děkujeme, že jste chtěli pomoct." };
 
-  if (!participant.firstUsedAt) {
-    await prisma.participant.update({ where: { id: participant.id }, data: { firstUsedAt: new Date() } });
-  }
-  await setSession(participant.id);
+  // Same browser, same round: continue where you were. Otherwise a new anonymous session.
+  const current = await getParticipant();
+  const id =
+    current?.roundId === round.id
+      ? current.id
+      : (await prisma.participant.create({ data: { roundId: round.id } })).id;
+  await setSession(id);
 
-  const p = await loadParticipant(participant.id);
+  const p = await loadParticipant(id);
   redirect(p ? STEP_PATH[currentStep(p)] : "/");
 }
 
-/** Level 0 gate result. Passed -> continue; not passed -> the client shows the help screen. */
+/**
+ * Level 0 gate result, recorded at the start of every run (first attempt and each retake).
+ * Passed -> continue; not passed -> the client shows the help screen.
+ */
 export async function completeLevel0(passed: boolean) {
   const p = await getParticipant();
   if (!p) redirect("/");
-  if (p.level0Status !== "passed") {
+  if (!p.roundOpen || p.openAttempt) redirect(STEP_PATH[currentStep(p)]);
+  if (!level0PassedForRun(p)) {
     await prisma.participant.update({
       where: { id: p.id },
       data: { level0Status: passed ? "passed" : "not_passed", level0At: new Date() },
@@ -42,8 +61,7 @@ export async function completeLevel0(passed: boolean) {
 export async function chooseWorkplace(_prev: FormState, formData: FormData): Promise<FormState> {
   const p = await getParticipant();
   if (!p) redirect("/");
-  if (p.level0Status !== "passed") redirect("/check");
-  if (p.openAttempt) redirect("/assessment");
+  if (!p.roundOpen || p.openAttempt || !level0PassedForRun(p)) redirect(STEP_PATH[currentStep(p)]);
 
   const workplaceId = String(formData.get("workplaceId") ?? "");
   const workplace = workplaceId ? await prisma.workplace.findUnique({ where: { id: workplaceId } }) : null;
@@ -57,7 +75,7 @@ const OUTCOMES: Outcome[] = ["correct", "partially_correct", "wrong", "timeout",
 
 export async function recordAnswer(input: { taskId: string; outcome: Outcome; durationMs: number }) {
   const p = await getParticipant();
-  if (!p?.openAttempt) return { ok: false as const };
+  if (!p?.openAttempt || !p.roundOpen) return { ok: false as const };
   const spec = findTaskSpec(input.taskId);
   if (!spec || !OUTCOMES.includes(input.outcome)) return { ok: false as const };
 
@@ -80,6 +98,8 @@ export async function recordAnswer(input: { taskId: string; outcome: Outcome; du
 export async function finishAttempt() {
   const p = await getParticipant();
   if (!p) redirect("/");
+  // After the round ends nothing more is recorded: its results are final once the admin sees them.
+  if (!p.roundOpen) redirect(STEP_PATH[currentStep(p)]);
   if (p.openAttempt) {
     await prisma.attempt.update({ where: { id: p.openAttempt.id }, data: { finishedAt: new Date() } });
   }

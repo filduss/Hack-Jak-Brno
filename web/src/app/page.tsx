@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Heading, Lead, Screen } from "@/components/ui";
 import { CodeForm } from "./code-form";
 
-// Step 1: the access code. Nothing else on the screen.
+// Step 1: the survey round code (the same for everybody). Nothing else on the screen.
 
 export default function Home() {
   return (

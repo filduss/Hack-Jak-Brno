@@ -10,15 +10,15 @@ export const metadata: Metadata = { title: "Ochrana údajů · Digital Ready" };
 const SECTIONS: { title: string; body: string }[] = [
   {
     title: "Co ukládáme",
-    body: "Váš kód, pracoviště, které vyberete, a jak dopadly jednotlivé úlohy. Nic víc.",
+    body: "Pracoviště, které vyberete, a jak dopadly jednotlivé úlohy. Nic víc.",
   },
   {
     title: "Co neukládáme",
-    body: "Jméno, e-mail, rodné číslo ani adresu vašeho počítače. Kód nikdo nespojuje s vaším jménem.",
+    body: "Jméno, e-mail, rodné číslo ani adresu vašeho počítače. Kód je pro všechny stejný, takže z něj nikdo nepozná, kdo jste.",
   },
   {
     title: "Kdo co vidí",
-    body: "Své výsledky vidíte jen vy. Vedení vidí jen souhrn za celé pracoviště, a to až od pěti lidí.",
+    body: "Své výsledky vidíte jen vy. Vedení vidí jen souhrn za celé pracoviště, až od pěti lidí a až po skončení průzkumu.",
   },
   {
     title: "K čemu to slouží",

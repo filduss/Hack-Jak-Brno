@@ -11,6 +11,10 @@ function createClient() {
   return new PrismaClient({ adapter });
 }
 
-export const prisma = globalForPrisma.prisma ?? createClient();
+// After `prisma generate` (e.g. a pulled migration), hot reload brings a new PrismaClient class,
+// but the old instance survives on globalThis and lacks the new models. Replace it, don't reuse it.
+const cached = globalForPrisma.prisma;
+export const prisma = cached instanceof PrismaClient ? cached : createClient();
+if (cached && cached !== prisma) void cached.$disconnect();
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;

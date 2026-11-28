@@ -13,7 +13,7 @@
 | Effort | S |
 
 ## Why this test
-Some employees (e.g. long-serving staff who never used a computer at work) cannot yet tap, drag or type. Putting them through a dozen tasks would only humiliate them and produce noise. This gate catches them in under 30 seconds and routes them to personal onboarding. Shown **only on the first attempt**, never again once passed.
+Some employees (e.g. long-serving staff who never used a computer at work) cannot yet tap, drag or type. Putting them through a dozen tasks would only humiliate them and produce noise. This gate catches them in under 30 seconds and routes them to personal onboarding. Shown **at the start of every run**, including retakes (team decision, `docs/notes/2026-11-27-2245-filip-level0-every-run.md`).
 
 ## Screen
 No desktop chrome, no taskbar. Light background. Top centre: step indicator „Krok 1 ze 3“ (24 px). Under it the step's own big instruction (32 px, bold). The step content fills the rest. Everything ≥ 100 px.
