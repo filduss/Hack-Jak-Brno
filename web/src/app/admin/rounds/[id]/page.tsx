@@ -3,8 +3,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { AREAS } from "@/assessment/areas";
+import { DigCompRadar } from "@/components/digcomp-radar";
 import { Card, Heading, Lead } from "@/components/ui";
 import { isAdmin } from "@/lib/admin";
+import { readyFromNeedSupport } from "@/lib/aggregate";
 import { MIN_GROUP_SIZE } from "@/lib/config";
 import { DEVICE_LABEL_CS, DEVICE_ON_CS, parseDevice, type Device } from "@/lib/devices";
 import { buildFocus } from "@/lib/focus";
@@ -12,6 +14,7 @@ import { completedCount, listRounds, partSizes, roundResults, roundSummary, type
 import { roundPdfFilenames } from "@/lib/pdf/filenames";
 import { formatDay, formatPeriod, lastDay, STATUS_LABEL_CS, type RoundStatus } from "@/lib/rounds";
 import { deleteRound, endRound } from "../../actions";
+import { AreaDistributionChart } from "../../area-distribution-chart";
 import { ConfirmAction } from "../../forms";
 import { FoldAll } from "../../fold-controls";
 import { FoldSection, More } from "../../fold";
@@ -25,6 +28,7 @@ import {
   countCs,
   DeviceSwitch,
   NEED_SUPPORT_EXPLAINED,
+  Section,
   Stat,
   StatRow,
   WorkplaceTable,
@@ -198,6 +202,29 @@ async function EndedResults({ round, older, device }: { round: Round; older: Rou
           note="za celý průzkum, neprošli úvodním vyzkoušením s myší"
         />
       </StatRow>
+
+      <Section
+        title="Profil průzkumu podle DigComp 3.0"
+        intro="Podíl zaměstnanců na cílové úrovni a rozložení všech pěti úrovní podle DigComp 3.0."
+        help="Vlevo je podíl lidí na cílové úrovni Středně pokročilá a výš (čím dál od středu, tím lépe). Vpravo je přesné rozložení do všech pěti úrovní rámce DigComp 3.0."
+      >
+        <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:items-start">
+          <div className="rounded-3xl border border-line bg-surface p-5 break-inside-avoid">
+            <h3 className="text-lg font-semibold">Cílová úroveň (Středně pokročilá a výš)</h3>
+            <DigCompRadar
+              values={readyFromNeedSupport(results.summary.needSupportPct)}
+              seriesLabel={round.name}
+              before={before ? readyFromNeedSupport(before.summary.needSupportPct) : undefined}
+              beforeLabel={before?.name}
+              metricDescription="podíl na cílové úrovni Středně pokročilá a výš"
+            />
+          </div>
+          <div className="rounded-3xl border border-line bg-surface p-5 break-inside-avoid">
+            <h3 className="text-lg font-semibold">Rozložení úrovní podle oblastí</h3>
+            <AreaDistributionChart distribution={results.areaLevels} />
+          </div>
+        </div>
+      </Section>
 
       <FocusSection
         focus={buildFocus({

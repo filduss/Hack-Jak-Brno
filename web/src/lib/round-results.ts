@@ -1,7 +1,13 @@
 // Loads a round's results for the admin. Server only. Output is aggregate-only (see aggregate.ts).
 import { connection } from "next/server";
 import { scoreAreas } from "@/assessment/scoring";
-import { latestPerParticipant, summarizeRound, summarizeWorkplaces, type LatestResult } from "./aggregate";
+import {
+  latestPerParticipant,
+  summarizeAreaLevels,
+  summarizeRound,
+  summarizeWorkplaces,
+  type LatestResult,
+} from "./aggregate";
 import { DEVICES, type Device } from "./devices";
 import { summarizeFeedback } from "./feedback-summary";
 import { summarizeTasks } from "./focus";
@@ -84,8 +90,10 @@ export async function roundResults(roundId: string, device: Device) {
     prisma.workplace.findMany({ select: { id: true, name: true } }),
   ]);
   const results = attempts.map((a) => ({ workplaceIds: workplaceIdsOf(a), scores: scoreAreas(a.answers) }));
+  const summary = summarizeRound(results);
   return {
-    summary: summarizeRound(results),
+    summary,
+    areaLevels: summary.suppressed ? {} : summarizeAreaLevels(results),
     // Per-task counts over the whole part (never per workplace), each hidden below MIN_GROUP_SIZE.
     tasks: summarizeTasks(attempts.map((a) => a.answers)),
     level0NotPassed,

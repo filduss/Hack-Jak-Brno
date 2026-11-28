@@ -81,6 +81,8 @@ export type HospitalReadiness = {
   distribution: number[];
   /** Workplaces hidden because they have fewer than MIN_GROUP_SIZE respondents. */
   hiddenWorkplaces: number;
+  /** Pooled area percentages from visible workplaces only (undefined when none are visible). */
+  reached?: ReachedPct;
 };
 
 export function summarizeReadiness(
@@ -110,6 +112,7 @@ export function summarizeReadiness(
     evaluation: visibleIds.size === 0 ? null : { weakest: weakestPct(reached), ...evaluateStage(reached, stages) },
     distribution,
     hiddenWorkplaces: rows.filter((r) => r.status === "suppressed").length,
+    reached: visibleIds.size === 0 ? undefined : reached,
   };
   return { workplaces: rows, hospital };
 }

@@ -3,12 +3,14 @@
 // The stage is an educated guess and the page says so first; the "how to go up" content cites DigComp 3.0.
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { areaName, AREA_LEVEL_LABEL_CS } from "@/assessment/areas";
+import { areaName, AREA_LEVEL_LABEL_CS, AREAS } from "@/assessment/areas";
+import type { AreaId } from "@/assessment/types";
 import { COURSES } from "@/assessment/courses";
+import { DigCompRadar } from "@/components/digcomp-radar";
 import { Card } from "@/components/ui";
 import { MIN_GROUP_SIZE } from "@/lib/config";
 import { gapCs, stageRuleCs } from "@/lib/emram/describe";
-import type { StageGap, summarizeReadiness, WorkplaceReadiness } from "@/lib/emram/evaluate";
+import type { Evaluation, ReachedPct, StageGap, summarizeReadiness, WorkplaceReadiness } from "@/lib/emram/evaluate";
 import { DIGCOMP_CITATION, DIGCOMP_URL, plansByArea, type PlanLevel, SKILLS, STEPS } from "@/lib/emram/improve";
 import { STAGES, type StageId } from "@/lib/emram/stages";
 import { FoldCard, FoldSection, More } from "./fold";
@@ -42,16 +44,22 @@ export function EmramTab({ readiness }: { readiness: Readiness }) {
             <p className="mt-1 text-base text-ink-muted">Kvůli ochraně soukromí menší skupiny neukazujeme.</p>
           </Card>
         ) : (
-          <Card className="mt-6">
-            <p className="text-base text-ink-muted">Odhad pro celou nemocnici</p>
-            <p className="mt-1 flex flex-wrap items-baseline gap-x-3 text-4xl font-semibold tracking-tight">
-              Stupeň {evaluation.stage}
-              <GuessBadge />
-            </p>
-            <p className="mt-1 text-xl">{STAGES[evaluation.stage].nameCs}</p>
-            <p className="mt-1 text-sm text-ink-muted">Počítáno z pracovišť s dostatečným počtem odpovědí.</p>
-            <StageLadder stage={evaluation.stage} />
-          </Card>
+          <>
+            <Card className="mt-6">
+              <p className="text-base text-ink-muted">Odhad pro celou nemocnici</p>
+              <p className="mt-1 flex flex-wrap items-baseline gap-x-3 text-4xl font-semibold tracking-tight">
+                Stupeň {evaluation.stage}
+                <GuessBadge />
+              </p>
+              <p className="mt-1 text-xl">{STAGES[evaluation.stage].nameCs}</p>
+              <p className="mt-1 text-sm text-ink-muted">Počítáno z pracovišť s dostatečným počtem odpovědí.</p>
+              <StageLadder stage={evaluation.stage} />
+            </Card>
+
+            {hospital.reached && (
+              <HospitalDigCompRadar evaluation={evaluation} reached={hospital.reached} />
+            )}
+          </>
         )}
       </Part>
 
@@ -347,6 +355,43 @@ function GapList({ gaps, className = "" }: { gaps: StageGap[]; className?: strin
         <li key={i}>{gapCs(g)}</li>
       ))}
     </ul>
+  );
+}
+
+function HospitalDigCompRadar({ evaluation, reached }: { evaluation: Evaluation; reached: ReachedPct }) {
+  const criterion =
+    evaluation.nextStage !== null
+      ? evaluation.gaps.length > 0
+        ? { minLevel: evaluation.gaps[0].minLevel, minSharePct: evaluation.gaps[0].targetPct }
+        : STAGES[evaluation.nextStage].criteria[0]
+      : { minLevel: "intermediate" as const, minSharePct: 90 };
+
+  const values: Partial<Record<AreaId, number>> = {};
+  for (const { id } of AREAS) {
+    values[id] = reached[id]?.[criterion.minLevel];
+  }
+  const targetStage = evaluation.nextStage ?? 7;
+  const levelLabel = AREA_LEVEL_LABEL_CS[criterion.minLevel];
+
+  return (
+    <Card className="mt-4 break-inside-avoid">
+      <h3 className="text-lg font-semibold">
+        {evaluation.nextStage !== null
+          ? `Co drží nemocnici před stupněm ${evaluation.nextStage}`
+          : "Přehled oblastí DigComp 3.0"}
+      </h3>
+      <p className="mt-1 text-base text-ink-muted">
+        Úroveň „{levelLabel}“ a výš · cíl pro stupeň {targetStage} je {criterion.minSharePct} % v každé oblasti (platí
+        nejslabší).
+      </p>
+      <DigCompRadar
+        values={values}
+        seriesLabel={`Úroveň „${levelLabel}“ a výš`}
+        targetPct={criterion.minSharePct}
+        targetLabel={`Cíl stupně ${targetStage} (${criterion.minSharePct} %)`}
+        metricDescription={`podíl na úrovni ${levelLabel} a výš`}
+      />
+    </Card>
   );
 }
 

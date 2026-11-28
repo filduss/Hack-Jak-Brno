@@ -2,8 +2,10 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AREAS } from "@/assessment/areas";
+import { DigCompRadar } from "@/components/digcomp-radar";
 import { ButtonLink, Card, Heading, Lead } from "@/components/ui";
 import { isAdmin } from "@/lib/admin";
+import { readyFromNeedSupport } from "@/lib/aggregate";
 import { MIN_GROUP_SIZE, TREND_MAX_ROUNDS } from "@/lib/config";
 import { DEVICE_ON_CS, parseDevice } from "@/lib/devices";
 import { completedCount, listRounds, roundSummary } from "@/lib/round-results";
@@ -105,6 +107,28 @@ async function Overview({ searchParams }: { searchParams: Promise<{ device?: str
             </Card>
           ) : (
             <>
+              {(() => {
+                const latest = trend.at(-1)!;
+                const prev = trend.at(-2);
+                return (
+                  <Section
+                    title="Profil nemocnice podle DigComp 3.0"
+                    intro={`Podíl lidí na cílové úrovni Středně pokročilá a výš (${latest.name}, ${DEVICE_ON_CS[device]}).`}
+                    help="Čím dál od středu, tím vyšší podíl zaměstnanců zvládá danou oblast samostatně na cílové úrovni pro nový NIS. Přerušovaná čára ukazuje předchozí průzkum."
+                  >
+                    <div className="mt-6 rounded-3xl border border-line bg-surface p-5 break-inside-avoid sm:p-6">
+                      <DigCompRadar
+                        values={readyFromNeedSupport(latest.summary.needSupportPct)}
+                        seriesLabel={latest.name}
+                        before={prev ? readyFromNeedSupport(prev.summary.needSupportPct) : undefined}
+                        beforeLabel={prev?.name}
+                        metricDescription="podíl na cílové úrovni Středně pokročilá a výš"
+                      />
+                    </div>
+                  </Section>
+                );
+              })()}
+
               <Section
                 title="Kolik lidí potřebuje podporu"
                 intro={`Nejnovější průzkum: ${trend.at(-1)!.name}, ${DEVICE_ON_CS[device]}.`}

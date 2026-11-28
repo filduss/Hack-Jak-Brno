@@ -111,4 +111,10 @@ describe("summarizeReadiness", () => {
     expect(r.hospital.distribution).toHaveLength(8);
     expect(r.hospital.distribution.reduce((a, b) => a + b, 0)).toBe(2);
   });
+  it("exposes pooled area percentages from visible workplaces only when available", () => {
+    expect(summarizeReadiness(WPS, group("A", [["basic", 4]])).hospital.reached).toBeUndefined();
+    const r = summarizeReadiness(WPS, [...group("A", [["intermediate", 6]]), ...group("B", [["below_basic", 4]])]);
+    expect(r.hospital.reached?.[1]).toEqual({ basic: 100, intermediate: 100, advanced: 0 });
+    expect(JSON.stringify(r.hospital.reached)).not.toContain("count");
+  });
 });
