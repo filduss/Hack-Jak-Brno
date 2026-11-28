@@ -67,7 +67,7 @@ describe("explainTask", () => {
 
   it("says what a solved task looked like", () => {
     const r = records.find((x) => x.testId === "A4-L2-phishing")!;
-    const checks = explainTask({ ...r, details: { type: "phishing", action: "report" }, variant: 0 });
+    const checks = explainTask({ ...r, details: { picked: "sender" }, variant: 0 });
     expect(checks[0].mark).toBe("ok");
   });
 

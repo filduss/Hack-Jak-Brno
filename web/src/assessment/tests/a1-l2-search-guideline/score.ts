@@ -1,55 +1,32 @@
+import type { FileKind } from "../../mock-os";
 import type { TestReport } from "../../test-types";
-import { normalize } from "../_shared";
 
-export type DocType = "standard" | "form" | "presentation";
-export type DocState = "valid" | "archive" | "draft";
-export type DocRole = "correct" | "draft" | "archived" | "related" | "other";
-export interface Doc {
+// A1-L2: filter a shared file list by type. One "Typ" filter: Vše + two options, one try.
+// The search field above is a distractor: clicking or typing in it ends the try (the task is the filter).
+export type Kind = "photo" | "document" | "table";
+export interface FileItem {
   id: string;
-  title: string;
-  type: DocType;
-  state: DocState;
-  date: string; // display date
-  sortKey: string; // ISO-like, for "Nejnovější"
-  author: string;
-  role: DocRole;
-  relevance: number;
+  name: string;
+  kind: Kind;
+  date: string;
 }
 export interface VariantData {
-  instruction: string;
-  keyword: string;
-  docs: Doc[];
+  target: Kind;
+  options: [Kind, Kind]; // chip order after "Vše"; the target is one of them
+  files: FileItem[];
 }
 export interface State {
-  query: string;
-  typeFilter: DocType | "all";
-  stateFilter: DocState | "all";
-  sort: "relevance" | "newest";
-  queries: string[]; // distinct queries committed (Enter or 600 ms debounce)
-  filtersUsed: string[]; // e.g. ["state:valid", "type:standard"]
-  opened: string | null;
+  picked: Kind | "search" | null; // the type chip clicked, or the search field (one try)
 }
-export const initialState = (): State => ({ query: "", typeFilter: "all", stateFilter: "all", sort: "relevance", queries: [], filtersUsed: [], opened: null });
+export const initialState = (): State => ({ picked: null });
 
-export const MIN_QUERY = 3;
+/** Chip labels (plural) and row labels (singular). */
+export const KIND_PLURAL: Record<Kind, string> = { photo: "Fotky", document: "Dokumenty", table: "Tabulky" };
+export const KIND_ONE: Record<Kind, string> = { photo: "Fotka", document: "Dokument", table: "Tabulka" };
+export const KIND_BADGE: Record<Kind, FileKind> = { photo: "img", document: "docx", table: "xlsx" };
 
-/** Search results for the current query and filters (empty until the query has ≥ 3 characters). */
-export function filterDocs(v: VariantData, s: Pick<State, "query" | "typeFilter" | "stateFilter" | "sort">): Doc[] {
-  const q = normalize(s.query).trim();
-  if (q.length < MIN_QUERY) return [];
-  const out = v.docs
-    .filter((d) => normalize(d.title).includes(q))
-    .filter((d) => s.typeFilter === "all" || d.type === s.typeFilter)
-    .filter((d) => s.stateFilter === "all" || d.state === s.stateFilter);
-  return out.sort((a, b) => (s.sort === "relevance" ? a.relevance - b.relevance : b.sortKey.localeCompare(a.sortKey)));
-}
-
-const VALUE: Record<DocRole, number> = { correct: 1, draft: 0.3, archived: 0.3, related: 0.2, other: 0 };
+export const visibleFiles = (v: VariantData, s: State): FileItem[] => (s.picked && s.picked !== "search" ? v.files.filter((f) => f.kind === s.picked) : v.files);
 
 export function score(s: State, v: VariantData): TestReport {
-  const doc = v.docs.find((d) => d.id === s.opened);
-  return {
-    score: doc ? VALUE[doc.role] : 0,
-    details: { opened: s.opened, openedRole: doc?.role ?? null, queryCount: s.queries.length, filtersUsed: s.filtersUsed, sortUsed: s.sort !== "relevance" },
-  };
+  return { score: s.picked === v.target ? 1 : 0, details: { picked: s.picked } };
 }

@@ -1,3 +1,5 @@
+> **Superseded 2026-11-28.** The test is now a one-filter task (Typ: Vše + two options, one try). See `docs/notes/2026-11-28-1949-filip-a1-l2-simple-filter.md` and `plans/round-tests/05-tests.md`. The spec below is the original search + Stav + Typ + Řadit version, kept as history.
+
 # A1-L2-search-guideline — Find the valid version of a guideline
 
 | Field | Value |

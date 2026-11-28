@@ -3,7 +3,7 @@
 //   - pausable active-time clock (pauses when the tab is hidden or phone is in landscape);
 //   - hidden points rule (engine/points.ts) and fixed 39 s active-time limit;
 //   - wrong tries can be retried ("reset" restarts after RETRY_PAUSE_MS; "keep" unlocks in place)
-//     and show a calm one-line note;
+//     and show a calm one-line note; "none" tests end on a wrong try with the same neutral feedback;
 //   - help ("Nápověda", offered after helpAfterMs) lowers hidden points once but never ends a test;
 //   - "Přeskočit krok" skips immediately; critical errors end immediately with neutral feedback.
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -211,9 +211,10 @@ export function TestFrame({
       const verdict = judgeTry(lastReport.current);
       if (verdict === "solved") finish("solved", at);
       else if (verdict === "critical") finish("critical", at);
+      else if (definition.retry === "none") finish("wrong", at);
       else retry();
     }, 60);
-  }, [finish, retry]);
+  }, [finish, retry, definition.retry]);
 
   const openHelp = useCallback(() => {
     if (finished.current) return;

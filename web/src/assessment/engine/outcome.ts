@@ -4,7 +4,8 @@ import type { Outcome, TestReport } from "../test-types";
 import { pointsAt } from "./points";
 import { clamp01 } from "./random";
 
-export type EndReason = "solved" | "timeout" | "skipped" | "critical";
+/** "wrong": a one-try test (retry "none") got a wrong answer and ended quietly. */
+export type EndReason = "solved" | "timeout" | "skipped" | "critical" | "wrong";
 
 /** Fully correct and nothing irreversible went wrong. */
 export function isSolved(r: TestReport): boolean {

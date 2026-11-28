@@ -1,3 +1,5 @@
+> **Superseded 2026-11-28.** Now one click, one try: 2 scams (click the sender or the link, one is enough) and 2 legitimate e-mails (click "E-mail je v pořádku"). See `docs/notes/2026-11-28-2008-filip-a4-l2-spot-the-clue.md`, `docs/notes/2026-11-28-2012-filip-a4-l2-legit-variants.md` and `plans/round-tests/05-tests.md`. The spec below is the original phishing-or-legit version, kept as history.
+
 # A4-L2-phishing — Phishing or legitimate? Act accordingly
 
 | Field | Value |
