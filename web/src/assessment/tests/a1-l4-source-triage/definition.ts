@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import MobileComponent from "./MobileComponent";
 
 export const definition: TestDefinition = {
   id: "A1-L4-source-triage",
@@ -17,4 +18,8 @@ export const definition: TestDefinition = {
   retryText: () => "Pořadí ještě není úplně ono. Zvažte, kdo za kterým zdrojem stojí.",
   variantCount: 3,
   component: Component,
+  mobile: {
+    component: MobileComponent,
+    hint: () => "Posouvejte zdroje šipkami nahoru a dolů, pak dejte Hotovo.",
+  },
 };

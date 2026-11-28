@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import MobileComponent from "./MobileComponent";
 
 export const definition: TestDefinition = {
   id: "A3-L4-fix-chart",
@@ -17,4 +18,7 @@ export const definition: TestDefinition = {
   retryText: () => "Graf ještě něco zkresluje. Projděte ho znovu, než ho vložíte.",
   variantCount: 3,
   component: Component,
+  mobile: {
+    component: MobileComponent,
+  },
 };

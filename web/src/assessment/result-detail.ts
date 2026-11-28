@@ -325,14 +325,17 @@ const EXPLAIN: Record<string, Explainer> = {
     return out;
   },
 
-  "A4-L1-lock-screen": (_r, d) => {
+  "A4-L1-lock-screen": (r, d) => {
     const a = d.action as LockAction | null;
+    const mobile = r.layout === "mobile";
+    const dev = mobile ? "zařízení" : "počítač";
+    const stayed = mobile ? "zůstalo přihlášené" : "zůstal přihlášený";
     if (a === "lock" || a === "logout") return [ok(`Zvolili jste ${q(LOCK_CS[a])}. Údaje pacienta jsou chráněné.`)];
     if (a === "sleep" || a === "shutdown" || a === "restart")
       return [partly(`Zvolili jste ${q(LOCK_CS[a])}. Obrazovka se skryje, ale rozdělaná práce se může ztratit. Nejlepší je Zamknout.`)];
-    if (a === "closeNis") return [todo("Zavřeli jste okno NIS, ale počítač zůstal přihlášený pod vámi.")];
-    if (a === "minimize") return [todo("Okno NIS jste jen zmenšili. Údaje pacienta jsou na jedno kliknutí.")];
-    return [todo("Počítač zůstal odemčený. Pomůže Start → Zamknout nebo Windows + L.")];
+    if (a === "closeNis") return [todo(`Zavřeli jste ${mobile ? "kartu" : "okno"} NIS, ale ${dev} ${stayed} pod vámi.`)];
+    if (a === "minimize") return [todo(mobile ? "Přešli jste na domovskou obrazovku. Údaje pacienta jsou na jedno klepnutí." : "Okno NIS jste jen zmenšili. Údaje pacienta jsou na jedno kliknutí.")];
+    return [todo(mobile ? "Zařízení zůstalo odemčené. Pomůže klepnout na profil vpravo nahoře a zvolit Zamknout." : "Počítač zůstal odemčený. Pomůže Start → Zamknout nebo Windows + L.")];
   },
 
   "A4-L2-phishing": (r, d) => {
@@ -428,12 +431,13 @@ const EXPLAIN: Record<string, Explainer> = {
 
   "A5-L3-nis-wont-load": (r, d) => {
     const v = A5L3[r.variant];
+    const mobile = r.layout === "mobile";
     const CAUSE: Record<string, string> = {
-      clock: "počítač měl nesprávné datum a čas",
+      clock: `${mobile ? "zařízení" : "počítač"} mělo nesprávné datum a čas`,
       airplane: "byl zapnutý režim Letadlo",
-      guestWifi: "počítač byl připojený k síti pro hosty (FN-HOST)",
+      guestWifi: `${mobile ? "telefon byl připojený" : "počítač byl připojený"} k síti pro hosty (FN-HOST)`,
     };
-    const CLUE: Record<string, string> = { network: "síť", clock: "hodiny", intranet: "intranet" };
+    const CLUE: Record<string, string> = { network: "síť", clock: mobile ? "datum a čas" : "hodiny", intranet: "intranet" };
     const cause = CAUSE[v.cause];
     const clues = (Array.isArray(d.cluesChecked) ? (d.cluesChecked as string[]) : []).map((c) => CLUE[c] ?? c);
     if (d.nisLoaded) return [ok(`Příčinu jste našli a NIS se načetl. Příčina: ${cause}.`)];

@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import MobileComponent from "./MobileComponent";
 
 export const definition: TestDefinition = {
   id: "A2-L4-share-permissions",
@@ -17,4 +18,7 @@ export const definition: TestDefinition = {
   retryText: () => "Sdílení ještě neodpovídá zprávě. Porovnejte ji řádek po řádku.",
   variantCount: 3,
   component: Component,
+  mobile: {
+    component: MobileComponent,
+  },
 };

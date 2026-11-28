@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import MobileComponent from "./MobileComponent";
 
 export const definition: TestDefinition = {
   id: "A4-L4-mfa-vishing",
@@ -17,4 +18,8 @@ export const definition: TestDefinition = {
   retryText: () => "Ještě něco chybí nebo přebývá. Co uděláte, když jste přihlášení sami nezačali?",
   variantCount: 3,
   component: Component,
+  mobile: {
+    component: MobileComponent,
+    instruction: () => "Zvoní vám telefon a zároveň přišla tato žádost. Zaškrtněte všechno, co uděláte, a dejte Hotovo.",
+  },
 };

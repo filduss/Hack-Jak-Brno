@@ -6,9 +6,12 @@ const ROLES: Role[] = ["medical", "nonmedical", "administrative"];
 const FORBIDDEN = /špatně|chyba|chybně|neúspěch/i;
 
 describe("test definitions", () => {
-  it("every test defines retry mode and non-empty retryText for all variants and roles", () => {
+  it("every test defines retry mode, valid copy, and mobile layout for area tests", () => {
     for (const t of ALL_TESTS) {
       expect(["reset", "keep"]).toContain(t.retry);
+      if (t.area !== 0) {
+        expect(t.mobile?.component, `${t.id} mobile component`).toBeTypeOf("function");
+      }
       for (let v = 0; v < t.variantCount; v++) {
         for (const r of ROLES) {
           const retry = t.retryText(v, r).trim();
@@ -19,6 +22,23 @@ describe("test definitions", () => {
           expect(instr.split(/\s+/).length, `${t.id} v${v} ${r} instruction words`).toBeLessThanOrEqual(25);
           for (const text of [retry, instr, help]) {
             expect(text, `${t.id} v${v} ${r}`).not.toMatch(FORBIDDEN);
+          }
+          if (t.mobile) {
+            const mInstr = t.mobile.instruction?.(v, r).trim();
+            const mHint = t.mobile.hint?.(v, r).trim();
+            const mHelp = t.mobile.help?.(v, r).trim();
+            const mRetry = t.mobile.retryText?.(v, r).trim();
+            if (mInstr !== undefined) {
+              expect(mInstr.length, `${t.id} v${v} ${r} mobile instruction`).toBeGreaterThan(0);
+              expect(mInstr.split(/\s+/).length, `${t.id} v${v} ${r} mobile instruction words`).toBeLessThanOrEqual(25);
+              expect(mInstr, `${t.id} v${v} ${r} mobile instruction`).not.toMatch(FORBIDDEN);
+            }
+            for (const text of [mHint, mHelp, mRetry]) {
+              if (text !== undefined) {
+                expect(text.length, `${t.id} v${v} ${r} mobile override`).toBeGreaterThan(0);
+                expect(text, `${t.id} v${v} ${r} mobile override`).not.toMatch(FORBIDDEN);
+              }
+            }
           }
         }
       }
