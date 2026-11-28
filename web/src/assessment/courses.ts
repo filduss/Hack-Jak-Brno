@@ -58,10 +58,10 @@ export function findCourse(slug: string): Course | undefined {
 const AREA_PRIORITY: AreaId[] = [4, 1, 2, 5, 3];
 const MAX_RECOMMENDATIONS = 3;
 
-/** Up to 3 courses, lowest area level first; areas already at "advanced" get none. */
+/** Up to 3 courses, lowest area level first; areas at "advanced" or above get none. */
 export function recommendCourses(scores: AreaScores): Course[] {
   return AREAS.map((a) => a.id)
-    .filter((id): id is AreaId => scores[id] !== undefined && scores[id] !== "advanced")
+    .filter((id): id is AreaId => scores[id] !== undefined && levelRank(scores[id]) < levelRank("advanced"))
     .sort(
       (a, b) =>
         levelRank(scores[a] as AreaLevel) - levelRank(scores[b] as AreaLevel) ||

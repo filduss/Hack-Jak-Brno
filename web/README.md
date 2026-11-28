@@ -29,20 +29,19 @@ npm run dev     # http://localhost:3000
 | `src/app/admin/` | Admin: `/admin` overview across rounds, `/admin/rounds/[id]` one tab per round, `new` and `[id]/edit` forms |
 | `src/app/actions.ts` | Server actions for the employee flow (every one re-reads the session) |
 | `src/lib/session.ts` | Session cookie and flow routing: which step a participant may see |
-| `src/lib/config.ts` | Thresholds: Level 0 time limit, 10-minute cap, `MIN_GROUP_SIZE`, code alphabet |
+| `src/lib/config.ts` | Thresholds: Level 0 time limit, `MIN_GROUP_SIZE`, code alphabet (task-engine thresholds: `src/assessment/config.ts`) |
 | `src/lib/rounds.ts` | Survey round status and dates in Prague time (pure) |
 | `src/lib/round-results.ts` | Loads a round's aggregated results for admin |
 | `src/lib/aggregate.ts` | Admin aggregation with small-group suppression (pure) |
 | `src/assessment/engine/` | Task engine (pure, unit-tested): outcome, area estimate, staircase, variants |
-| `src/assessment/tests/` | The 21 interactive tests, one folder each (`definition`, `variants`, `score`, `Component`); `registry.ts` lists them |
+| `src/assessment/tests/` | The 21 interactive tests, one folder each (`definition`, `variants`, `score`, `Component`); `registry.ts` lists them, `catalogue.ts` is the server-safe copy of their id/area/level/competence (a unit test keeps both in sync) |
 | `src/assessment/mock-os/` | Fake-PC kit the tests are built from; `shell/` has `TestFrame`, `AssessmentRunner`, `ResultsSummary`; spec in `../plans/tests/` |
-| `src/assessment/plan.ts` | Task specs in the DB-backed flow (still placeholders; the new tests are not wired in yet) |
-| `src/assessment/task-components.tsx` | Mechanic → React component. **Register task UIs here** |
-| `src/assessment/scoring.ts` | Answers → area levels (pure, P6) |
+| `src/app/assessment/runner.tsx` | The real `/assessment`: the adaptive `AssessmentRunner` (Level 0 already ran on `/check`), saves the run with `submitAssessment` |
+| `src/assessment/scoring.ts` | Stored answers → area levels, by replaying them through the engine's `estimateArea` (pure) |
 | `src/assessment/courses.ts` | Course catalogue and recommendations (placeholders) |
 | `src/components/ui.tsx` | Shared UI building blocks; design tokens are in `src/app/globals.css` |
 
-A task component gets `{ spec, onComplete }` and calls `onComplete({ outcome, durationMs })` once. The runner saves each answer, so an attempt resumes after a reload.
+To add a test: follow `../plans/tests/README.md`, add it to `tests/registry.ts` and `tests/catalogue.ts`. The runner picks one test per area and level. When the run ends, the server stores per shown test only: order, test id, area, competence, level, outcome (`pass`/`ok`/`fail`) and duration. A reload during the run starts it again.
 
 Unit tests: `npm test` (vitest; engine and every test's `score.test.ts`).
 

@@ -1,6 +1,9 @@
 "use client";
 // The mother component: a small state machine that picks one test after another with the adaptive
 // staircase and ends in a ResultsSummary (plans/tests/shared/shell.md §2).
+// The real flow (/assessment) runs it with `skipGate` (Level 0 already ran on /check) and
+// `showResults={false}` (onDone saves the run, then /results shows it from the database).
+// Level 0 runs at the start of every run: no "passed" flag is kept, computers are shared.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MAX_TESTS_PER_AREA, SLOW_GATE_MS, SOFT_BUDGET_MS, START_LEVEL, TRANSITION_MS } from "../config";
 import { estimateArea, summarise, type StepResult } from "../engine/estimate";
@@ -14,7 +17,10 @@ import { TestFrame } from "./TestFrame";
 
 interface RunnerProps {
   role?: Role;
-  forceGate?: boolean;
+  /** Level 0 already ran outside the runner (the /check step): start with area 1. */
+  skipGate?: boolean;
+  /** false: after the last test show "saving" instead of the summary (the caller shows results). */
+  showResults?: boolean;
   onDone?: (summary: AssessmentSummary) => void;
 }
 
@@ -26,28 +32,12 @@ type Phase =
   | { kind: "transition" }
   | { kind: "results"; summary: AssessmentSummary };
 
-const GATE_FLAG = "digitalReady.gatePassed";
 const AREAS: AreaId[] = [1, 2, 3, 4, 5];
-
-function readGateFlag(): boolean {
-  try {
-    return window.localStorage.getItem(GATE_FLAG) === "1";
-  } catch {
-    return false;
-  }
-}
-function writeGateFlag() {
-  try {
-    window.localStorage.setItem(GATE_FLAG, "1");
-  } catch {
-    /* private mode: gate is simply shown again next time */
-  }
-}
 
 let runCounter = 0;
 const newRunId = () => `run-${++runCounter}`;
 
-export function AssessmentRunner({ role: roleProp, forceGate = false, onDone }: RunnerProps) {
+export function AssessmentRunner({ role: roleProp, skipGate = false, showResults = true, onDone }: RunnerProps) {
   const [phase, setPhase] = useState<Phase>({ kind: "intro" });
   const [role, setRole] = useState<Role | null>(roleProp ?? null);
   const attemptSeed = useRef(0); // random per attempt; set when the attempt starts (not during render)
@@ -101,7 +91,7 @@ export function AssessmentRunner({ role: roleProp, forceGate = false, onDone }: 
   const start = () => {
     if (!role) return;
     attemptSeed.current = crypto.getRandomValues(new Uint32Array(1))[0];
-    if (forceGate || !readGateFlag()) {
+    if (!skipGate) {
       gate.current = { ...gate.current, shown: true };
       setPhase({ kind: "gate", runId: newRunId(), variant: pickVariant("L0-gate", findTest("L0-gate").variantCount, new Set(), attemptSeed.current) });
     } else {
@@ -119,7 +109,6 @@ export function AssessmentRunner({ role: roleProp, forceGate = false, onDone }: 
       emitDone({ areas: [], basicDigitalSkills: false, results: [], gate: gate.current });
       return;
     }
-    writeGateFlag();
     startLevel.current = r.durationMs > SLOW_GATE_MS || r.helpUsed ? 1 : START_LEVEL;
     startedAt.current = performance.now();
     goTo(startArea(1, startLevel.current));
@@ -149,7 +138,9 @@ export function AssessmentRunner({ role: roleProp, forceGate = false, onDone }: 
     return (
       <div className="mx-auto max-w-xl">
         <h1 className="text-[2rem] leading-tight font-semibold tracking-tight">Než začnete</h1>
-        <p className="mt-3 text-lg text-ink-muted">Čeká vás pět krátkých úloh z práce v počítači. Nejde o zkoušku.</p>
+        <p className="mt-3 text-lg text-ink-muted">
+          Čeká vás několik krátkých úloh z práce na počítači, asi na 5 minut. Nejde o zkoušku.
+        </p>
         {!roleProp && (
           <fieldset className="mt-8">
             <legend className="text-lg font-medium">Čemu se věnujete?</legend>
@@ -199,7 +190,16 @@ export function AssessmentRunner({ role: roleProp, forceGate = false, onDone }: 
     );
   }
 
-  if (phase.kind === "results") return <ResultsSummary summary={phase.summary} role={role ?? "other"} />;
+  if (phase.kind === "results") {
+    if (!showResults) {
+      return (
+        <p role="status" className="py-24 text-center text-xl text-ink-muted">
+          Ukládám vaše odpovědi…
+        </p>
+      );
+    }
+    return <ResultsSummary summary={phase.summary} role={role ?? "other"} />;
+  }
 
   if (phase.kind === "gate") {
     const def = findTest("L0-gate");
