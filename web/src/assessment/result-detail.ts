@@ -330,7 +330,7 @@ const EXPLAIN: Record<string, Explainer> = {
     const mobile = r.layout === "mobile";
     const dev = mobile ? "zařízení" : "počítač";
     const stayed = mobile ? "zůstalo přihlášené" : "zůstal přihlášený";
-    if (a === "lock" || a === "logout") return [ok(`Zvolili jste ${q(LOCK_CS[a])}. Údaje pacienta jsou chráněné.`)];
+    if (a === "lock" || a === "logout") return [ok(`Zvolili jste ${q(LOCK_CS[a])}. ${mobile ? "Zařízení" : "Počítač"} je chráněn${mobile ? "é" : "ý"}.`)];
     if (a === "sleep" || a === "shutdown" || a === "restart")
       return [partly(`Zvolili jste ${q(LOCK_CS[a])}. Obrazovka se skryje, ale rozdělaná práce se může ztratit. Nejlepší je Zamknout.`)];
     if (a === "closeNis") return [todo(`Zavřeli jste ${mobile ? "kartu" : "okno"} NIS, ale ${dev} ${stayed} pod vámi.`)];

@@ -22,7 +22,7 @@ interface ScreenProps {
   network?: "wifi" | "airplane" | "offline" | "guest";
   onClockClick?: () => void;
   onNetworkClick?: () => void;
-  startMenu?: { id: string; label: string; icon?: string }[];
+  startMenu?: { id: string; label: string; icon?: ReactNode }[];
   onStartItem?: (id: string) => void;
   onStartOpenChange?: (open: boolean) => void;
   wallpaper?: "plain" | "hospital";
@@ -159,8 +159,9 @@ export function Screen({
                   setMenu(false);
                   onStartItem?.(it.id);
                 }}
-                className="flex h-11 w-full items-center rounded-xl px-3 text-left text-[15px] font-medium text-slate-800 transition-colors hover:bg-sky-600 hover:text-white focus:bg-sky-600 focus:text-white"
+                className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-medium text-slate-800 transition-colors hover:bg-sky-600 hover:text-white focus:bg-sky-600 focus:text-white"
               >
+                {it.icon}
                 {it.label}
               </button>
             </Highlight>
