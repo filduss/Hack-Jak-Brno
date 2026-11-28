@@ -3,7 +3,7 @@
 // Every action checks the admin cookie itself; pages are not the only gate.
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ADMIN_COOKIE, adminPassword, adminToken, isAdmin, safeEqual } from "@/lib/admin";
+import { ADMIN_COOKIE, ADMIN_COOKIE_OPTIONS, isAdmin, newAdminSession, passwordMatches } from "@/lib/admin";
 import { normalizeCode } from "@/lib/codes";
 import { CODE_MAX_LENGTH, CODE_MIN_LENGTH } from "@/lib/config";
 import { prisma } from "@/lib/prisma";
@@ -12,17 +12,11 @@ import { isDay, roundStatus, today } from "@/lib/rounds";
 export type LoginState = { error?: string };
 
 export async function adminLogin(_prev: LoginState, formData: FormData): Promise<LoginState> {
-  const password = adminPassword();
-  const given = String(formData.get("password") ?? "");
-  if (!password || !safeEqual(adminToken(given), adminToken(password))) {
+  const session = newAdminSession();
+  if (!session || !passwordMatches(String(formData.get("password") ?? ""))) {
     return { error: "Heslo nesouhlasí." };
   }
-  (await cookies()).set(ADMIN_COOKIE, adminToken(password), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/admin",
-  });
+  (await cookies()).set(ADMIN_COOKIE, session, ADMIN_COOKIE_OPTIONS);
   redirect("/admin");
 }
 

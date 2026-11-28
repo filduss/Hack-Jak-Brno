@@ -19,7 +19,7 @@ npm run dev     # http://localhost:3000
 | Employee flow | http://localhost:3000, code `DEMO` (running demo round; `npm run db:seed` recreates the demo rounds) |
 | Test sandbox (any test, variant, role, help; dev only) | http://localhost:3000/assessment/dev |
 | Full adaptive run of the new tests (no DB; dev only) | http://localhost:3000/assessment/dev/run |
-| Admin (survey rounds + aggregates) | http://localhost:3000/admin, password `digitalready` in dev, or `ADMIN_PASSWORD` from `.env` (required in production) |
+| Admin (survey rounds + aggregates) | http://localhost:3000/admin, password `digitalready` in dev, or `ADMIN_PASSWORD` from `.env`. With the `ENTRA_*` variables set: Microsoft sign-in instead, see below |
 
 ## Where things live
 
@@ -68,6 +68,37 @@ The client is generated into `src/generated/prisma` (git-ignored). Import the sh
 - Keep the schema provider-neutral: no `@db.*` native types, no `mode: "insensitive"`, no `$queryRaw`. Anything else must work on both.
 - To try Postgres locally: put the Neon URLs in `.env` (see `.env.example`), run `npx prisma generate`. Switch back the same way.
 
+## Admin sign-in with Microsoft Entra ID
+
+Without the `ENTRA_*` variables, `/admin` uses the shared `ADMIN_PASSWORD` (prototype, demo). With them, it uses the hospital's Microsoft work accounts and the password is switched off. Who may enter is managed **in Entra by the hospital's IT**, not in the app: there is no user list in Myška. Code: `src/lib/entra.ts`, `src/app/admin/login/`, `src/app/admin/callback/`.
+
+**Just show the button (no tenant):** put these placeholders in `web/.env` and restart `npm run dev`. `/admin` then shows "Přihlásit pracovním účtem"; clicking it ends on "Přihlášení se nedokončilo", because Microsoft does not know this app. While they are set the admin password is off, so delete the three lines to get back into admin with `digitalready`. Never set placeholders in Vercel: production admin would be locked.
+
+```bash
+ENTRA_TENANT_ID="00000000-0000-0000-0000-000000000000"
+ENTRA_CLIENT_ID="00000000-0000-0000-0000-000000000000"
+ENTRA_CLIENT_SECRET="placeholder-not-a-real-secret"
+```
+
+**Real sign-in with our test tenant:** Filip set up a free test Entra tenant (mock accounts only, never real staff or data). Ask Filip for its three `ENTRA_*` values for your `web/.env`; the client secret is not in the repo. Ready-made mock account with the `Admin` role:
+
+| Account | Password | Result |
+|---|---|---|
+| `demo@filipkolar92seznam.onmicrosoft.com` | `TotoNeniReal1` | gets into admin |
+
+Use a private browser window, otherwise Microsoft reuses the previous sign-in. To show the jury the refusal, sign in with an account that has no role in Enterprise applications → Myška → Users and groups: it lands on "Do správy zatím nemáte přístup".
+
+What IT does once in the Microsoft Entra admin center (entra.microsoft.com):
+
+1. **App registrations → New registration.** Name `Myška`, "Accounts in this organizational directory only", redirect URI type **Web**: `https://<host>/admin/callback` (add `http://localhost:3000/admin/callback` for development).
+2. **Certificates & secrets → New client secret.** The value goes to `ENTRA_CLIENT_SECRET`. Set a reminder: it expires.
+3. **App roles → Create app role.** Display name `Admin`, allowed member types *Users/Groups*, value `Admin` (or another value, then set `ENTRA_ADMIN_ROLE`).
+4. **Enterprise applications → Myška → Properties → Assignment required = Yes.** Then people without an assignment cannot even sign in to the app.
+5. **Enterprise applications → Myška → Users and groups → Add.** Choose the people (or better, one group such as "Myška správci") and the role `Admin`. Adding or removing access later is only this step. Assigning a *group* needs Entra ID P1 (part of Microsoft 365 E3/E5); on the free plan, assign people one by one.
+6. Hand over `ENTRA_TENANT_ID` (Directory (tenant) ID, the GUID, not the domain name), `ENTRA_CLIENT_ID` (Application (client) ID) and the secret.
+
+No API permissions or admin consent are needed: the app asks only for the `openid` scope, so the token carries no name or e-mail, only the role. Nothing about the signed-in person is stored; the admin cookie holds only an expiry time (8 h, and it dies when the browser closes). Sign-in always asks for the password again (`prompt=login`), because hospital computers are shared. Decision note: `../docs/notes/2026-11-28-1410-filip-entra-admin-sign-in.md`.
+
 ## Deploy (Vercel project `myska`, Neon Postgres in Frankfurt)
 
 From `web/`, with the Vercel CLI logged in (`npx vercel@latest login`; the project link lives in the git-ignored `.vercel/`):
@@ -79,7 +110,7 @@ npm run db:seed:prod            # (re)seed production: workplaces + demo rounds 
 
 Production talks to Neon through Neon's serverless driver (WebSocket on port 443, `src/lib/db-adapter.ts`), so seeding works even on networks that block the Postgres port 5432, like the hackathon Wi-Fi. `prisma db push` itself needs port 5432, so it runs only in the Vercel build. The free Neon database sleeps when idle; the first request after a pause can be slow or fail once, so retry.
 
-Only deploy with `--prod`: preview deployments would use the same production database. `ADMIN_PASSWORD`, `DATABASE_URL` and `DATABASE_URL_UNPOOLED` are set in the Vercel project (`npx vercel@latest env ls`). Do not turn on Vercel Analytics or Speed Insights (no trackers, see root `CLAUDE.md`).
+Only deploy with `--prod`: preview deployments would use the same production database. `ADMIN_PASSWORD`, `DATABASE_URL` and `DATABASE_URL_UNPOOLED` are set in the Vercel project (add the `ENTRA_*` variables there to switch production to Microsoft sign-in) (`npx vercel@latest env ls`). Do not turn on Vercel Analytics or Speed Insights (no trackers, see root `CLAUDE.md`).
 
 ## Conventions and gotchas
 

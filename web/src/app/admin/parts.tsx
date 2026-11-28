@@ -3,8 +3,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AREAS } from "@/assessment/areas";
 import { LeaveButton } from "@/components/top-bar";
-import { Heading, Lead, Screen } from "@/components/ui";
+import { Button, Heading, Lead, Screen } from "@/components/ui";
 import type { NeedSupport, WorkplaceSummary } from "@/lib/aggregate";
+import { entraEnabled } from "@/lib/entra";
 import { MIN_GROUP_SIZE } from "@/lib/config";
 import { adminLogout } from "./actions";
 import { AdminNav, type NavRound } from "./admin-nav";
@@ -22,12 +23,22 @@ export function countCs(n: number, [one, few, many]: [string, string, string]) {
 }
 
 export function AdminLogin() {
+  const entra = entraEnabled();
   return (
     <Screen center>
       <Heading>Správa</Heading>
-      <Lead>Přihlaste se heslem pro správce.</Lead>
-      <LoginForm />
+      <Lead>{entra ? "Přihlaste se svým pracovním účtem Microsoft." : "Přihlaste se heslem pro správce."}</Lead>
+      {entra ? <EntraLoginButton /> : <LoginForm />}
     </Screen>
+  );
+}
+
+/** Starts Microsoft sign-in. A plain GET form, not a Link: a prefetch must never start a sign-in. */
+export function EntraLoginButton() {
+  return (
+    <form method="get" action="/admin/login" className="mt-8">
+      <Button type="submit">Přihlásit pracovním účtem</Button>
+    </form>
   );
 }
 
