@@ -31,6 +31,8 @@ interface TestFrameProps {
   progress?: ProgressInfo;
   /** Dev pages only: live state for the points panel. Never passed in the real flow. */
   onDevTick?: (t: { activeMs: number; points: number; helpUsed: boolean; wrongAttempts: number }) => void;
+  /** Admin test lab: hide the participant's "Odejít" (it would end a participant session). */
+  hideLeave?: boolean;
 }
 
 export function TestFrame({
@@ -42,6 +44,7 @@ export function TestFrame({
   onFinish,
   progress = { kind: "steps", step: 0, total: 1 },
   onDevTick,
+  hideLeave = false,
 }: TestFrameProps) {
   const startedAtIso = useRef("");
   const clock = useRef<Clock>(startClock(0));
@@ -266,6 +269,7 @@ export function TestFrame({
             onSkip: () => finish("skipped", activeMs(clock.current, performance.now())),
           }}
           locked={ended !== null}
+          hideLeave={hideLeave}
           actions={
             definition.completion === "button" && (
               <HotovoButton onClick={complete} disabled={ended !== null || retryLocked} className="w-full px-4" />
@@ -300,6 +304,7 @@ export function TestFrame({
             onSkip: () => finish("skipped", activeMs(clock.current, performance.now())),
           }}
           locked={ended !== null}
+          hideLeave={hideLeave}
           actions={definition.completion === "button" && <HotovoButton onClick={complete} disabled={ended !== null || retryLocked} />}
         >
           {(scale) => (

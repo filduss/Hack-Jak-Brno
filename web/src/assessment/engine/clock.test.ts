@@ -30,3 +30,4 @@ describe("clock", () => {
     expect(activeMs(c0, 1_000)).toBe(0);
   });
 });
+

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { ActionSheet, AppBar, AppBody, FileRowMobile, IconButton, MobileApp, MoreIcon, OptionSheet, Section, Toast } from "../../mock-mobile";
+import { ActionSheet, AppBar, AppBody, FileRowMobile, IconButton, MobileApp, OptionSheet, Section, Toast } from "../../mock-mobile";
 import { HelpOutline, Highlight } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { folderOrder, initialState, score, type State } from "./score";
@@ -42,12 +42,11 @@ export default function MobileComponent({ variant, report, complete, disabled, h
               name={v.file.name}
               kind={v.file.kind}
               meta="Dnes · staženo"
-              onClick={() => !disabled && setMenuOpen(true)}
               trailing={
                 <Highlight active={helpActive && !menuOpen && !folderOpen} label="Sem" badgeSide="right">
                   <IconButton
                     label="Možnosti souboru"
-                    icon={<MoreIcon />}
+                    icon="Akce"
                     disabled={disabled}
                     onClick={() => !disabled && setMenuOpen(true)}
                   />
@@ -94,3 +93,4 @@ export default function MobileComponent({ variant, report, complete, disabled, h
     </MobileApp>
   );
 }
+

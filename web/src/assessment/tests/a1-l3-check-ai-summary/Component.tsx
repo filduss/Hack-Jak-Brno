@@ -53,7 +53,7 @@ export default function Component({ variant, report, disabled, helpActive }: Tes
             </table>
           </div>
           <div className="w-[430px]">
-            <h3 className="mb-2 text-lg font-semibold">🤖 Asistent AI – shrnutí</h3>
+            <h3 className="mb-2 text-lg font-semibold text-slate-900">Asistent AI – shrnutí</h3>
             <ul className="space-y-2">
               {v.sentences.map((s, i) => {
                 const marked = state.marked.includes(s.id);
@@ -72,7 +72,7 @@ export default function Component({ variant, report, disabled, helpActive }: Tes
                         {NUM[i]}
                       </span>
                       <span className="flex-1">{s.text}</span>
-                      {marked && <span className="rounded bg-red-700 px-2 text-sm font-bold whitespace-nowrap text-white">✘ nesouhlasí</span>}
+                      {marked && <span className="rounded-md bg-red-700 px-2 py-0.5 text-sm font-semibold whitespace-nowrap text-white">nesouhlasí</span>}
                     </button>
                   </li>
                 );

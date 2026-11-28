@@ -64,7 +64,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
         label={v.attachment ? "2. Co je to za soubor?" : v.type === "legit" ? "2. Kam vede? Pak otevřít (3.)" : "2. Kam vede?"}
       />
       <HelpOutline active={helpActive && !deleted && v.type === "phishing"} helpId="act-report" label="3." />
-      <Window title="Pošta" icon="✉️">
+      <Window title="Pošta">
         <div className="flex h-full flex-col">
           <div className="flex min-h-0 flex-1">
             <div className="w-[300px] shrink-0 overflow-auto border-r border-slate-300">
@@ -76,23 +76,23 @@ export default function Component({ variant, report, complete, disabled, helpAct
                   <MailView
                     message={{ ...message, attachments: undefined }}
                     actions={[
-                      { id: "reply", label: "Odpovědět", icon: "↩" },
-                      { id: "forward", label: "Přeposlat", icon: "↪" },
-                      { id: "delete", label: "Smazat", icon: "🗑" },
-                      { id: "report", label: "Nahlásit phishing", icon: "⚠", helpId: "act-report" },
+                      { id: "reply", label: "Odpovědět" },
+                      { id: "forward", label: "Přeposlat" },
+                      { id: "delete", label: "Smazat" },
+                      { id: "report", label: "Nahlásit phishing", tone: "danger", helpId: "act-report" },
                     ]}
                     onAction={(id) => act(id as Action)}
                     onSenderReveal={() => setState((s) => ({ ...s, revealedSender: true }))}
                   />
                   {v.attachment && (
-                    <div className="absolute inset-x-0 bottom-0 flex gap-2 border-t border-slate-200 bg-white p-2">
+                    <div className="absolute inset-x-0 bottom-0 flex gap-2 border-t border-slate-200 bg-white p-2.5">
                       <button
                         type="button"
                         data-help-id="attachment"
                         onClick={() => act("openAttachment")}
-                        className="inline-flex min-h-11 items-center gap-1 rounded border-2 border-slate-400 px-3 text-sm hover:bg-slate-100"
+                        className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-slate-50 px-3 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100"
                       >
-                        📎 {v.attachment.name}
+                        Příloha: {v.attachment.name}
                       </button>
                     </div>
                   )}

@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { BrowserWindow, Highlight, Screen } from "../../mock-os";
+import { BrowserWindow, FileKindBadge, Highlight, Screen } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { useRetryUnlock } from "../_shared";
 import { filterDocs, initialState, MIN_QUERY, score, type DocState, type DocType, type State } from "./score";
 import { VARIANTS } from "./variants";
 
-const BADGE: Record<DocState, string> = { valid: "✔ Platný", archive: "🗄 Archiv", draft: "✎ Koncept" };
+const BADGE: Record<DocState, string> = { valid: "Platný", archive: "Archiv", draft: "Koncept" };
 const TYPES: [DocType | "all", string][] = [["all", "Vše"], ["standard", "Standard"], ["form", "Formulář"], ["presentation", "Prezentace"]];
 const STATES: [DocState | "all", string][] = [["all", "Vše"], ["valid", "Platný"], ["archive", "Archiv"], ["draft", "Koncept"]];
 const TYPE_LABEL: Record<DocType, string> = { standard: "Standard", form: "Formulář", presentation: "Prezentace" };
@@ -74,12 +74,12 @@ export default function Component({ variant, report, complete, disabled, helpAct
             <input
               data-help-id="search"
               aria-label="Hledat dokument"
-              placeholder="🔍 Hledat dokument…"
+              placeholder="Hledat dokument…"
               value={state.query}
               disabled={disabled}
               onChange={(e) => onQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && commitQuery(state.query)}
-              className="h-11 w-full rounded border-2 border-slate-600 px-3 text-base"
+              className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-base shadow-2xs transition-colors focus:border-sky-600 focus:outline-none"
             />
           </Highlight>
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Typ">
@@ -119,14 +119,13 @@ export default function Component({ variant, report, complete, disabled, helpAct
             <ul className="max-h-[230px] divide-y divide-slate-200 overflow-auto">
               {results.map((d) => (
                 <li key={d.id} className="flex min-h-12 items-center gap-3 py-1">
-                  <span aria-hidden>📄</span>
-                  <button type="button" disabled={disabled} onClick={() => open(d.id)} className="min-h-11 flex-1 text-left text-base font-medium text-blue-800 underline">
+                  <button type="button" disabled={disabled} onClick={() => open(d.id)} className="min-h-11 flex-1 text-left text-base font-medium text-sky-800 underline underline-offset-2">
                     {d.title}
                   </button>
                   <span className="text-sm whitespace-nowrap text-slate-700">
                     {TYPE_LABEL[d.type]} · <strong>{BADGE[d.state]}</strong> · {d.date} · {d.author}
                   </span>
-                  <button type="button" disabled={disabled} onClick={() => open(d.id)} className="min-h-11 rounded border-2 border-slate-500 px-3 text-sm hover:bg-slate-100">
+                  <button type="button" disabled={disabled} onClick={() => open(d.id)} className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50">
                     Otevřít
                   </button>
                 </li>
@@ -135,7 +134,9 @@ export default function Component({ variant, report, complete, disabled, helpAct
           )}
         </div>
         {previewDoc && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/90 text-2xl font-semibold">📄 {previewDoc.title}</div>
+          <div className="os-pop-in absolute inset-0 z-20 flex items-center justify-center bg-white/95 text-2xl font-semibold text-slate-900">
+            {previewDoc.title}
+          </div>
         )}
       </BrowserWindow>
     </Screen>

@@ -5,3 +5,4 @@
 **Why this way:** Follows `plans/round-tests/01-engine.md` so scoring, active-time pausing, and round progression remain pure, unit-tested TypeScript functions without touching the UI yet. Temporarily kept deprecated `effectiveScore`/`classifyOutcome` until Phase 2 rewrites `TestFrame.tsx`.
 **Blockers / risks:** None.
 **Next:** Implement Phase 2 (`TestFrame`, `StageLayout` progress/retry UI, neutral confirmations, and retry rules across all 20 tests).
+

@@ -36,7 +36,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
 
   return (
     <Screen>
-      <Window title="Rozdělení zpráv" icon="💬" x={20} y={18} width={920} height={515}>
+      <Window title="Rozdělení zpráv" x={20} y={18} width={920} height={515}>
         <DragDropProvider disabled={disabled} onDrop={doPlace}>
           <div className="flex h-full gap-6 p-4">
             <div className="flex min-w-0 flex-1 flex-col">

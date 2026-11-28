@@ -56,7 +56,7 @@ function Brand() {
   );
 }
 
-function Logout() {
+export function Logout() {
   return (
     <form action={adminLogout}>
       <LeaveButton>Odhlásit</LeaveButton>
@@ -65,7 +65,7 @@ function Logout() {
 }
 
 /** Side panel with the admin navigation (a top bar with a menu on narrower screens), then the page.
- *  `active` is "overview", "stages", "questionnaire", "new" or a round id. */
+ *  `active` is "overview", "stages", "questionnaire", "tests", "new" or a round id. */
 export function AdminFrame({ rounds, active, children }: { rounds: NavRound[]; active: string; children: ReactNode }) {
   return (
     <div className="flex flex-1 flex-col xl:flex-row">

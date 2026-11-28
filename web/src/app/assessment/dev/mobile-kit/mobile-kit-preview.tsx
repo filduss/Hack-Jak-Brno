@@ -19,7 +19,6 @@ import {
   MailRead,
   MobileApp,
   MobileInput,
-  MoreIcon,
   PrimaryButton,
   SearchField,
   Section,
@@ -80,7 +79,7 @@ export function MobileKitPreview() {
                   title="Ukázka aplikace"
                   subtitle="Interní oddělení"
                   onBack={() => {}}
-                  actions={<IconButton label="Další možnosti" icon={<MoreIcon />} onClick={() => setActionsOpen(true)} />}
+                  actions={<IconButton label="Další možnosti" icon="Další" onClick={() => setActionsOpen(true)} />}
                 />
                 <Segmented
                   value={tab}
@@ -106,7 +105,7 @@ export function MobileKitPreview() {
                           name="Vysledky_krev_Horak.pdf"
                           kind="pdf"
                           meta="Dnes · 420 kB"
-                          trailing={<IconButton label="Možnosti" icon={<MoreIcon />} onClick={() => setActionsOpen(true)} />}
+                          trailing={<IconButton label="Možnosti" icon="Akce" onClick={() => setActionsOpen(true)} />}
                         />
                       </Section>
                       <Section title="Zabezpečení">
@@ -193,3 +192,4 @@ export function MobileKitPreview() {
     </div>
   );
 }
+

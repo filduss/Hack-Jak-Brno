@@ -5,3 +5,4 @@
 **Why this way:** Follows `plans/round-tests/04-mobile-kit.md` so all 20 mobile tests share one generic, accessible phone-app look with ≥ 44 px targets and no vendor branding.
 **Blockers / risks:** None (`tsc --noEmit`, 48 test files / 349 tests, and `eslint` pass).
 **Next:** Implement Phase 7 (`MobileComponent.tsx` + `definition.mobile` for all 20 tests, Level 1 → Level 4).
+

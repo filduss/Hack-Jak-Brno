@@ -97,3 +97,4 @@ export const ArrowUpIcon = ({ className }: { className?: string }) => (
 export const ArrowDownIcon = ({ className }: { className?: string }) => (
   <Svg className={className}><path d="M12 5v14" /><path d="M6 13l6 6 6-6" /></Svg>
 );
+

@@ -32,7 +32,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
       setState((s) => ({ ...s, offlineRetries: s.offlineRetries + 1 }));
       setFailMsg(true);
       setShake((n) => n + 1);
-    } else if (printer.kind === "online") end("printed", `🖨 Odesláno na tiskárnu ${printer.name}`);
+    } else if (printer.kind === "online") end("printed", `Odesláno na tiskárnu ${printer.name}`);
     else if (printer.kind === "pdf") end("pdf", "Uloženo jako PDF");
     else end("fax", "Odesláno na fax");
   };
@@ -66,8 +66,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
           </>
         }
       >
-        <div key={shake} className={`mb-4 flex items-center gap-2 rounded border-2 border-amber-600 bg-amber-50 px-3 py-2 text-base ${shake ? "shake" : ""}`}>
-          <span aria-hidden>⚠</span>
+        <div key={shake} className={`mb-4 rounded-xl border border-amber-400 bg-amber-50 px-3.5 py-2.5 text-base font-medium text-amber-950 ${shake ? "shake" : ""}`}>
           <span>{failMsg ? "Tisk se nezdařil – tiskárna není připojena." : `Tiskárna „${def.name}“ není připojena.`}</span>
         </div>
         <Highlight active={helpActive && printer.kind === "offline"} label="1. Jiná tiskárna">

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { AppBar, AppBody, BottomBar, IconButton, ListRow, MobileApp, PrimaryButton, Section, SelectRow, SwitchRow, TrashIcon } from "../../mock-mobile";
+import { AppBar, AppBody, BottomBar, IconButton, ListRow, MobileApp, PrimaryButton, Section, SelectRow, SwitchRow } from "../../mock-mobile";
 import { Highlight } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { useRetryUnlock } from "../_shared";
@@ -96,7 +96,7 @@ export default function MobileComponent({ variant, report, complete, disabled, h
                   trailing={
                     <IconButton
                       label={`Odebrat ${p.label}`}
-                      icon={<TrashIcon />}
+                      icon="Odebrat"
                       disabled={locked}
                       onClick={() => set({ participants: state.participants.filter((x) => x !== p.id) })}
                     />

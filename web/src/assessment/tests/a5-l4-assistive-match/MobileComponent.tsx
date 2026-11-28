@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { AppBar, AppBody, BottomSheet, CheckRow, Chip, MobileApp, PlusIcon } from "../../mock-mobile";
+import { AppBar, AppBody, BottomSheet, CheckRow, Chip, MobileApp } from "../../mock-mobile";
 import { Highlight } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { assign, initialState, score, unassign, type State } from "./score";
@@ -41,7 +41,7 @@ export default function MobileComponent({ variant, report, disabled, helpActive 
                     return (
                       <Chip
                         key={tid}
-                        label={`${tool.icon} ${tool.label}`}
+                        label={tool.label}
                         disabled={disabled}
                         onRemove={() => setState((s) => unassign(s, p.id, tid))}
                       />
@@ -52,9 +52,8 @@ export default function MobileComponent({ variant, report, disabled, helpActive 
                       type="button"
                       disabled={disabled}
                       onClick={() => setPickingFor(p.id)}
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-sky-700 bg-sky-50 px-3.5 text-sm font-semibold text-sky-900 active:bg-sky-100 disabled:opacity-40"
+                      className="inline-flex min-h-11 items-center rounded-full border border-sky-600 bg-sky-50 px-3.5 text-sm font-semibold text-sky-900 transition-colors active:bg-sky-100 disabled:opacity-40"
                     >
-                      <PlusIcon className="size-4" />
                       <span>Přidat nástroj</span>
                     </button>
                   </Highlight>
@@ -81,7 +80,7 @@ export default function MobileComponent({ variant, report, disabled, helpActive 
               return (
                 <Highlight key={t.id} active={helpActive && isGood} label="Pomůže" badgeSide="right">
                   <CheckRow
-                    label={`${t.icon} ${t.label}`}
+                    label={t.label}
                     checked={checked}
                     disabled={disabled}
                     onChange={(on) =>

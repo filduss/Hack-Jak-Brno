@@ -5,3 +5,4 @@
 **Why this way:** Follows `plans/round-tests/02-shell.md` Part B so every phone test runs natively in portrait without scaling down the 960×600 desktop frame.
 **Blockers / risks:** None (`tsc --noEmit`, 48 test files / 349 tests, and `eslint` pass).
 **Next:** Implement Phase 6 (`mock-mobile/` UI kit and `/assessment/dev/mobile-kit` kitchen-sink page).
+

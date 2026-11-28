@@ -4,8 +4,40 @@ import { Dialog } from "./layout";
 import { PcButton } from "./controls";
 
 export type FileKind = "pdf" | "xlsx" | "docx" | "pptx" | "zip" | "img" | "other";
-const ICON: Record<FileKind, string> = { pdf: "📕", xlsx: "📗", docx: "📘", pptx: "📙", zip: "🗜", img: "🖼", other: "📄" };
-export const fileIcon = (k: FileKind) => ICON[k];
+
+const KIND_LABEL: Record<FileKind, string> = {
+  pdf: "PDF",
+  xlsx: "XLS",
+  docx: "DOC",
+  pptx: "PPT",
+  zip: "ZIP",
+  img: "IMG",
+  other: "DOC",
+};
+const KIND_TONE: Record<FileKind, string> = {
+  pdf: "bg-red-50 text-red-700 border-red-200",
+  xlsx: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  docx: "bg-sky-50 text-sky-700 border-sky-200",
+  pptx: "bg-amber-50 text-amber-800 border-amber-200",
+  zip: "bg-slate-100 text-slate-700 border-slate-300",
+  img: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  other: "bg-slate-100 text-slate-700 border-slate-300",
+};
+
+export const fileIcon = (k: FileKind) => KIND_LABEL[k];
+
+export function FileKindBadge({ kind, size = "sm" }: { kind: FileKind; size?: "sm" | "lg" }) {
+  return (
+    <span
+      aria-hidden
+      className={`inline-flex shrink-0 items-center justify-center rounded-lg border font-bold tracking-wider ${KIND_TONE[kind]} ${
+        size === "lg" ? "h-11 w-14 text-xs" : "h-7 min-w-10 px-1.5 text-[11px]"
+      }`}
+    >
+      {KIND_LABEL[kind]}
+    </span>
+  );
+}
 
 export function FileTile({
   name,
@@ -17,29 +49,36 @@ export function FileTile({
   return (
     <div
       onClick={onClick}
-      className={`flex w-40 flex-col items-center gap-1 rounded border-2 p-2 text-center ${
-        selected ? "border-sky-700 bg-sky-100" : "border-transparent"
+      className={`flex w-44 flex-col items-center gap-2 rounded-xl border p-3 text-center transition-all duration-150 ${
+        selected
+          ? "border-sky-600 bg-sky-50/80 shadow-sm ring-2 ring-sky-600/20"
+          : "border-slate-200 bg-white shadow-2xs hover:border-slate-300 hover:shadow-xs"
       }`}
       {...rest}
     >
-      <span aria-hidden className="text-4xl">
-        {ICON[kind]}
-      </span>
-      <span className="line-clamp-2 text-sm leading-tight font-medium break-all">{name}</span>
+      <FileKindBadge kind={kind} size="lg" />
+      <span className="line-clamp-2 text-sm leading-tight font-medium break-all text-slate-900">{name}</span>
     </div>
   );
 }
 
 export function FolderTile({ name, badge, ...rest }: { id?: string; name: string; badge?: number; "data-help-id"?: string }) {
   return (
-    <div className="relative flex h-[110px] w-40 flex-col items-center justify-center gap-1 rounded border-2 border-transparent p-2 text-center" {...rest}>
-      <span aria-hidden className="text-4xl">
-        📁
-      </span>
-      <span className="text-sm leading-tight font-medium">{name}</span>
+    <div
+      className="relative flex h-[110px] w-40 flex-col items-center justify-center gap-2 rounded-xl border border-transparent p-2.5 text-center transition-colors hover:bg-slate-50"
+      {...rest}
+    >
+      <div aria-hidden className="relative flex h-10 w-14 flex-col">
+        <div className="h-2 w-6 rounded-t-md bg-sky-300" />
+        <div className="flex-1 rounded-b-lg rounded-tr-lg border border-sky-300/70 bg-gradient-to-b from-sky-200 to-sky-300/80 shadow-2xs" />
+      </div>
+      <span className="text-sm leading-tight font-medium text-slate-800">{name}</span>
       {badge ? (
-        <span className="absolute top-1 right-3 rounded-full bg-emerald-600 px-1.5 text-xs font-bold text-white" aria-label={`${badge} soubor uvnitř`}>
-          {badge} ✓
+        <span
+          className="absolute top-2 right-3 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-bold text-white shadow-2xs"
+          aria-label={`${badge} soubor uvnitř`}
+        >
+          {badge}
         </span>
       ) : null}
     </div>
@@ -75,7 +114,7 @@ function PickerList({ files, onPick }: { files: PickerFile[]; onPick(id: string)
           setActive((a) => Math.max(a - 1, 0));
         }
       }}
-      className="divide-y divide-slate-200 rounded border border-slate-300"
+      className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200"
     >
       {files.map((f, i) => (
         <li
@@ -91,13 +130,11 @@ function PickerList({ files, onPick }: { files: PickerFile[]; onPick(id: string)
               onPick(f.id);
             }
           }}
-          className="flex min-h-11 cursor-pointer items-center gap-3 px-3 hover:bg-sky-100 focus:bg-sky-100"
+          className="flex min-h-11 cursor-pointer items-center gap-3 px-3.5 py-2 transition-colors hover:bg-sky-50 focus:bg-sky-50 focus:outline-none"
         >
-          <span aria-hidden className="text-2xl">
-            {ICON[f.kind]}
-          </span>
-          <span className="flex-1 text-base">{f.name}</span>
-          {f.date && <span className="text-sm text-slate-600">{f.date}</span>}
+          <FileKindBadge kind={f.kind} />
+          <span className="flex-1 text-base font-medium text-slate-900">{f.name}</span>
+          {f.date && <span className="text-sm text-slate-500">{f.date}</span>}
         </li>
       ))}
     </ul>

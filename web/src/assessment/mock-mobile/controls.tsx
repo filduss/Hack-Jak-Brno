@@ -1,7 +1,6 @@
 "use client";
-// Phone list rows, switches, selects, checkboxes, chips, and inputs (all targets ≥ 44 px).
+// Phone list rows, switches, selects, checkboxes, chips, and inputs (all targets >= 44 px, no decorative icons).
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
-import { CheckIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, SearchIcon } from "./icons";
 import { OptionSheet, type SheetOption } from "./sheets";
 
 export function ListRow({
@@ -25,8 +24,8 @@ export function ListRow({
   helpId?: string;
   ariaLabel?: string;
 }) {
-  const cls = `flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left ${
-    selected ? "bg-sky-50" : ""
+  const cls = `flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left transition-colors ${
+    selected ? "bg-sky-50/90" : ""
   } ${onClick && !disabled ? "active:bg-slate-100" : ""} ${disabled ? "opacity-50" : ""}`;
 
   const content = (
@@ -34,7 +33,7 @@ export function ListRow({
       {leading && <span className="shrink-0">{leading}</span>}
       <span className="min-w-0 flex-1">
         <span className="block text-base leading-snug font-medium text-slate-900">{title}</span>
-        {subtitle && <span className="block text-sm leading-snug text-slate-600">{subtitle}</span>}
+        {subtitle && <span className="block text-sm leading-snug text-slate-500">{subtitle}</span>}
       </span>
       {trailing && <span className="shrink-0 text-slate-500">{trailing}</span>}
     </>
@@ -74,14 +73,16 @@ export function SwitchRow({
     <label
       htmlFor={id}
       data-help-id={helpId}
-      className={`flex min-h-14 cursor-pointer items-center justify-between gap-3 px-4 py-2.5 ${disabled ? "opacity-50" : "active:bg-slate-50"}`}
+      className={`flex min-h-14 cursor-pointer items-center justify-between gap-3 px-4 py-3 transition-colors ${
+        disabled ? "opacity-50" : "active:bg-slate-50"
+      }`}
     >
       <span className="min-w-0 flex-1">
         <span className="block text-base font-medium text-slate-900">{label}</span>
-        {description && <span className="block text-sm text-slate-600">{description}</span>}
+        {description && <span className="block text-sm text-slate-500">{description}</span>}
       </span>
       <span className="flex shrink-0 items-center gap-2.5">
-        <span className="text-sm text-slate-600">{checked ? "zapnuto" : "vypnuto"}</span>
+        <span className="text-sm text-slate-500">{checked ? "zapnuto" : "vypnuto"}</span>
         <input
           id={id}
           type="checkbox"
@@ -93,13 +94,13 @@ export function SwitchRow({
         />
         <span
           aria-hidden
-          className={`relative h-7 w-12 rounded-full border-2 transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-700 ${
-            checked ? "border-sky-700 bg-sky-700" : "border-slate-500 bg-slate-200"
+          className={`relative h-7 w-12 rounded-full transition-colors duration-200 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-600 ${
+            checked ? "bg-sky-600" : "bg-slate-300"
           }`}
         >
           <span
-            className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${
-              checked ? "left-5.5" : "left-0.5"
+            className={`absolute top-0.5 size-6 rounded-full bg-white shadow-sm transition-transform duration-200 ease-out ${
+              checked ? "translate-x-5.5" : "translate-x-0.5"
             }`}
           />
         </span>
@@ -133,7 +134,11 @@ export function SelectRow({
         helpId={helpId}
         disabled={disabled}
         onClick={() => !disabled && setOpen(true)}
-        trailing={<ChevronRightIcon className="size-5" />}
+        trailing={
+          <span aria-hidden className="text-xl leading-none font-normal text-slate-400">
+            ›
+          </span>
+        }
       />
       <OptionSheet open={open} title={label} options={options} value={value} onPick={onChange} onClose={() => setOpen(false)} />
     </>
@@ -163,19 +168,21 @@ export function CheckRow({
       data-help-id={helpId}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left active:bg-slate-50 ${disabled ? "opacity-50" : ""}`}
+      className={`flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-slate-50 ${
+        disabled ? "opacity-50" : ""
+      }`}
     >
       <span
         aria-hidden
-        className={`flex size-6 shrink-0 items-center justify-center rounded-md border-2 ${
-          checked ? "border-sky-700 bg-sky-700 text-white" : "border-slate-500 bg-white"
+        className={`flex size-6 shrink-0 items-center justify-center rounded-lg border text-sm font-bold transition-all duration-150 ${
+          checked ? "border-sky-600 bg-sky-600 text-white shadow-2xs" : "border-slate-400 bg-white text-transparent"
         }`}
       >
-        {checked && <CheckIcon className="size-4" />}
+        ✓
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-base font-medium text-slate-900">{label}</span>
-        {description && <span className="block text-sm text-slate-600">{description}</span>}
+        {description && <span className="block text-sm text-slate-500">{description}</span>}
       </span>
     </button>
   );
@@ -198,22 +205,22 @@ export function Chip({
   disabled?: boolean;
   helpId?: string;
 }) {
-  const pillCls = `relative inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-medium whitespace-nowrap ${
-    selected ? "border-sky-800 bg-sky-700 text-white" : "border-slate-300 bg-slate-50 text-slate-900"
+  const pillCls = `relative inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-medium whitespace-nowrap transition-all duration-150 ${
+    selected ? "border-sky-600 bg-sky-600 text-white shadow-2xs" : "border-slate-300 bg-white text-slate-800 shadow-2xs"
   }`;
 
   if (onRemove) {
     return (
-      <span data-help-id={helpId} className={`${pillCls} pr-1`}>
+      <span data-help-id={helpId} className={`${pillCls} pr-1.5`}>
         <span className="max-w-52 truncate">{label}</span>
         <button
           type="button"
           aria-label={`Odebrat ${label}`}
           disabled={disabled}
           onClick={onRemove}
-          className="relative inline-flex size-8 items-center justify-center rounded-full before:absolute before:-inset-1.5 before:content-[''] active:bg-slate-200 disabled:opacity-40"
+          className="relative inline-flex size-7 items-center justify-center rounded-full text-base leading-none text-slate-500 before:absolute before:-inset-1.5 before:content-[''] active:bg-slate-200 disabled:opacity-40"
         >
-          <CloseIcon className="size-4" />
+          ×
         </button>
       </span>
     );
@@ -226,10 +233,14 @@ export function Chip({
       aria-pressed={selected}
       disabled={disabled}
       onClick={onClick}
-      className={`${pillCls} before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] active:opacity-80 disabled:opacity-40`}
+      className={`${pillCls} before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] active:scale-[0.97] disabled:opacity-40`}
     >
       <span>{label}</span>
-      {hasMenu && <ChevronDownIcon className="size-4" />}
+      {hasMenu && (
+        <span aria-hidden className="text-xs opacity-75">
+          ▾
+        </span>
+      )}
     </button>
   );
 }
@@ -256,7 +267,7 @@ export function MobileInput({
           window.setTimeout(() => el.scrollIntoView({ block: "nearest" }), 300);
           onFocus?.(e);
         }}
-        className={`min-h-12 w-full rounded-xl border border-slate-400 bg-white px-3 text-base text-slate-900 focus:border-sky-700 focus:outline-2 focus:outline-sky-700 ${className}`}
+        className={`min-h-12 w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 text-base text-slate-900 transition-colors focus:border-sky-600 focus:bg-white focus:outline-none ${className}`}
         {...props}
       />
     </div>
@@ -279,10 +290,7 @@ export function SearchField({
   helpId?: string;
 }) {
   return (
-    <div className="relative flex items-center" data-help-id={helpId}>
-      <span aria-hidden className="pointer-events-none absolute left-3 text-slate-500">
-        <SearchIcon className="size-5" />
-      </span>
+    <div data-help-id={helpId}>
       <MobileInput
         type="search"
         aria-label={placeholder}
@@ -291,7 +299,7 @@ export function SearchField({
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && onSubmit?.()}
-        className="pl-10"
+        className="rounded-full bg-slate-100 px-4"
       />
     </div>
   );

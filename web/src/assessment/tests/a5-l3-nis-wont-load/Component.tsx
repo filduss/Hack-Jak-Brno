@@ -82,9 +82,9 @@ export default function Component({ variant, report, complete, disabled, helpAct
       <p className="mt-2 text-base">Aktuality, dokumenty, jídelníček.</p>
     </div>
   ) : v.cause === "clock" ? (
-    <ErrorPage icon="🔒" title="Vaše připojení není zabezpečené" detail="Certifikát serveru ještě není platný nebo už vypršel." code="NET::ERR_CERT_DATE_INVALID" />
+    <ErrorPage title="Vaše připojení není zabezpečené" detail="Certifikát serveru ještě není platný nebo už vypršel." code="NET::ERR_CERT_DATE_INVALID" />
   ) : (
-    <ErrorPage icon="📡" title="Nejste připojeni k internetu" detail="Zkontrolujte síťové připojení." code="ERR_INTERNET_DISCONNECTED" />
+    <ErrorPage title="Nejste připojeni k internetu" detail="Zkontrolujte síťové připojení." code="ERR_INTERNET_DISCONNECTED" />
   );
 
   const closeFlyout = () => setFlyout(null);
@@ -126,15 +126,15 @@ export default function Component({ variant, report, complete, disabled, helpAct
         onReload={reload}
         toolbarExtra={
           <div className="relative">
-            <button type="button" aria-label="Nabídka" aria-expanded={menuOpen} disabled={disabled} onClick={() => setMenuOpen((o) => !o)} className="size-11 rounded text-xl hover:bg-slate-100">
-              ⋮
+            <button type="button" aria-label="Nabídka" aria-expanded={menuOpen} disabled={disabled} onClick={() => setMenuOpen((o) => !o)} className="h-10 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100">
+              Menu
             </button>
             {menuOpen && (
-              <div role="menu" className="absolute top-11 right-0 z-30 w-56 rounded border border-slate-400 bg-white py-1 shadow-lg">
+              <div role="menu" className="os-pop-in absolute top-11 right-0 z-30 w-56 rounded-xl border border-slate-200 bg-white p-1 shadow-xl">
                 <button
                   type="button"
                   role="menuitem"
-                  className="min-h-11 w-full px-3 text-left text-sm hover:bg-sky-100"
+                  className="min-h-11 w-full rounded-lg px-3 text-left text-sm font-medium hover:bg-sky-600 hover:text-white"
                   onClick={() => {
                     setMenuOpen(false);
                     dispatch({ type: "restartBrowser" });
@@ -163,7 +163,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
         }
       >
         {tab === "nis" ? nisContent : intranetContent}
-        {spinner && <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/90 text-2xl">⏳ Restartování prohlížeče…</div>}
+        {spinner && <div className="os-backdrop-in absolute inset-0 z-20 flex items-center justify-center bg-white/95 text-xl font-medium text-slate-700">Restartování prohlížeče…</div>}
       </BrowserWindow>
 
       <button
@@ -174,12 +174,12 @@ export default function Component({ variant, report, complete, disabled, helpAct
           setFlyout(null);
           setHelpdeskOpen(true);
         }}
-        className="absolute top-12 right-3 z-20 min-h-11 rounded border-2 border-slate-600 bg-white px-3 text-sm font-medium shadow hover:bg-slate-100"
+        className="absolute top-12 right-3 z-20 min-h-10 rounded-lg border border-slate-300 bg-white/95 px-3.5 text-sm font-semibold text-slate-800 shadow-sm backdrop-blur-sm transition-colors hover:bg-white"
       >
-        📞 Helpdesk (linka 4444)
+        Helpdesk (linka 4444)
       </button>
-      <div role="status" className="absolute bottom-3 left-3 z-10 rounded-lg border-2 border-slate-500 bg-white px-4 py-2 text-base shadow-lg">
-        💬 Marie: U mě NIS normálně jede.
+      <div role="status" className="os-pop-in absolute bottom-3 left-3 z-10 rounded-xl border border-slate-200 bg-white/95 px-4 py-2.5 text-sm font-medium text-slate-800 shadow-md backdrop-blur-sm">
+        Marie: U mě NIS normálně jede.
       </div>
       {toast && <div role="status" className="absolute bottom-16 left-3 z-10 rounded bg-slate-800 px-3 py-1 text-base text-white shadow-lg">{toast}</div>}
 

@@ -30,7 +30,7 @@ export default function Component({ variant, report, disabled, helpActive }: Tes
 
   return (
     <Screen>
-      <Window title="Pracovní pomůcky a podpora" icon="🛠" x={16} y={14} width={928} height={526}>
+      <Window title="Pracovní pomůcky a podpora" x={16} y={14} width={928} height={526}>
         <DragDropProvider disabled={disabled} onDrop={doAssign}>
           <div className="flex h-full flex-col justify-between p-3">
             <div className="grid grid-cols-3 gap-3">
@@ -50,9 +50,8 @@ export default function Component({ variant, report, disabled, helpActive }: Tes
                       <p className="text-[13px] font-semibold text-slate-600">Nástroje (max. 2)</p>
                       <ul className="mt-1 space-y-1">
                         {(state.assigned[p.id] ?? []).map((tid) => (
-                          <li key={tid} className="flex items-center gap-1 rounded bg-sky-100 pl-2 text-sm">
-                            <span aria-hidden>{toolLabel(tid).icon}</span>
-                            <span className="flex-1 py-1 leading-tight">{toolLabel(tid).label}</span>
+                          <li key={tid} className="flex items-center gap-1 rounded-lg bg-sky-50 pl-2.5 text-sm ring-1 ring-sky-200">
+                            <span className="flex-1 py-1 leading-tight font-medium text-sky-950">{toolLabel(tid).label}</span>
                             <button
                               type="button"
                               aria-label={`Odebrat ${toolLabel(tid).label}`}
@@ -76,10 +75,7 @@ export default function Component({ variant, report, disabled, helpActive }: Tes
             <div className="grid grid-cols-4 gap-2">
               {v.tools.map((t) => (
                 <Draggable key={t.id} id={"tool:" + t.id} data-help-id={"tool-" + t.id} className="block">
-                  <div className="flex h-[74px] items-center gap-2 rounded-lg border-2 border-slate-500 bg-white px-2.5 text-[15px]">
-                    <span aria-hidden className="text-2xl">
-                      {t.icon}
-                    </span>
+                  <div className="flex h-[74px] items-center rounded-xl border border-slate-300 bg-white px-3.5 text-[15px] font-medium text-slate-900 shadow-2xs transition-shadow hover:shadow-sm">
                     <span className="leading-snug">{t.label}</span>
                   </div>
                 </Draggable>

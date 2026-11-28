@@ -37,7 +37,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
 
   return (
     <Screen>
-      <Window title="Průzkumník souborů" icon="📁" x={40} y={30} width={880} height={500}>
+      <Window title="Průzkumník souborů" x={40} y={30} width={880} height={500}>
         <DragDropProvider
           disabled={disabled || state.movedTo !== null}
           onDrop={(_item, zone) => move(zone, pickedViaClick ? "pick" : "drag")}
@@ -88,8 +88,8 @@ export default function Component({ variant, report, complete, disabled, helpAct
         <ul className="space-y-1">
           {order.map((f) => (
             <li key={f.id}>
-              <button type="button" onClick={() => move(f.id, "dialog")} className="min-h-11 w-full rounded border border-slate-300 px-3 text-left text-base hover:bg-sky-100">
-                📁 {f.name}
+              <button type="button" onClick={() => move(f.id, "dialog")} className="min-h-11 w-full rounded-lg border border-slate-300 px-3 text-left text-base font-medium text-slate-900 transition-colors hover:bg-sky-50">
+                {f.name}
               </button>
             </li>
           ))}

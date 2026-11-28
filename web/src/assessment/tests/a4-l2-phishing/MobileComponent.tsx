@@ -5,10 +5,8 @@ import {
   AppBar,
   BottomBar,
   BottomSheet,
-  FlagIcon,
   MailRead,
   MobileApp,
-  MoreIcon,
   PrimaryButton,
   Toast,
 } from "../../mock-mobile";
@@ -154,9 +152,9 @@ export default function MobileComponent({ variant, report, complete, disabled, h
                         aria-label="Další akce"
                         disabled={disabled}
                         onClick={() => setMoreOpen(true)}
-                        className="flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-300 bg-slate-50 text-slate-900 active:bg-slate-100"
+                        className="flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-300 bg-slate-50 px-2 text-xs font-medium text-slate-900 active:bg-slate-100"
                       >
-                        <MoreIcon />
+                        Další
                       </button>
                     </Highlight>
                   </div>
@@ -201,7 +199,7 @@ export default function MobileComponent({ variant, report, complete, disabled, h
           {
             id: "report",
             label: "Nahlásit podvodný e-mail",
-            icon: <FlagIcon className="size-5 text-red-700" />,
+            tone: "danger",
             helpId: "act-report",
           },
         ]}

@@ -28,7 +28,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
 
   return (
     <Screen>
-      <Window title="Čtvrtletní zpráva kvality – graf" icon="📊" x={30} y={20} width={900} height={510}>
+      <Window title="Čtvrtletní zpráva kvality – graf" x={30} y={20} width={900} height={510}>
         <div className="flex h-full">
           <div className="w-[600px] shrink-0 p-2">
             <MiniChart data={v.data} type={s.type} yMin={s.yMin === "zero" ? 0 : "auto"} sortByValue={s.sort === "value"} title={s.title} showValues={s.showValues} width={584} height={330} unit={v.unit} />

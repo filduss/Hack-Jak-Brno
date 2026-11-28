@@ -39,3 +39,4 @@ export function passedLevels(history: { area: AreaId; level: Level; outcome: Out
   for (const h of history) if (h.outcome === "pass" && h.level > out[h.area]) out[h.area] = h.level;
   return out;
 }
+

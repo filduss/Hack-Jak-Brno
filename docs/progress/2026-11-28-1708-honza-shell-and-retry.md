@@ -5,3 +5,4 @@
 **Why this way:** Follows `plans/round-tests/02-shell.md` Part A and `05-tests.md` §1–2 so every test supports calm retries before replacing the runner with rounds.
 **Blockers / risks:** None (`tsc --noEmit`, 49 test files / 365 tests, and `eslint` pass).
 **Next:** Implement Phases 3 & 4 (round runner, `/assessment` flow, 20-answer server cap, round-shaped seed, old runner deletion, `/results` and `/privacy` updates).
+

@@ -28,7 +28,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
 
   return (
     <Screen>
-      <Window title="Bezpečnostní kontrola" icon="🛡" x={20} y={18} width={590} height={516}>
+      <Window title="Bezpečnostní kontrola" x={20} y={18} width={590} height={516}>
         <div className="p-4">
           <h3 className="mb-3 text-xl font-semibold text-slate-900">Co uděláte?</h3>
           <div className="space-y-1">
@@ -48,13 +48,13 @@ export default function Component({ variant, report, complete, disabled, helpAct
       <div className="absolute top-[22px] left-[640px]">
         <PhoneMock>
           <div className="space-y-2 text-sm">
-            <div className="rounded-lg bg-emerald-100 p-2">
-              <p className="font-semibold">📞 Probíhá hovor – {v.caller} · 0:42</p>
-              <p className="mt-1 rounded bg-white p-2 text-[13px] italic">„{v.transcript}“</p>
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-2.5">
+              <p className="font-semibold text-emerald-950">Probíhá hovor – {v.caller} · 0:42</p>
+              <p className="mt-1 rounded-lg bg-white p-2 text-[13px] italic">„{v.transcript}“</p>
             </div>
             <p className="text-[13px] text-slate-600">Hlas zní přesně jako {v.voiceLike}.</p>
-            <div className="rounded-lg border-2 border-slate-600 bg-white p-2">
-              <p className="font-semibold">🔐 Schválit přihlášení?</p>
+            <div className="rounded-xl border border-slate-300 bg-white p-2.5 shadow-2xs">
+              <p className="font-semibold text-slate-900">Schválit přihlášení?</p>
               <p className="text-[13px] text-slate-700">Místo: {v.location}</p>
               <p className="text-[13px] text-slate-700">Zařízení: Windows · před 5 s</p>
               {approved || denied ? (

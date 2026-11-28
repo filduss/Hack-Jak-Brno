@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { AppBar, AppBody, BottomBar, ChevronRightIcon, ListRow, MobileApp, OptionSheet, PrimaryButton, Section, Toast } from "../../mock-mobile";
+import { AppBar, AppBody, BottomBar, ListRow, MobileApp, OptionSheet, PrimaryButton, Section, Toast } from "../../mock-mobile";
 import { HelpOutline } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { initialState, score, type State } from "./score";
@@ -72,11 +72,10 @@ export default function MobileComponent({ variant, report, complete, disabled, h
 
         <div
           key={shake}
-          className={`mx-4 mb-3 flex items-center gap-2 rounded-xl border border-amber-500 bg-amber-50 px-3 py-2.5 text-sm font-medium text-slate-900 ${
+          className={`mx-4 mt-3 mb-1 rounded-xl border border-amber-400 bg-amber-50 px-3.5 py-2.5 text-sm font-medium text-amber-950 ${
             shake ? "shake" : ""
           }`}
         >
-          <span aria-hidden>⚠</span>
           <span>{failMsg ? "Tisk se nezdařil – tiskárna není připojena." : `Tiskárna „${def.name}“ není připojena.`}</span>
         </div>
 
@@ -87,7 +86,7 @@ export default function MobileComponent({ variant, report, complete, disabled, h
             helpId="printer"
             disabled={disabled}
             onClick={() => !disabled && setSheetOpen(true)}
-            trailing={<ChevronRightIcon className="size-5" />}
+            trailing={<span className="text-xl leading-none text-slate-400">›</span>}
           />
           <ListRow title="Kopie" trailing={<span className="text-base font-semibold text-slate-900">1</span>} />
         </Section>

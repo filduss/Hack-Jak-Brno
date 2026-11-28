@@ -21,3 +21,4 @@ export function activeMs(c: Clock, now: number): number {
 }
 
 export const isPaused = (c: Clock) => c.pausedAt !== null;
+

@@ -47,9 +47,22 @@ export interface StageLayoutProps {
   actions?: ReactNode;
   /** A Stage 1 Step (centred in the frame) or, as a function of the scale, the mock PC. */
   children?: ReactNode | ((scale: number) => ReactNode);
+  /** Admin test lab: no participant session there, so the participant's "Odejít" is left out. */
+  hideLeave?: boolean;
 }
 
-export function StageLayout({ progress, title, hint, note, feedback, help, locked = false, actions, children }: StageLayoutProps) {
+export function StageLayout({
+  progress,
+  title,
+  hint,
+  note,
+  feedback,
+  help,
+  locked = false,
+  actions,
+  children,
+  hideLeave = false,
+}: StageLayoutProps) {
   // The frame is the largest 16:10 box that fits the area under the top row. It is absolutely
   // positioned, so it never sizes the area it is measured from.
   const areaRef = useRef<HTMLDivElement>(null);
@@ -83,7 +96,7 @@ export function StageLayout({ progress, title, hint, note, feedback, help, locke
             <BrandMark small />
           </div>
           <div className="pointer-events-auto flex flex-col items-end gap-2">
-            <LeaveForm small />
+            {!hideLeave && <LeaveForm small />}
             <Progress progress={progress} />
           </div>
         </div>
@@ -98,15 +111,14 @@ export function StageLayout({ progress, title, hint, note, feedback, help, locke
           <div className="relative mt-1 text-lg">
             <p className={`text-ink-muted ${feedback || note ? "invisible" : ""}`}>{hint ?? " "}</p>
             {!feedback && note && (
-              <p key={note.n} role="status" className="absolute inset-0 flex items-center justify-center gap-2 font-medium text-ink">
-                <RetryIcon />
+              <p key={note.n} role="status" className="os-pop-in absolute inset-0 flex items-center justify-center font-medium text-ink">
                 <span>{note.text}</span>
               </p>
             )}
             {feedback && (
               <p
                 role="status"
-                className={`absolute inset-0 flex items-center justify-center font-semibold ${
+                className={`os-pop-in absolute inset-0 flex items-center justify-center font-semibold ${
                   feedback.tone === "done" ? "text-ok" : "text-ink-muted"
                 }`}
               >
@@ -127,7 +139,7 @@ export function StageLayout({ progress, title, hint, note, feedback, help, locke
               left: frameLeft,
               visibility: scale ? "visible" : "hidden",
             }}
-            className={`absolute top-0 overflow-hidden rounded-lg border-2 bg-surface transition-colors ${showOkBorder ? "border-ok" : "border-line-strong"}`}
+            className={`absolute top-0 overflow-hidden rounded-2xl border-2 bg-surface shadow-[0_12px_36px_rgba(29,29,31,0.08)] transition-colors ${showOkBorder ? "border-ok" : "border-line-strong"}`}
           >
             {typeof children === "function" ? (
               children(scale || 1)
@@ -202,15 +214,6 @@ function Progress({ progress }: { progress: ProgressInfo }) {
   );
 }
 
-export function RetryIcon() {
-  return (
-    <svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-      <path d="M3 3v5h5" />
-    </svg>
-  );
-}
-
 /** Left margin under the logo: first a "Nápověda" button, then the hint itself (both orange). */
 function HelpCorner({ help, width, disabled }: { help: NonNullable<StageLayoutProps["help"]>; width: number; disabled: boolean }) {
   return (
@@ -222,11 +225,10 @@ function HelpCorner({ help, width, disabled }: { help: NonNullable<StageLayoutPr
           type="button"
           onClick={help.onOpen}
           disabled={disabled}
-          className={`inline-flex items-center gap-3 rounded-2xl border-2 border-attention bg-attention-soft text-left text-lg leading-snug font-semibold text-attention transition-[padding,box-shadow,filter] duration-700 ease-out hover:brightness-95 disabled:opacity-60 ${
+          className={`inline-flex items-center justify-center rounded-2xl border-2 border-attention bg-attention-soft text-left text-lg leading-snug font-semibold text-attention transition-[padding,box-shadow,filter] duration-700 ease-out hover:brightness-95 disabled:opacity-60 ${
             help.offered ? "min-h-16 w-full px-5 py-3 shadow-[0_8px_30px_rgba(138,75,15,0.25)]" : "min-h-14 px-5"
           }`}
         >
-          <BulbIcon />
           {help.offered ? (
             <span key="offered" className="transition-opacity duration-700 starting:opacity-0">
               Klikněte sem pro nápovědu
@@ -245,26 +247,13 @@ function HintCard({ text, onSkip, disabled }: { text: string; onSkip: () => void
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => ref.current?.focus({ preventScroll: true }), []);
   return (
-    <div className="rounded-2xl border-2 border-attention bg-attention-soft p-4 shadow-[0_8px_30px_rgba(0,0,0,0.08)] transition-opacity duration-300 ease-out starting:opacity-0">
-      <div ref={ref} tabIndex={-1} role="status" className="flex gap-3 text-lg leading-snug outline-none">
-        <span className="mt-0.5 shrink-0 text-attention">
-          <BulbIcon />
-        </span>
+    <div className="os-pop-in rounded-2xl border-2 border-attention bg-attention-soft p-4 shadow-[0_8px_30px_rgba(0,0,0,0.08)]">
+      <div ref={ref} tabIndex={-1} role="status" className="text-lg leading-snug outline-none">
         <p>{text}</p>
       </div>
       <Button variant="secondary" onClick={onSkip} disabled={disabled} className="mt-4">
         Přeskočit krok
       </Button>
     </div>
-  );
-}
-
-function BulbIcon() {
-  return (
-    <svg aria-hidden viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9 18h6" />
-      <path d="M10 21h4" />
-      <path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3Z" />
-    </svg>
   );
 }

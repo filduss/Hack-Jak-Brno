@@ -41,7 +41,7 @@ export default function MobileComponent({ variant, report, disabled, helpActive 
       <AppBody padded={tab === "ai"}>
         {tab === "ai" ? (
           <div className="space-y-3">
-            <p className="text-sm text-slate-600">🤖 Napsal asistent AI · může obsahovat chyby</p>
+            <p className="text-sm text-slate-500">Napsal asistent AI · může obsahovat chyby</p>
             <div className="space-y-2.5">
               {v.sentences.map((s, i) => {
                 const marked = state.marked.includes(s.id);

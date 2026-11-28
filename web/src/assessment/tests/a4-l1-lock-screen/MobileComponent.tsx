@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ActionSheet, AppBar, AppBody, BottomBar, IconButton, LockIcon, MobileApp, Section, UserIcon } from "../../mock-mobile";
+import { ActionSheet, AppBar, AppBody, BottomBar, IconButton, MobileApp, Section } from "../../mock-mobile";
 import { HelpOutline } from "../../mock-os";
 import { PATIENTS } from "../../mock-data/people";
 import type { TestComponentProps } from "../../test-types";
@@ -32,8 +32,7 @@ export default function MobileComponent({ variant, report, complete, disabled, h
   if (state.action === "lock") {
     return (
       <MobileApp className="items-center justify-center bg-slate-900 px-6 text-center text-white">
-        <LockIcon className="size-12 text-slate-300" />
-        <p className="mt-4 text-5xl font-light">10:42</p>
+        <p className="text-5xl font-light tabular-nums">10:42</p>
         <p className="mt-3 text-xl font-semibold">Zamčeno</p>
         <p className="mt-1 text-base text-slate-300">Odemkněte otiskem nebo PINem</p>
       </MobileApp>
@@ -87,7 +86,7 @@ export default function MobileComponent({ variant, report, complete, disabled, h
             )}
             <IconButton
               label="Můj profil"
-              icon={<UserIcon />}
+              icon="Profil"
               helpId="profile"
               disabled={disabled}
               onClick={() => {
@@ -125,9 +124,8 @@ export default function MobileComponent({ variant, report, complete, disabled, h
           type="button"
           disabled={disabled}
           onClick={() => act("minimize")}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-50 text-base font-medium text-slate-800 active:bg-slate-100"
+          className="flex min-h-12 w-full items-center justify-center rounded-2xl border border-slate-300 bg-slate-50 text-base font-medium text-slate-800 transition-colors active:bg-slate-100"
         >
-          <span aria-hidden>⌂</span>
           <span>Domů</span>
         </button>
       </BottomBar>

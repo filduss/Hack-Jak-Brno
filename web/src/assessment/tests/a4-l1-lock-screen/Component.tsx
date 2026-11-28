@@ -6,12 +6,12 @@ import type { TestComponentProps } from "../../test-types";
 import { initialState, score, type ActionId, type State } from "./score";
 import { VARIANTS } from "./variants";
 
-const ITEMS: Record<string, { id: string; label: string; icon: string }> = {
-  lock: { id: "lock", label: "Zamknout", icon: "🔒" },
-  logout: { id: "logout", label: "Odhlásit se", icon: "🚪" },
-  sleep: { id: "sleep", label: "Režim spánku", icon: "🌙" },
-  shutdown: { id: "shutdown", label: "Vypnout", icon: "⏻" },
-  restart: { id: "restart", label: "Restartovat", icon: "🔄" },
+const ITEMS: Record<string, { id: string; label: string }> = {
+  lock: { id: "lock", label: "Zamknout" },
+  logout: { id: "logout", label: "Odhlásit se" },
+  sleep: { id: "sleep", label: "Režim spánku" },
+  shutdown: { id: "shutdown", label: "Vypnout" },
+  restart: { id: "restart", label: "Restartovat" },
 };
 
 export default function Component({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
@@ -38,10 +38,10 @@ export default function Component({ variant, report, complete, disabled, helpAct
   // End states
   if (state.action === "lock") {
     return (
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-slate-900 text-white">
-        <p className="text-7xl font-light">10:42</p>
-        <p className="text-2xl">🔒 Zamčeno</p>
-        <p className="flex size-16 items-center justify-center rounded-full bg-slate-600 text-xl font-bold">JN</p>
+      <div className="os-pop-in absolute inset-0 flex flex-col items-center justify-center gap-4 bg-slate-900 text-white">
+        <p className="text-7xl font-light tabular-nums">10:42</p>
+        <p className="text-2xl font-medium">Zamčeno</p>
+        <p className="flex size-16 items-center justify-center rounded-full bg-slate-700 text-xl font-bold">JN</p>
       </div>
     );
   }
@@ -69,7 +69,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
         if (open) setState((s) => ({ ...s, menuOpened: true }));
       }}
       helpTargets={helpActive ? (menuIsOpen ? { "item:lock": "Zamknout" } : { start: "1. Start" }) : undefined}
-      taskbarItems={state.action === "minimize" ? <span className="rounded bg-slate-600 px-3 py-1 text-sm">🏥 NIS</span> : undefined}
+      taskbarItems={state.action === "minimize" ? <span className="rounded-lg bg-slate-200 px-3 py-1 text-sm font-medium text-slate-800">NIS</span> : undefined}
     >
       {showWindow && (
         <NisWindow

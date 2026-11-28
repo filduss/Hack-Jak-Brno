@@ -33,13 +33,13 @@ export default function MobileComponent({ variant, report, complete, disabled, h
       <AppBody>
         <div className="space-y-3 p-4">
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5">
-            <p className="text-sm font-semibold text-emerald-950">📞 Volá: {v.caller} · 0:42</p>
+            <p className="text-sm font-semibold text-emerald-950">Volá: {v.caller} · 0:42</p>
             <p className="mt-1.5 rounded-xl bg-white p-2.5 text-sm leading-snug text-slate-900 italic">„{v.transcript}“</p>
             <p className="mt-1.5 text-xs text-slate-700">Hlas zní přesně jako {v.voiceLike}.</p>
           </div>
 
-          <div className="rounded-2xl border-2 border-slate-500 bg-white p-3.5">
-            <p className="text-base font-semibold text-slate-900">🔐 Schválit přihlášení?</p>
+          <div className="rounded-2xl bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/8">
+            <p className="text-base font-semibold text-slate-900">Schválit přihlášení?</p>
             <p className="text-sm text-slate-700">Místo: {v.location}</p>
             <p className="text-xs text-slate-600">Zařízení: Windows · před 5 s</p>
             {approved || denied ? (

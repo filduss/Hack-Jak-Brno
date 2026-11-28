@@ -84,9 +84,15 @@ export default function Component({ variant, report, disabled, helpActive }: Tes
             </div>
           }
           titleExtra={
-            <Highlight active={helpActive && !panelOpen} label="⚙" className="h-10">
-              <button type="button" data-help-id="gear" aria-label="Nastavení zobrazení" onClick={() => setPanelOpen((o) => !o)} className="h-10 w-11 text-lg hover:bg-slate-500">
-                ⚙
+            <Highlight active={helpActive && !panelOpen} label="Nastavení" className="h-9">
+              <button
+                type="button"
+                data-help-id="gear"
+                aria-label="Nastavení zobrazení"
+                onClick={() => setPanelOpen((o) => !o)}
+                className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
+              >
+                Nastavení
               </button>
             </Highlight>
           }
@@ -97,9 +103,8 @@ export default function Component({ variant, report, disabled, helpActive }: Tes
             <p className="mt-2">Dieta: diabetická 9, příjem tekutin 1,5 l.</p>
             <label className="mt-3 block">
               <span className="font-medium">Poznámka</span>
-              <div className="flex min-h-11 items-center gap-2 rounded border-2 border-slate-500 px-2">
-                {x.dictation && <span aria-hidden>🎤</span>}
-                {x.dictation && <span className="opacity-80">Diktování zapnuto</span>}
+              <div className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-3">
+                {x.dictation && <span className="font-medium opacity-80">Diktování zapnuto</span>}
               </div>
             </label>
           </div>

@@ -33,7 +33,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
 
   return (
     <Screen>
-      <Window title="Nová zpráva" icon="✉️">
+      <Window title="Nová zpráva">
         <div className="space-y-2 p-3">
           <Highlight active={helpActive && problems.has("badRecipient")} label="komu?">
             <div data-help-id="to">
@@ -63,9 +63,9 @@ export default function Component({ variant, report, complete, disabled, helpAct
             </div>
           </Highlight>
           <Highlight active={helpActive && problems.has("notEncrypted")} label="šifrovat">
-            <Toggle data-help-id="encrypt" label="🔒 Šifrovat zprávu" checked={state.encrypted} disabled={disabled || state.sent} onChange={(encrypted) => edit({ encrypted })} />
+            <Toggle data-help-id="encrypt" label="Šifrovat zprávu" checked={state.encrypted} disabled={disabled || state.sent} onChange={(encrypted) => edit({ encrypted })} />
           </Highlight>
-          <p className="text-sm text-slate-700">ℹ Osobní údaje pacientů posílejte mimo FN jen šifrovaně.</p>
+          <p className="text-sm text-slate-600">Osobní údaje pacientů posílejte mimo FN jen šifrovaně.</p>
           <div className="flex justify-end">
             <PcButton primary disabled={disabled || state.sent || state.to.length === 0} onClick={send}>
               Odeslat

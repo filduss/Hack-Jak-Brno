@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { AppBar, AppBody, BottomBar, BottomSheet, ChatBubble, ChatComposer, ChatThread, CheckIcon, FileRowMobile, MobileApp, PrimaryButton } from "../../mock-mobile";
+import { AppBar, AppBody, BottomBar, BottomSheet, ChatBubble, ChatComposer, ChatThread, FileRowMobile, MobileApp, PrimaryButton } from "../../mock-mobile";
 import { HelpOutline } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { initialState, score, type State } from "./score";
@@ -73,7 +73,7 @@ export default function MobileComponent({ variant, report, complete, disabled, h
                 selected={picked}
                 helpId={`file-${f.role}`}
                 onClick={() => setSelectedFile(f.id)}
-                trailing={picked ? <CheckIcon className="size-5 text-sky-700" /> : undefined}
+                trailing={picked ? <span className="text-sm font-bold text-sky-700">✓</span> : undefined}
               />
             );
           })}

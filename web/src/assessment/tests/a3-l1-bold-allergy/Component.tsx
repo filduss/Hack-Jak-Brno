@@ -44,7 +44,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
   return (
     <Screen
       >
-      <Window title={v.docTitle} icon="📄" x={60} y={30} width={840} height={500}>
+      <Window title={v.docTitle} x={60} y={30} width={840} height={500}>
         <div
           className="flex h-full flex-col"
           onKeyDownCapture={(e) => {
@@ -77,7 +77,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
             <span className="mx-2 text-slate-400">|</span>
             <Highlight active={helpStep === 2} label="3. Uložit">
               <PcButton data-help-id="save" disabled={disabled} onClick={save}>
-                💾 Uložit
+                Uložit
               </PcButton>
             </Highlight>
           </div>

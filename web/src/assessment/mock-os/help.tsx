@@ -108,7 +108,7 @@ export function HelpPointer({ active, fromHelpId, toHelpId, label }: HelpPointer
         />
       </svg>
       <div
-        className="help-hand text-4xl"
+        className="help-hand"
         style={
           {
             "--hx0": `${pts.x0}px`,
@@ -118,9 +118,9 @@ export function HelpPointer({ active, fromHelpId, toHelpId, label }: HelpPointer
           } as React.CSSProperties
         }
       >
-        <span className="relative -top-2 -left-3">👆</span>
+        <span className="block size-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-500 ring-4 ring-amber-400/40 shadow-md" />
         {label && (
-          <span className="absolute top-9 left-2 rounded bg-amber-500 px-1.5 py-0.5 text-xs font-bold whitespace-nowrap text-black">
+          <span className="absolute top-3 left-2 rounded-md bg-amber-500 px-2 py-0.5 text-xs font-bold whitespace-nowrap text-black shadow-xs">
             {label}
           </span>
         )}

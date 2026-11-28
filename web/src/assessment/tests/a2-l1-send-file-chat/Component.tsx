@@ -32,7 +32,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
 
   return (
     <Screen>
-      <Window title="Zprávy" icon="💬" x={40} y={30} width={880} height={500}>
+      <Window title="Zprávy" x={40} y={30} width={880} height={500}>
         <ChatLayout conversations={v.conversations.map((c) => ({ id: c, name: c }))} activeId={v.conversations[0]}>
           <div className="flex-1 overflow-auto p-3">
             <ChatMessage from={v.requester} time="10:40" text={v.earlier} />

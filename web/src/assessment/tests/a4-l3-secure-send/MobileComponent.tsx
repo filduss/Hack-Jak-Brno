@@ -7,14 +7,11 @@ import {
   BottomSheet,
   Chip,
   FileRowMobile,
-  IconButton,
   ListRow,
   MobileApp,
   MobileInput,
-  PlusIcon,
   PrimaryButton,
   Section,
-  SendIcon,
   SwitchRow,
 } from "../../mock-mobile";
 import { Highlight } from "../../mock-os";
@@ -56,7 +53,16 @@ export default function MobileComponent({ variant, report, complete, disabled, h
     <MobileApp>
       <AppBar
         title="Nová zpráva"
-        actions={<IconButton label="Odeslat" icon={<SendIcon />} disabled={locked || state.to.length === 0} onClick={send} />}
+        actions={
+          <button
+            type="button"
+            disabled={locked || state.to.length === 0}
+            onClick={send}
+            className="min-h-11 rounded-xl px-3 text-sm font-semibold text-sky-700 active:bg-slate-100 disabled:opacity-40"
+          >
+            Odeslat
+          </button>
+        }
       />
 
       <AppBody>
@@ -69,9 +75,9 @@ export default function MobileComponent({ variant, report, complete, disabled, h
                   type="button"
                   disabled={locked}
                   onClick={() => setAddrTarget("to")}
-                  className="inline-flex min-h-11 items-center gap-1 rounded-full border border-slate-300 bg-slate-50 px-3 text-sm font-medium text-slate-800 active:bg-slate-100"
+                  className="inline-flex min-h-11 items-center rounded-full border border-slate-300 bg-slate-50 px-3.5 text-sm font-medium text-slate-800 active:bg-slate-100"
                 >
-                  <PlusIcon className="size-4" /> Přidat
+                  Přidat
                 </button>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -91,9 +97,9 @@ export default function MobileComponent({ variant, report, complete, disabled, h
                   type="button"
                   disabled={locked}
                   onClick={() => setAddrTarget("cc")}
-                  className="inline-flex min-h-11 items-center gap-1 rounded-full border border-slate-300 bg-slate-50 px-3 text-sm font-medium text-slate-800 active:bg-slate-100"
+                  className="inline-flex min-h-11 items-center rounded-full border border-slate-300 bg-slate-50 px-3.5 text-sm font-medium text-slate-800 active:bg-slate-100"
                 >
-                  <PlusIcon className="size-4" /> Přidat
+                  Přidat
                 </button>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -124,9 +130,9 @@ export default function MobileComponent({ variant, report, complete, disabled, h
                   type="button"
                   disabled={locked}
                   onClick={() => edit({ pickerOpen: true })}
-                  className="inline-flex min-h-11 items-center gap-1 rounded-full border border-slate-300 bg-slate-50 px-3 text-sm font-medium text-slate-800 active:bg-slate-100"
+                  className="inline-flex min-h-11 items-center rounded-full border border-slate-300 bg-slate-50 px-3.5 text-sm font-medium text-slate-800 active:bg-slate-100"
                 >
-                  <PlusIcon className="size-4" /> Připojit
+                  Připojit
                 </button>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -144,7 +150,7 @@ export default function MobileComponent({ variant, report, complete, disabled, h
 
           <Highlight active={helpActive && problems.has("notEncrypted")} label="šifrovat" badgeSide="right">
             <SwitchRow
-              label="🔒 Šifrovat zprávu"
+              label="Šifrovat zprávu"
               description="Osobní údaje mimo FN posílejte jen šifrovaně."
               checked={state.encrypted}
               disabled={locked}

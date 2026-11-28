@@ -241,7 +241,7 @@ function DragStep({ onDone }: StepProps) {
             <div className="py-4">
               {!placed && (
                 <Draggable id="sign">
-                  <span className="inline-flex min-h-14 items-center rounded-2xl bg-accent px-6 text-xl font-semibold text-white">✍ Podepsat</span>
+                  <span className="inline-flex min-h-14 items-center rounded-2xl bg-accent px-6 text-xl font-semibold text-white">Podepsat</span>
                 </Draggable>
               )}
             </div>
@@ -253,7 +253,7 @@ function DragStep({ onDone }: StepProps) {
               }`}
             >
               {placed ? (
-                <span className="inline-flex min-h-14 items-center rounded-2xl bg-accent px-6 text-xl font-semibold text-white">✍ Podepsat</span>
+                <span className="inline-flex min-h-14 items-center rounded-2xl bg-accent px-6 text-xl font-semibold text-white">Podepsat</span>
               ) : (
                 "Prázdné místo"
               )}

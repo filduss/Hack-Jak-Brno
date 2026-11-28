@@ -26,7 +26,7 @@ export const definition: TestDefinition = {
     component: MobileComponent,
     help: (v) =>
       VARIANTS[v].type === "phishing"
-        ? "Klepněte na odesílatele a na odkaz: ukáže se skutečná adresa. Když nevede do nemocnice (fnbrno.cz), klepněte na ⋮ a zvolte ‚Nahlásit podvodný e-mail‘."
+        ? "Klepněte na odesílatele a na odkaz: ukáže se skutečná adresa. Když nevede do nemocnice (fnbrno.cz), klepněte na Další a zvolte ‚Nahlásit podvodný e-mail‘."
         : "Klepněte na odesílatele a na odkaz: ukáže se skutečná adresa. Když vše vede do nemocnice (fnbrno.cz), můžete odkaz bezpečně otevřít.",
   },
 };

@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   AppBar,
   AppBody,
-  CheckIcon,
   Chip,
   ListRow,
   MobileApp,
@@ -167,7 +166,7 @@ export default function MobileComponent({ variant, report, complete, disabled, h
                       onClick={() => open(d.id)}
                       trailing={
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                          className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${
                             d.state === "valid"
                               ? "bg-emerald-50 text-emerald-800"
                               : d.state === "draft"
@@ -175,7 +174,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
                                 : "bg-slate-100 text-slate-700"
                           }`}
                         >
-                          {d.state === "valid" && <CheckIcon className="size-3.5" />}
                           {STATE_LABEL[d.state]}
                         </span>
                       }

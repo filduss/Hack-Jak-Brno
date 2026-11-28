@@ -5,3 +5,4 @@
 **Why this way:** Follows `plans/round-tests/06-results-and-docs.md` and `CLAUDE.md` transparency rules; hand-testing and threshold tuning will happen together after mobile is implemented.
 **Blockers / risks:** Threshold tuning in `config.ts` still pending human hand-testing at the end.
 **Next:** Implement Phase 5 (`MobileStageLayout`, rotate overlay, Stage 1 on phones, mobile preview in `DevSandbox`).
+

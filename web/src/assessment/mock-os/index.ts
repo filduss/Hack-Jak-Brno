@@ -3,7 +3,7 @@ export { Highlight, HelpPointer, HelpOutline } from "./help";
 export { DragDropProvider, Draggable, DropZone } from "./drag";
 export { Screen, Window, Dialog, MenuBar, StatusBar, useStatus } from "./layout";
 export { Toggle, Select, Slider, Checkbox, TextInput, SettingsPanel, PcButton } from "./controls";
-export { FileTile, FolderTile, FilePicker, fileIcon, type FileKind, type PickerFile } from "./files";
+export { FileTile, FolderTile, FilePicker, FileKindBadge, fileIcon, type FileKind, type PickerFile } from "./files";
 export { MailList, MailView, SenderLabel, SafeLink, RecipientInput, AttachmentChip, type MailMessage } from "./mail";
 export { ChatLayout, ChatMessage, Composer } from "./chat";
 export { NisWindow, BrowserWindow, ErrorPage, PhoneMock } from "./apps";

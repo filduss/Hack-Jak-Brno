@@ -5,3 +5,4 @@
 **Why this way:** Follows `plans/round-tests/03-runner-and-flow.md` so every area climbs level by level on pass while keeping admin demo distributions unchanged.
 **Blockers / risks:** None.
 **Next:** Finalize Phase 4 docs/privacy commit and implement Phase 5 (`MobileStageLayout`, rotate overlay, Stage 1 on phones, mobile preview in `DevSandbox`).
+

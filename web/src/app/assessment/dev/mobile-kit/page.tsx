@@ -6,3 +6,4 @@ export const metadata: Metadata = { title: "Mobile kit · Myška" };
 export default function MobileKitPage() {
   return <MobileKitPreview />;
 }
+

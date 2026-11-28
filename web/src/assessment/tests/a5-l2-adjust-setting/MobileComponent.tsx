@@ -45,7 +45,7 @@ export default function MobileComponent({ variant, report, disabled, helpActive 
           </div>
           <div className={`mt-3 rounded-xl border p-3 transition-colors ${previewClass}`}>
             <p className="font-medium" style={{ fontSize: `${Math.round((15 * x.zoom) / 100)}px` }}>
-              Ošetřovatelský plán – ukázka zobrazení {x.dictation ? "🎙" : ""}
+              Ošetřovatelský plán – ukázka zobrazení {x.dictation ? "· diktování zapnuto" : ""}
             </p>
           </div>
         </div>

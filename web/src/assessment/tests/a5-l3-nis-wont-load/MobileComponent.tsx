@@ -4,12 +4,9 @@ import {
   ActionSheet,
   AppBody,
   BottomSheet,
-  ChevronRightIcon,
   ListRow,
   MobileApp,
-  MoreIcon,
   OptionSheet,
-  PhoneIcon,
   PrimaryButton,
   Segmented,
   StatusStrip,
@@ -98,18 +95,18 @@ export default function MobileComponent({ variant, report, complete, disabled, h
             aria-label="Obnovit stránku"
             disabled={disabled}
             onClick={reload}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-white text-lg text-slate-800 active:bg-slate-100"
+            className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 active:bg-slate-100"
           >
-            ↻
+            Obnovit
           </button>
           <button
             type="button"
             aria-label="Nabídka prohlížeče"
             disabled={disabled}
             onClick={() => setSheet("menu")}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 active:bg-slate-100"
+            className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 active:bg-slate-100"
           >
-            <MoreIcon />
+            Menu
           </button>
         </div>
         <Segmented
@@ -128,7 +125,7 @@ export default function MobileComponent({ variant, report, complete, disabled, h
 
       <AppBody padded>
         {spinner ? (
-          <div className="flex h-full items-center justify-center text-lg font-medium text-slate-700">⏳ Restartování prohlížeče…</div>
+          <div className="flex h-full items-center justify-center text-lg font-medium text-slate-700">Restartování prohlížeče…</div>
         ) : tab === "nis" ? (
           state.nisLoaded ? (
             <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-6">
@@ -138,12 +135,11 @@ export default function MobileComponent({ variant, report, complete, disabled, h
             </div>
           ) : (
             <div className={`space-y-3 rounded-2xl border border-slate-200 bg-white p-5 transition-opacity ${blink ? "opacity-30" : ""}`}>
-              <div className="text-3xl" aria-hidden>
-                {v.error.icon}
-              </div>
+              <p className="inline-block rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-600">
+                {v.error.code}
+              </p>
               <h3 className="text-lg font-semibold text-slate-900">{v.error.title}</h3>
               <p className="text-base leading-snug text-slate-700">{v.error.detail}</p>
-              <p className="font-mono text-xs text-slate-500">{v.error.code}</p>
             </div>
           )
         ) : intranetOk ? (
@@ -153,35 +149,32 @@ export default function MobileComponent({ variant, report, complete, disabled, h
           </div>
         ) : v.cause === "clock" ? (
           <div className="space-y-2 rounded-2xl border border-slate-200 bg-white p-5">
-            <div className="text-3xl" aria-hidden>
-              🔒
-            </div>
+            <p className="inline-block rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-600">
+              NET::ERR_CERT_DATE_INVALID
+            </p>
             <h3 className="text-lg font-semibold text-slate-900">Vaše připojení není zabezpečené</h3>
             <p className="text-base text-slate-700">Certifikát serveru ještě není platný nebo už vypršel.</p>
-            <p className="font-mono text-xs text-slate-500">NET::ERR_CERT_DATE_INVALID</p>
           </div>
         ) : (
           <div className="space-y-2 rounded-2xl border border-slate-200 bg-white p-5">
-            <div className="text-3xl" aria-hidden>
-              📡
-            </div>
+            <p className="inline-block rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-600">
+              ERR_INTERNET_DISCONNECTED
+            </p>
             <h3 className="text-lg font-semibold text-slate-900">Nejste připojeni k internetu</h3>
             <p className="text-base text-slate-700">Zkontrolujte síťové připojení.</p>
-            <p className="font-mono text-xs text-slate-500">ERR_INTERNET_DISCONNECTED</p>
           </div>
         )}
 
         <div className="mt-4 space-y-2.5">
           <div role="status" className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800">
-            💬 <strong>Marie:</strong> U mě NIS normálně jede.
+            <strong>Marie:</strong> U mě NIS normálně jede.
           </div>
           <button
             type="button"
             disabled={disabled}
             onClick={() => setSheet("helpdesk")}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 active:bg-slate-100"
+            className="flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 active:bg-slate-100"
           >
-            <PhoneIcon className="size-4" />
             <span>Zavolat helpdesk (linka 4444)</span>
           </button>
         </div>
@@ -209,7 +202,7 @@ export default function MobileComponent({ variant, report, complete, disabled, h
               title="Wi-Fi"
               subtitle={env.airplane ? "Vypnuto v režimu Letadlo" : env.wifi ?? "Nepřipojeno"}
               disabled={disabled || env.airplane}
-              trailing={<ChevronRightIcon className="size-5" />}
+              trailing={<span className="text-xl leading-none text-slate-400">›</span>}
               onClick={() => {
                 dispatch({ type: "openNetwork" });
                 setSheet("wifi");
@@ -222,7 +215,7 @@ export default function MobileComponent({ variant, report, complete, disabled, h
               title="Datum a čas"
               subtitle={clockLabel}
               disabled={disabled}
-              trailing={<ChevronRightIcon className="size-5" />}
+              trailing={<span className="text-xl leading-none text-slate-400">›</span>}
               onClick={() => {
                 dispatch({ type: "openClock" });
                 setSheet("clock");

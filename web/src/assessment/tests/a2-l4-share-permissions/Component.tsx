@@ -43,7 +43,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
       <div className="absolute top-5 left-5 w-[300px]" data-help-id="brief">
         <ChatMessage from="Mgr. Eva Králová – projekt NIS" time="10:31" text={v.brief} />
       </div>
-      <Window title={`Sdílet ‚${v.folder}‘`} icon="🔗" x={340} y={20} width={600} height={500}>
+      <Window title={`Sdílet ‚${v.folder}‘`} x={340} y={20} width={600} height={500}>
         <div className="flex h-full flex-col p-3">
           <div className="flex-1 space-y-1 overflow-auto">
             <div className="grid grid-cols-[170px_190px_1fr] gap-2 border-b-2 border-slate-400 pb-1 text-sm font-semibold">

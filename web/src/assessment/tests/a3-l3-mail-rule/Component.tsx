@@ -54,7 +54,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
   const req = v.required;
   return (
     <Screen>
-      <Window title="Pošta – Pravidla" icon="✉️">
+      <Window title="Pošta – Pravidla">
         <div className="flex h-full flex-col">
           <div className="h-[226px] shrink-0 overflow-auto border-b-2 border-slate-400">
             <MailList compact messages={messages} highlightIds={matched} />

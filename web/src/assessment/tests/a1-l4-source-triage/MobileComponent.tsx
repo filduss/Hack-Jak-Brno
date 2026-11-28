@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { AppBar, AppBody, ArrowDownIcon, ArrowUpIcon, IconButton, MobileApp } from "../../mock-mobile";
+import { AppBar, AppBody, IconButton, MobileApp } from "../../mock-mobile";
 import { Highlight } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { initialState, nudge, score, type State } from "./score";
@@ -27,24 +27,23 @@ export default function MobileComponent({ variant, report, disabled, helpActive 
             <Highlight key={c.id} active={helpActive} label={TIER_LABEL[c.tier]} badgeSide="right">
               <div className="flex items-center gap-2 rounded-2xl border border-slate-300 bg-white p-3 shadow-xs">
                 <div className="min-w-0 flex-1 space-y-0.5">
-                  <div className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
-                    <span>{i + 1}.</span>
-                    <span aria-hidden>{c.icon}</span>
+                  <div className="flex items-baseline gap-1.5 text-sm font-bold text-slate-900">
+                    <span className="text-slate-500">{i + 1}.</span>
                     <span className="leading-snug">{c.title}</span>
                   </div>
-                  <p className="text-xs text-slate-600">{c.source}</p>
+                  <p className="text-xs text-slate-500">{c.source}</p>
                   <p className="text-sm leading-snug text-slate-800">{c.snippet}</p>
                 </div>
                 <div className="flex shrink-0 flex-col gap-1">
                   <IconButton
                     label={`Posunout ${c.title} výš`}
-                    icon={<ArrowUpIcon />}
+                    icon="Výš"
                     disabled={disabled || i === 0}
                     onClick={() => setState((s) => nudge(s, c.id, -1))}
                   />
                   <IconButton
                     label={`Posunout ${c.title} níž`}
-                    icon={<ArrowDownIcon />}
+                    icon="Níž"
                     disabled={disabled || i === cards.length - 1}
                     onClick={() => setState((s) => nudge(s, c.id, 1))}
                   />

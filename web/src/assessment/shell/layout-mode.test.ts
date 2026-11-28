@@ -7,3 +7,4 @@ describe("detectLayout", () => {
     expect(detectLayout(() => false)).toBe("desktop");
   });
 });
+

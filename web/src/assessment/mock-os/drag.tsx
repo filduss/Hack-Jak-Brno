@@ -146,8 +146,8 @@ export function Draggable({ id, children, className = "", disabled = false, onAc
         aria-pressed={picked}
         aria-disabled={isOff || undefined}
         style={{ touchAction: "none" }}
-        className={`relative inline-block cursor-grab ${isDragging ? "opacity-40" : ""} ${
-          picked ? "z-10 -translate-y-1 rounded-lg shadow-lg outline-2 outline-offset-2 outline-dashed outline-amber-600" : ""
+        className={`relative inline-block cursor-grab transition-transform duration-150 ${isDragging ? "opacity-40" : ""} ${
+          picked ? "z-10 -translate-y-1 rounded-xl shadow-lg outline-2 outline-offset-2 outline-dashed outline-amber-600" : ""
         } ${className}`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -166,7 +166,7 @@ export function Draggable({ id, children, className = "", disabled = false, onAc
       {isDragging && c.dragging && frame &&
         createPortal(
           <div
-            className="pointer-events-none absolute z-50 opacity-70"
+            className="pointer-events-none absolute z-50 scale-[1.03] opacity-85 drop-shadow-xl"
             style={{ left: c.dragging.x, top: c.dragging.y, transform: "translate(-50%, -50%)" }}
             aria-hidden
           >
@@ -207,8 +207,8 @@ export function DropZone({ id, children, className = "", accepts, ...rest }: Dro
           tryDrop();
         }
       }}
-      className={`relative ${over ? "outline-4 outline-offset-2 outline-sky-500" : ""} ${
-        active ? "cursor-pointer outline-2 outline-offset-2 outline-dashed outline-amber-600" : ""
+      className={`relative transition-all duration-150 ${over ? "rounded-xl bg-sky-50/70 outline-3 outline-offset-2 outline-sky-600" : ""} ${
+        active ? "cursor-pointer rounded-xl outline-2 outline-offset-2 outline-dashed outline-amber-600" : ""
       } ${className}`}
       {...rest}
     >

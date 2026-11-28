@@ -25,3 +25,4 @@ export function passDeadlineMs(helpUsed: boolean): number {
   if (budget < 0) return 0; // cannot pass at all
   return GRACE_MS + (Math.floor(budget / POINTS_PER_SECOND) + 1) * 1000;
 }
+

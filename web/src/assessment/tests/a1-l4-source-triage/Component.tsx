@@ -28,15 +28,12 @@ export default function Component({ variant, report, disabled, helpActive }: Tes
                 <DropZone id={c.id} data-help-id={"card-" + c.id}>
                   <div className="flex h-[78px] w-[820px] items-center gap-2 rounded-lg border-2 border-slate-500 bg-white pr-2">
                     <Draggable id={c.id} className="block min-w-0 flex-1" disabled={disabled}>
-                      <div className="flex items-center gap-3 px-3 py-1">
-                        <span className="w-6 text-lg font-bold">{i + 1}.</span>
-                        <span aria-hidden className="text-2xl">
-                          {c.icon}
-                        </span>
+                      <div className="flex items-center gap-3 px-3.5 py-1.5">
+                        <span className="w-6 text-base font-bold text-slate-500">{i + 1}.</span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-base font-semibold">{c.title}</span>
-                          <span className="block truncate text-[13px] text-slate-700">{c.source}</span>
-                          <span className="block truncate text-sm text-slate-800">{c.snippet}</span>
+                          <span className="block truncate text-base font-semibold text-slate-900">{c.title}</span>
+                          <span className="block truncate text-[13px] text-slate-600">{c.source}</span>
+                          <span className="block truncate text-sm text-slate-700">{c.snippet}</span>
                         </span>
                       </div>
                     </Draggable>

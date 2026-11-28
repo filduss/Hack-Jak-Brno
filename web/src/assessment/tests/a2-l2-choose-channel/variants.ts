@@ -25,7 +25,7 @@ export const VARIANTS: VariantData[] = [
 ];
 
 export const CHANNELS = [
-  { id: "phone", label: "📞 Telefon", helpLabel: "naléhavé" },
-  { id: "chat", label: "💬 Týmový chat oddělení", helpLabel: "pro celý tým" },
-  { id: "email", label: "✉️ E-mail", helpLabel: "formální" },
+  { id: "phone", label: "Telefon", helpLabel: "naléhavé" },
+  { id: "chat", label: "Týmový chat oddělení", helpLabel: "pro celý tým" },
+  { id: "email", label: "E-mail", helpLabel: "formální" },
 ] as const;

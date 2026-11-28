@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { hashString, seededShuffle } from "../../engine/random";
-import { AppBar, AppBody, ChevronRightIcon, ListRow, MobileApp, OptionSheet, Section, type SheetOption } from "../../mock-mobile";
+import { AppBar, AppBody, ListRow, MobileApp, OptionSheet, Section, type SheetOption } from "../../mock-mobile";
 import { Highlight } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { useAutoComplete } from "../_shared";
@@ -48,7 +48,7 @@ export default function MobileComponent({ variant, role, report, complete, disab
                   subtitle="Klepnutím vyberete pole"
                   disabled={disabled}
                   onClick={() => setPickingId(s.id)}
-                  trailing={<ChevronRightIcon className="size-5" />}
+                  trailing={<span className="text-xs font-semibold text-sky-700">Vybrat</span>}
                 />
               </Highlight>
             ))}
