@@ -16,13 +16,7 @@
 
 Vercel project `myska` (Honza's account, functions in Frankfurt) + Neon Postgres `myska-db` (Frankfurt). Local dev stays SQLite; `DATABASE_URL` picks the database. Details: `web/README.md` → Deploy.
 
-**After every push to `main`, deploy it**, so the jury link always shows `main`:
-
-1. Check you can: `cd web && npx vercel@latest whoami` and `npx vercel@latest project ls` lists `myska`. If not (only Honza's account has access on the free plan), don't create a new project; tell the teammate to ask Honza to deploy, and stop here.
-2. Deploy exactly what was pushed: the working tree must be clean and equal to `origin/main` (`git status`, `git fetch && git diff origin/main --stat` both empty). The CLI uploads local files, so uncommitted changes would go live.
-3. `npx vercel@latest --prod --yes` from `web/`. Never deploy without `--prod`: preview deploys share the production database.
-4. Smoke check: `curl -s -o /dev/null -w "%{http_code}" https://myska.vercel.app/` gives 200; if the push changed the DB or the flow, try code `DEMO` too.
-5. Report the result to the teammate. If the build fails at `prisma db push` (a schema change that would lose data), stop and ask; never add `--accept-data-loss` on your own.
+**Deploys happen by hand only.** Claude never runs `vercel` deploy commands, not even after a push to `main`. A teammate deploys manually, following `web/README.md` → Deploy.
 
 Don't run `npm run db:seed:prod` unless asked: it recreates the demo rounds and deletes their answers. Never point a local `.env` at the production database.
 
