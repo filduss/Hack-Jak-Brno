@@ -55,6 +55,8 @@ Unit tests: `npm test` (vitest; engine and every test's `score.test.ts`).
 | `npm run db:studio` | Browse the data in Prisma Studio |
 | `npx prisma generate` | Regenerate the client (also runs on `npm install`) |
 
+`setup`, `db:migrate` and `db:reset` work on the local SQLite only and refuse to run when `DATABASE_URL` points at Postgres (`scripts/sqlite-only.mjs`), so nobody resets the live demo by accident.
+
 The client is generated into `src/generated/prisma` (git-ignored). Import the shared instance from `@/lib/prisma`, only in server code (server components, route handlers, server actions), never in `"use client"` files.
 
 ### SQLite locally, Postgres in production
