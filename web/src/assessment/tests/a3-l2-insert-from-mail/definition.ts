@@ -5,7 +5,7 @@ import MobileComponent from "./MobileComponent";
 // Intermediate 3.2: integrate content from an e-mail into an existing document by copy and paste
 // (right-click menu or Ctrl+C / Ctrl+V; no on-screen copy buttons, that would give the method away).
 // Everyday, non-clinical notices. Decision notes: docs/notes/2026-11-28-2006-honza-remake-five-tests.md,
-// docs/notes/2026-11-28-2050-honza-general-content-copy-paste.md.
+// docs/notes/2026-11-28-2020-honza-general-content-copy-paste.md.
 export const definition: TestDefinition = {
   id: "A3-L2-insert-from-mail",
   area: 3,

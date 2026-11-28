@@ -1,6 +1,6 @@
 # A1-L4-source-triage — Rank sources before a decision
 
-> **Update 2026-11-28 20:50:** four sources with a strict, obvious order: Úřad (government page) > Wikipedie > Shrnutí od AI (no sources) > Příspěvek na sociální síti. Each card has a type label; everyday topics (leave, flu vaccination, phishing). Pairwise scoring over 4 tiers (6 pairs); solved only in the exact order. See `docs/notes/2026-11-28-2050-honza-general-content-copy-paste.md`. The rest of this sheet describes the earlier 5-card version.
+> **Update 2026-11-28 20:20:** four sources with a strict, obvious order: Úřad (government page) > Wikipedie > Shrnutí od AI (no sources) > Příspěvek na sociální síti. Each card has a type label; everyday topics (leave, flu vaccination, phishing). Pairwise scoring over 4 tiers (6 pairs); solved only in the exact order. See `docs/notes/2026-11-28-2020-honza-general-content-copy-paste.md`. The rest of this sheet describes the earlier 5-card version.
 
 | Field | Value |
 |---|---|

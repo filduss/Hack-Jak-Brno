@@ -16,7 +16,7 @@ DigComp 3.2 is "to modify, refine and integrate new information and content into
 Desktop: mail window on the left (5 paragraphs: greeting, 2 relevant ones, an unrelated note, signature). Document window on the right: filled sections plus 2 empty ones "(doplňte)" under plain headings ("Kdy a kde", "Co s sebou"). **No copy/paste buttons.** Right-click a paragraph → Kopírovat (or Ctrl+C); click or right-click an empty part → Vložit (or Ctrl+V). The menu is `ContextMenu` from `mock-os`. Pasting into a filled part replaces it.
 Mobile: Segmented [E-mail | Dokument]; tap a paragraph → "Kopírovat" bubble; tap an empty part → "Vložit" bubble.
 
-Update 2026-11-28 20:50: content made non-medical and buttons removed, see `docs/notes/2026-11-28-2050-honza-general-content-copy-paste.md`.
+Update 2026-11-28 20:20: content made non-medical and buttons removed, see `docs/notes/2026-11-28-2020-honza-general-content-copy-paste.md`.
 
 ## Logic
 `score.ts`: `step()` with select / copy / focus / paste; score = correct slots / 2. The help pointer goes from the next relevant paragraph to its section.

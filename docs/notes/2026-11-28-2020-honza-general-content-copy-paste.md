@@ -1,5 +1,5 @@
 # 3.2 real copy and paste, 1.3 and 1.4 with everyday content
-**Who:** Honza · **When:** 2026-11-28 20:50 · **Type:** decision
+**Who:** Honza · **When:** 2026-11-28 20:20 · **Type:** decision
 
 Follows `2026-11-28-2006-honza-remake-five-tests.md`.
 
