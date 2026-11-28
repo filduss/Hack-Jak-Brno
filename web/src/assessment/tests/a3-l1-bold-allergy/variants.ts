@@ -12,7 +12,6 @@ export const VARIANTS: VariantData[] = [
     targetTokenId: "2-1",
     targetWord: "PENICILIN",
     instruction: "Zvýrazněte tučně slovo PENICILIN a zprávu uložte.",
-    help: "Dvakrát klikněte na slovo PENICILIN, pak klikněte na tlačítko B a nakonec na Uložit.",
   },
   {
     docTitle: "Ošetřovatelský záznam.docx",
@@ -25,7 +24,6 @@ export const VARIANTS: VariantData[] = [
     targetTokenId: "1-1",
     targetWord: "LATEX",
     instruction: "Zvýrazněte tučně slovo LATEX a záznam uložte.",
-    help: "Dvakrát klikněte na slovo LATEX, pak klikněte na tlačítko B a nakonec na Uložit.",
   },
   {
     docTitle: "Příjmová zpráva.docx",
@@ -38,6 +36,5 @@ export const VARIANTS: VariantData[] = [
     targetTokenId: "2-1",
     targetWord: "JÓD",
     instruction: "Zvýrazněte tučně slovo JÓD a zprávu uložte.",
-    help: "Dvakrát klikněte na slovo JÓD, pak klikněte na tlačítko B a nakonec na Uložit.",
   },
 ];

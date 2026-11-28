@@ -1,5 +1,7 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import { WRONG_ACTIONS } from "./score";
+import MobileComponent from "./MobileComponent";
 
 export const definition: TestDefinition = {
   id: "A4-L4-mfa-vishing",
@@ -10,10 +12,12 @@ export const definition: TestDefinition = {
   aiLabel: "explicit",
   title: "Respond to an MFA push during a fake IT call (vishing)",
   instruction: () => "Zvoní vám telefon a zároveň přišla tato žádost. Zaškrtněte všechno, co uděláte, a klikněte Hotovo.",
-  help: () => "Přihlášení jste sami nezačali, takže ho odmítněte. Pak to nahlaste IT bezpečnosti a změňte si heslo. Kód ani schválení nikomu nedávejte, ani ‚IT‘ – hlas může být napodobený pomocí AI.",
-  helpAfterMs: 25_000,
-  passTimeMs: 25_000,
   completion: "button",
+  wrongActions: WRONG_ACTIONS,
   variantCount: 3,
   component: Component,
+  mobile: {
+    component: MobileComponent,
+    instruction: () => "Zvoní vám telefon a zároveň přišla tato žádost. Zaškrtněte všechno, co uděláte, a dejte Hotovo.",
+  },
 };

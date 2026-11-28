@@ -1,4 +1,4 @@
-import type { AreaEstimate, AreaId, AssessmentSummary, Level, Outcome } from "../test-types";
+import type { AreaEstimate, AreaId, Level, Outcome } from "../test-types";
 
 export interface StepResult {
   level: Level;
@@ -34,11 +34,4 @@ export function estimateArea(area: AreaId, history: StepResult[], budgetCut = fa
   const contradictory = solvedLevels.some((l) => l > lowestFail) || [...st.values()].some((s) => s.mixed);
   const confidence = history.length <= 1 || contradictory || budgetCut ? "low" : "normal";
   return { area, level, scale8, confidence, testsTaken: history.length };
-}
-
-export function summarise(
-  areas: AreaEstimate[],
-  rest: Omit<AssessmentSummary, "areas" | "basicDigitalSkills">,
-): AssessmentSummary {
-  return { areas, basicDigitalSkills: areas.length === 5 && areas.every((a) => a.level >= 1), ...rest };
 }

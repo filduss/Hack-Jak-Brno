@@ -1,13 +1,12 @@
 import type { TestReport } from "../../test-types";
 import { clamp01 } from "../../engine/random";
 
-export interface LabRow {
+/** One table row: a label and two value columns (headers in VariantData.columns). */
+export interface TableRow {
   id: string;
-  test: string;
-  value: string;
-  unit: string;
-  range: string;
-  flag: "↑" | "↓" | "";
+  label: string;
+  a: string;
+  b: string;
 }
 export interface Sentence {
   id: string;
@@ -16,8 +15,10 @@ export interface Sentence {
   rowId: string; // the table row it talks about
 }
 export interface VariantData {
-  patient: { name: string; born: string; id: string; ward: string };
-  rows: LabRow[];
+  file: string; // spreadsheet file name, window title
+  title: string; // table heading
+  columns: [string, string, string];
+  rows: TableRow[];
   sentences: Sentence[];
 }
 export interface State {
@@ -31,3 +32,7 @@ export function score(s: State, v: VariantData): TestReport {
   const fp = s.marked.length - hits;
   return { score: clamp01((hits - 0.5 * fp) / wrongIds.length), details: { marked: s.marked, hits, falsePositives: fp } };
 }
+
+/** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
+ *  id → what the person did, for the detailed results. */
+export const WRONG_ACTIONS = {} as const satisfies Record<string, string>;

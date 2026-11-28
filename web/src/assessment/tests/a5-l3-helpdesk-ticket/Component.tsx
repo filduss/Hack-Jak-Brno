@@ -1,0 +1,81 @@
+"use client";
+import { useEffect, useState } from "react";
+import { PcButton, Screen, SuccessFlash, Window } from "../../mock-os";
+import type { TestComponentProps } from "../../test-types";
+import { initialState, score, send, togglePick, type State } from "./score";
+import { ORDER, VARIANTS } from "./variants";
+
+export default function Component({ variant, report, complete, disabled }: TestComponentProps) {
+  const v = VARIANTS[variant];
+  const [state, setState] = useState<State>(initialState);
+
+  useEffect(() => {
+    report(score(state, v));
+  }, [state, v, report]);
+
+  const locked = disabled || state.sent;
+  const facts = ORDER[variant].map((id) => v.facts.find((f) => f.id === id)!);
+  const picked = facts.filter((f) => state.picked.includes(f.id));
+
+  const doSend = () => {
+    if (locked) return;
+    setState(send);
+    complete();
+  };
+
+  return (
+    <Screen>
+      <Window title="Helpdesk IT – Nový požadavek">
+        <div className="flex h-full">
+          <div className="w-[470px] shrink-0 overflow-auto border-r border-slate-200 p-3">
+            <h3 className="font-semibold text-slate-900">Co víte o problému ({v.colleague})</h3>
+            <p className="mb-2 text-sm text-slate-600">Zaškrtněte, co do požadavku patří.</p>
+            <div className="space-y-1.5">
+              {facts.map((f) => {
+                const on = state.picked.includes(f.id);
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    role="checkbox"
+                    aria-checked={on}
+                    disabled={locked}
+                    onClick={() => setState((s) => togglePick(s, f.id))}
+                    className={`flex min-h-11 w-full items-center gap-2.5 rounded-lg border-2 px-2.5 py-1 text-left text-[15px] leading-snug ${
+                      on ? "border-sky-600 bg-sky-50" : "border-slate-300 bg-white hover:bg-slate-50"
+                    }`}
+                  >
+                    <span
+                      aria-hidden
+                      className={`flex size-5 shrink-0 items-center justify-center rounded border text-xs font-bold ${
+                        on ? "border-sky-600 bg-sky-600 text-white" : "border-slate-400 text-transparent"
+                      }`}
+                    >
+                      ✓
+                    </span>
+                    <span>{f.text}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex min-w-0 flex-1 flex-col p-3">
+            <p className="text-sm text-slate-600">Předmět</p>
+            <p className="mb-2 rounded border border-slate-300 bg-slate-50 px-2 py-1 text-[15px]">{v.subject}</p>
+            <p className="text-sm text-slate-600">Popis problému</p>
+            <ul className="mb-2 min-h-[160px] flex-1 list-disc space-y-0.5 overflow-auto rounded border border-slate-300 bg-white py-1.5 pr-2 pl-7 text-[14px]">
+              {picked.length ? picked.map((f) => <li key={f.id}>{f.text}</li>) : <li className="list-none text-slate-500">(zatím nic)</li>}
+            </ul>
+            <div className="mt-2 flex justify-end">
+              <PcButton primary disabled={locked || picked.length === 0} onClick={doSend}>
+                Odeslat požadavek
+              </PcButton>
+            </div>
+          </div>
+        </div>
+      </Window>
+      <SuccessFlash show={state.sent} text="Odesláno" />
+    </Screen>
+  );
+}

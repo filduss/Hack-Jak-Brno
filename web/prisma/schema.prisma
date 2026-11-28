@@ -20,6 +20,7 @@ model Workplace {
   code      String    @unique
   name      String
   attempts  Attempt[]
+  attemptWorkplaces AttemptWorkplace[]
   mentors   MentorVolunteer[]
 }
 
@@ -61,11 +62,19 @@ model Attempt {
   id            String      @id @default(uuid())
   participantId String
   participant   Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  // The first ticked workplace in list order (shown on the questionnaire, kept on a mentor volunteer).
+  // All ticked workplaces, this one included, are in `workplaces`; results count in each of them.
   workplaceId   String
   workplace     Workplace   @relation(fields: [workplaceId], references: [id])
+  workplaces    AttemptWorkplace[]
   // Position group (role) asked right before the tasks: "medical" | "nonmedical" | "administrative".
   // null = not chosen yet (or an attempt from before this field existed). Values: src/lib/roles.ts.
   role          String?
+  // Layout the run used: "desktop" | "mobile" (src/lib/devices.ts). Each test has a different
+  // desktop and mobile version, so admin aggregates the two separately and never mixes them.
+  // Decided by the screen size when the run starts (viewport, not the user agent).
+  // Default only for attempts from before this field existed.
+  device        String      @default("desktop")
   startedAt     DateTime    @default(now())
   finishedAt    DateTime?
   // The questionnaire after the test was answered or skipped. Flow routing only: the answers
@@ -74,6 +83,19 @@ model Attempt {
   answers       Answer[]
 
   @@index([participantId])
+  @@index([workplaceId])
+  @@index([device])
+}
+
+// Every workplace ticked on /workplace (several are allowed: people who work on more wards).
+// Decision: docs/notes/2026-11-28-1640-jakub-several-workplaces.md
+model AttemptWorkplace {
+  attemptId   String
+  attempt     Attempt   @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  workplaceId String
+  workplace   Workplace @relation(fields: [workplaceId], references: [id])
+
+  @@id([attemptId, workplaceId])
   @@index([workplaceId])
 }
 
@@ -90,7 +112,7 @@ model Answer {
   area        Int // DigComp area 1–5
   competence  String // primary DigComp competence, e.g. "4.2"
   level       String // basic | intermediate | advanced | highly_advanced
-  outcome     String // pass | ok | fail (engine outcome, help penalty already applied)
+  outcome     String // pass | ok | fail (engine outcome: one try, pass = solved; ok only in older data)
   durationMs  Int // stored for task tuning only; never shown per person in admin
   createdAt   DateTime @default(now())
 

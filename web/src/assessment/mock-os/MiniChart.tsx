@@ -14,6 +14,7 @@ interface MiniChartProps {
   width: number;
   height: number;
   unit?: string;
+  responsive?: boolean;
 }
 
 const COLORS = ["#1d4ed8", "#b45309", "#047857", "#7e22ce", "#be123c", "#0e7490"];
@@ -23,7 +24,7 @@ export function autoBaseline(values: number[]): number {
   return Math.floor((Math.min(...values) * 0.95) / 5) * 5;
 }
 
-export function MiniChart({ data, type, yMin, sortByValue, title, showValues, width, height, unit }: MiniChartProps) {
+export function MiniChart({ data, type, yMin, sortByValue, title, showValues, width, height, unit, responsive = false }: MiniChartProps) {
   const rows = sortByValue ? [...data].sort((a, b) => b.value - a.value) : data;
   const values = rows.map((r) => r.value);
   const max = Math.max(...values);
@@ -115,7 +116,14 @@ export function MiniChart({ data, type, yMin, sortByValue, title, showValues, wi
   }
 
   return (
-    <svg role="img" aria-label={title} width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="bg-white">
+    <svg
+      role="img"
+      aria-label={title}
+      width={responsive ? undefined : width}
+      height={responsive ? undefined : height}
+      viewBox={`0 0 ${width} ${height}`}
+      className={responsive ? "h-auto w-full max-w-full bg-white" : "bg-white"}
+    >
       <text x={width / 2} y={24} fontSize={15} fontWeight={700} textAnchor="middle">
         {title}
       </text>

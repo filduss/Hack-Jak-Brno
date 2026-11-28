@@ -179,3 +179,6 @@ export const definition: TestDefinition = {
 - [ ] Matching ignores case and diacritics.
 - [ ] Delete ticked → fail.
 - [ ] Help highlights inputs/controls, fills nothing.
+
+## One-try grading (2026-11-28)
+Superseded parts: time limit, pass time, help and retry no longer exist (`docs/notes/2026-11-28-2124-honza-one-try-no-points.md`). Ticking an action the instruction did not ask for (flag, alert) is no longer solved.

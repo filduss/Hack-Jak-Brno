@@ -81,6 +81,8 @@ export type HospitalReadiness = {
   distribution: number[];
   /** Workplaces hidden because they have fewer than MIN_GROUP_SIZE respondents. */
   hiddenWorkplaces: number;
+  /** Pooled area percentages from visible workplaces only (undefined when none are visible). */
+  reached?: ReachedPct;
 };
 
 export function summarizeReadiness(
@@ -91,7 +93,7 @@ export function summarizeReadiness(
 ): { workplaces: WorkplaceReadiness[]; hospital: HospitalReadiness } {
   const visibleIds = new Set<string>();
   const rows: WorkplaceReadiness[] = workplaces.map((w) => {
-    const group = results.filter((r) => r.workplaceId === w.id);
+    const group = results.filter((r) => r.workplaceIds.includes(w.id));
     if (group.length === 0) return { id: w.id, name: w.name, status: "no_data" };
     if (group.length < minGroupSize) return { id: w.id, name: w.name, status: "suppressed" };
     visibleIds.add(w.id);
@@ -103,12 +105,14 @@ export function summarizeReadiness(
   for (const r of rows) if (r.status === "ok") distribution[r.stage]++;
 
   // Pool ONLY visible workplaces (plan §4): pooling hidden groups would allow differencing.
-  const pooled = results.filter((r) => visibleIds.has(r.workplaceId));
+  // Each person once, even with several visible workplaces.
+  const pooled = results.filter((r) => r.workplaceIds.some((id) => visibleIds.has(id)));
   const reached = reachedPct(pooled, minGroupSize);
   const hospital: HospitalReadiness = {
     evaluation: visibleIds.size === 0 ? null : { weakest: weakestPct(reached), ...evaluateStage(reached, stages) },
     distribution,
     hiddenWorkplaces: rows.filter((r) => r.status === "suppressed").length,
+    reached: visibleIds.size === 0 ? undefined : reached,
   };
   return { workplaces: rows, hospital };
 }

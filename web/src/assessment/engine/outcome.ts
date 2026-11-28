@@ -1,22 +1,25 @@
-import { HELP_SCORE_FACTOR, OK_SCORE, PASS_SCORE } from "../config";
+// One test's end (team decision 2026-11-28, docs/notes/2026-11-28-*-honza-one-try-no-points.md):
+// no points, no time limit, one try. Solved = pass; every other end (a wrong answer or a wrong
+// button, a critical step, a skip) = fail.
+import { SOLVED_SCORE } from "../config";
+import type { Outcome, TestReport } from "../test-types";
 import { clamp01 } from "./random";
-import type { Outcome } from "../test-types";
 
-export function effectiveScore(raw: number, helpUsed: boolean): number {
-  const s = clamp01(Number.isFinite(raw) ? raw : 0);
-  return helpUsed ? s * HELP_SCORE_FACTOR : s;
+/** "wrong": a wrong answer at submit, or a button from the test's wrongActions (fail()). */
+export type EndReason = "solved" | "wrong" | "critical" | "skipped";
+
+/** Fully correct and nothing irreversible went wrong. */
+export function isSolved(r: TestReport): boolean {
+  const s = clamp01(Number.isFinite(r.score) ? r.score : 0);
+  return !r.criticalError && s >= SOLVED_SCORE - 1e-9;
 }
 
-export function classifyOutcome(i: {
-  score: number; // effective score
-  criticalError: boolean;
-  durationMs: number;
-  skipped: boolean;
-  passTimeMs: number;
-  helpUsed: boolean;
-}): Outcome {
-  if (i.skipped || i.criticalError) return "fail";
-  if (i.score < OK_SCORE) return "fail";
-  if (i.score >= PASS_SCORE && !i.helpUsed && i.durationMs <= i.passTimeMs) return "pass";
-  return "ok";
+/** What a submitted answer means. There is no retry: anything but solved ends the test as failed. */
+export function judge(r: TestReport): "solved" | "critical" | "wrong" {
+  if (r.criticalError) return "critical";
+  return isSolved(r) ? "solved" : "wrong";
+}
+
+export function outcomeOf(reason: EndReason): Outcome {
+  return reason === "solved" ? "pass" : "fail";
 }

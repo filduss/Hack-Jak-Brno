@@ -56,7 +56,8 @@ export async function FollowupResults({ roundId }: { roundId: string }) {
     <>
       <FoldSection id="zpetna-vazba" title="Zpětná vazba k posouzení" teaser={feedbackTeaser}>
         <p className="mt-2 text-base text-ink-muted">
-          Z krátkého nepovinného dotazníku na konci. Odpovědi nejsou propojené s výsledky ani s pracovištěm.
+          Z krátkého nepovinného dotazníku na konci. Odpovědi nejsou propojené s výsledky ani s pracovištěm. Dotazník
+          je společný pro počítač i telefon.
         </p>
         {feedback.suppressed ? (
           <Card className="mt-6">

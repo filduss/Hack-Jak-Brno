@@ -22,6 +22,16 @@ describe("roundPdfFilenames", () => {
     expect(names.utf8).toBe("Myška – Podzim 2026 — Lůžkové oddělení.pdf");
   });
 
+  it("appends device slug when device is provided", () => {
+    const desktop = roundPdfFilenames("Podzim 2026", "desktop");
+    expect(desktop.ascii).toBe("myska-podzim-2026-pocitac.pdf");
+    expect(desktop.utf8).toBe("Myška – Podzim 2026-počítač.pdf");
+
+    const mobile = roundPdfFilenames("Podzim 2026", "mobile");
+    expect(mobile.ascii).toBe("myska-podzim-2026-telefon.pdf");
+    expect(mobile.utf8).toBe("Myška – Podzim 2026-telefon.pdf");
+  });
+
   it("falls back cleanly when name has no ASCII alphanumerics", () => {
     expect(roundPdfFilenames("///").ascii).toBe("myska-pruzkum.pdf");
   });
@@ -61,6 +71,7 @@ describe("Typst round PDF compilation", () => {
     };
     const payload = buildEndedRoundPayload({
       round,
+      device: "mobile",
       summary: { respondents: 3, suppressed: true, needSupportPct: {} },
       level0NotPassed: 0,
       workplaces: [],
@@ -74,6 +85,8 @@ describe("Typst round PDF compilation", () => {
       generatedAt: "28. 11. 2026 15:00",
     });
     expect(payload.suppressed).toBe(true);
+    expect(payload.device).toBe("mobile");
+    expect(payload.deviceLabel).toBe("Telefon");
     expect("kpis" in payload).toBe(false);
     const pdf = compileRoundPdf(payload);
     assertValidPdf(pdf);
@@ -123,6 +136,7 @@ describe("Typst round PDF compilation", () => {
     });
     const payload = buildEndedRoundPayload({
       round,
+      device: "desktop",
       summary: { respondents: 25, suppressed: false, needSupportPct },
       level0NotPassed: 2,
       workplaces,
@@ -174,6 +188,8 @@ describe("Typst round PDF compilation", () => {
       generatedAt: "28. 11. 2026 15:00",
     });
 
+    expect(payload.device).toBe("desktop");
+    expect(payload.deviceLabel).toBe("Počítač");
     const pdf = compileRoundPdf(payload);
     assertValidPdf(pdf);
   });

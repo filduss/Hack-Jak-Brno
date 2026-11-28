@@ -2,6 +2,7 @@
 // Privacy: checks admin cookie first; returns only aggregated, MIN_GROUP_SIZE-suppressed data.
 import type { NextRequest } from "next/server";
 import { isAdmin } from "@/lib/admin";
+import { parseDevice } from "@/lib/devices";
 import { generateRoundPdfById, roundPdfFilenames } from "@/lib/pdf/round-pdf";
 
 export async function GET(
@@ -16,7 +17,8 @@ export async function GET(
   }
 
   const { id } = await context.params;
-  const generated = await generateRoundPdfById(id);
+  const device = parseDevice(request.nextUrl.searchParams.get("device") ?? undefined);
+  const generated = await generateRoundPdfById(id, device);
   if (!generated) {
     return new Response("Průzkum nebyl nalezen.", {
       status: 404,
@@ -25,7 +27,8 @@ export async function GET(
   }
 
   const download = request.nextUrl.searchParams.get("download") === "1";
-  const { ascii, utf8 } = roundPdfFilenames(generated.round.name);
+  const reportDevice = generated.round.status === "ended" ? device : undefined;
+  const { ascii, utf8 } = roundPdfFilenames(generated.round.name, reportDevice);
   const disposition = `${download ? "attachment" : "inline"}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(utf8)}`;
 
   return new Response(new Uint8Array(generated.pdf), {

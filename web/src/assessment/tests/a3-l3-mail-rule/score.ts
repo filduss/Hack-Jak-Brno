@@ -29,7 +29,6 @@ export interface Required {
 }
 export interface VariantData {
   instruction: string;
-  help: string;
   inbox: Msg[];
   keyed: string[];
   required: Required;
@@ -74,6 +73,14 @@ function f1(m: string[], k: string[]) {
   return (2 * p * r) / (p + r);
 }
 
+/** Ticked flag / alert that the instruction did not ask for (a wrong move is counted separately). */
+export function extraActions(a: Actions, req: Required): ("flag" | "alert")[] {
+  const out: ("flag" | "alert")[] = [];
+  if (a.flag && !req.flagColor) out.push("flag");
+  if (a.alert && !req.alert) out.push("alert");
+  return out;
+}
+
 export function score(s: State, v: VariantData): TestReport {
   const m = matchedIds(s.conditions, v.inbox);
   const exact = m.length === v.keyed.length && m.every((x) => v.keyed.includes(x));
@@ -86,10 +93,17 @@ export function score(s: State, v: VariantData): TestReport {
   let actionScore = reqChecks.filter(Boolean).length / reqChecks.length;
   const wrongMove = s.actions.move && s.actions.moveFolder !== req.moveFolder; // includes "move" when not required
   if (wrongMove) actionScore -= 0.5;
+  // An action the instruction did not ask for (flag or alert) is a bad solution since 2026-11-28.
+  const extra = extraActions(s.actions, req);
+  if (extra.length) actionScore -= 0.25 * extra.length;
   actionScore = Math.max(0, actionScore);
   return {
     score: 0.6 * conditionScore + 0.4 * actionScore,
     criticalError: s.actions.del,
-    details: { conditions: s.conditions, actions: s.actions, matched: m, conditionScore, actionScore },
+    details: { conditions: s.conditions, actions: s.actions, matched: m, conditionScore, actionScore, extra },
   };
 }
+
+/** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
+ *  id → what the person did, for the detailed results. */
+export const WRONG_ACTIONS = {} as const satisfies Record<string, string>;

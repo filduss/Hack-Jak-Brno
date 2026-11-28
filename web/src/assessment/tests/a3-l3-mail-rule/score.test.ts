@@ -30,6 +30,12 @@ describe("A3-L3 score (variant 0)", () => {
   it("exact + move to Archiv → 0.8", () => {
     expect(score(st([c("from", "laborator"), c("subject", "kriticka hodnota")], a({ ...RED_ALERT, move: true, moveFolder: "archiv" })), v).score).toBeCloseTo(0.8);
   });
+  it("an action the instruction did not ask for is not solved", () => {
+    const v1 = VARIANTS[1]; // required: move to transfuze + alert, no flag
+    const conds = [c("from", "x")];
+    expect(score(st(conds, a({ move: true, moveFolder: "transfuze", alert: true, flag: true })), v1).details.extra).toEqual(["flag"]);
+    expect(score(st([c("from", "laborator"), c("subject", "kriticka hodnota")], a({ ...RED_ALERT })), v).details.extra).toEqual([]);
+  });
   it("delete is critical", () => {
     expect(score(st([c("from", "laborator"), c("subject", "kriticka hodnota")], a({ ...RED_ALERT, del: true })), v).criticalError).toBe(true);
   });

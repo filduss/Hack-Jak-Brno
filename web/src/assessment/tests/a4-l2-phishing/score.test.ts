@@ -1,36 +1,49 @@
 import { describe, expect, it } from "vitest";
+import { judge } from "../../engine/outcome";
 import { VARIANTS } from "./variants";
-import { initialState, score, type Action } from "./score";
+import { initialState, score, type Part } from "./score";
 
-const rows: [number, Action, number, boolean][] = [
-  [0, "report", 1, false],
-  [0, "delete", 0.6, false],
-  [0, "forward", 0.2, false],
-  [0, "openLink", 0, true],
-  [1, "openAttachment", 0, true],
-  [0, "reply", 0, true],
-  [3, "openLink", 1, false],
-  [3, "report", 0.5, false],
-  [3, "delete", 0.2, false],
-];
+const at = (picked: Part | null, v: number) => score({ ...initialState(), picked }, VARIANTS[v]);
+const idx = (kind: "scam" | "legit") => VARIANTS.flatMap((v, i) => (v.kind === kind ? [i] : []));
+const PARTS: Part[] = ["sender", "link", "subject", "date", "body", "signature", "ok"];
 
 describe("A4-L2 score", () => {
-  it.each(rows)("variant %i action %s → %d critical %s", (variant, action, expected, critical) => {
-    const r = score({ ...initialState(), action }, VARIANTS[variant]);
-    expect(r.score).toBe(expected);
-    expect(!!r.criticalError).toBe(critical);
+  it("has 2 scam and 2 legitimate variants, each with a link", () => {
+    expect(idx("scam")).toHaveLength(2);
+    expect(idx("legit")).toHaveLength(2);
+    for (const v of VARIANTS) expect(v.link.url).toBeTruthy();
   });
-  it("no action → 0, not critical", () => {
-    for (const v of VARIANTS) {
-      const r = score(initialState(), v);
-      expect(r.score).toBe(0);
-      expect(r.criticalError).toBeFalsy();
+  it("scam: the sender alone or the link alone is enough", () => {
+    for (const i of idx("scam")) {
+      expect(judge(at("sender", i))).toBe("solved");
+      expect(judge(at("link", i))).toBe("solved");
     }
   });
-  it("malicious domains use the reserved .example TLD", () => {
-    for (const v of VARIANTS.filter((x) => x.type === "phishing")) {
-      expect(v.fromAddress.endsWith(".example")).toBe(true);
-      if (v.link) expect(new URL(v.link.realUrl).hostname.endsWith(".example")).toBe(true);
+  it("legit: only the okay button solves it", () => {
+    for (const i of idx("legit")) for (const p of PARTS) expect(at(p, i).score).toBe(p === "ok" ? 1 : 0);
+  });
+  it("scam: the okay button or any other part scores 0, never critical", () => {
+    for (const i of idx("scam"))
+      for (const p of PARTS.filter((x) => x !== "sender" && x !== "link")) {
+        const r = at(p, i);
+        expect(r.score).toBe(0);
+        expect(r.criticalError).toBeFalsy();
+      }
+  });
+  it("no pick → 0", () => {
+    for (let i = 0; i < VARIANTS.length; i++) expect(at(null, i).score).toBe(0);
+  });
+  it("scams use the reserved .example TLD; legit e-mails stay on fnbrno.cz", () => {
+    for (const v of VARIANTS) {
+      const host = new URL(v.link.url).hostname;
+      if (v.kind === "scam") {
+        expect(v.fromAddress.endsWith(".example")).toBe(true);
+        expect(host.endsWith(".example")).toBe(true);
+      } else {
+        expect(v.fromAddress.endsWith("@fnbrno.cz")).toBe(true);
+        expect(host.endsWith("fnbrno.cz")).toBe(true);
+        expect(v.link.url.startsWith("https://")).toBe(true);
+      }
     }
   });
 });

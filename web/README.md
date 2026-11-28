@@ -41,7 +41,7 @@ npm run dev     # http://localhost:3000
 | `src/assessment/courses.ts` | Course catalogue and recommendations (placeholders) |
 | `src/components/ui.tsx` | Shared UI building blocks; design tokens are in `src/app/globals.css` |
 
-To add a test: follow `../plans/tests/README.md`, add it to `tests/registry.ts` and `tests/catalogue.ts`. The runner picks one test per area and level. When the run ends, the server stores per shown test only: order, test id, area, competence, level, outcome (`pass`/`ok`/`fail`) and duration. A reload during the run starts it again.
+To add a test: follow `../plans/tests/README.md`, add it to `tests/registry.ts` and `tests/catalogue.ts`. The runner picks one test per area and level. When the run ends, the server stores per shown test only: order, test id, area, competence, level, outcome (`pass`/`ok`/`fail`) and duration, plus the run's layout (`Attempt.device`: `"desktop"` | `"mobile"`). A reload during the run starts it again. Synthetic seed data (`prisma/seed.ts`) includes both desktop and phone groups in ended rounds.
 
 Unit tests: `npm test` (vitest; engine and every test's `score.test.ts`).
 

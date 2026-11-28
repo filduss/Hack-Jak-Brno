@@ -9,7 +9,7 @@ const RECENT_ENDED = 3; // newer ended rounds stay in the list, older ones fold 
 
 export type NavRound = { id: string; name: string; status: RoundStatus; startDate: string; endDate: string };
 
-/** `active` is "overview", "stages", "questionnaire", "new" or a round id. */
+/** `active` is "overview", "stages", "questionnaire", "tests", "new" or a round id. */
 export function AdminNav({ rounds, active }: { rounds: NavRound[]; active: string }) {
   // `rounds` is newest first: keep planned, running and the newest ended rounds; fold the rest.
   const ended = rounds.filter((r) => r.status === "ended");
@@ -41,6 +41,9 @@ export function AdminNav({ rounds, active }: { rounds: NavRound[]; active: strin
       <Group id="nav-preview" label="Náhledy">
         <Item href="/admin/questionnaire" current={active === "questionnaire"} icon={ICONS.questionnaire}>
           Dotazník po testu
+        </Item>
+        <Item href="/admin/tests" current={active === "tests"} icon={ICONS.tests}>
+          Zkušební testy
         </Item>
       </Group>
 
@@ -166,6 +169,7 @@ const ICONS = {
   overview: <Icon paths={["M4 20h16", "M5 16l4.5-4.5 3 3L19 8"]} />,
   stages: <Icon paths={["M4 20h4v-4h4v-4h4V8h4"]} />,
   plus: <Icon paths={["M12 5v14", "M5 12h14"]} />,
+  tests: <Icon paths={["M8 5.5v13l10.5-6.5z"]} />,
   questionnaire: (
     <Icon
       paths={[

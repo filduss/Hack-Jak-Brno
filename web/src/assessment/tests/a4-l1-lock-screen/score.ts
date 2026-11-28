@@ -20,3 +20,7 @@ export const VALUE: Record<ActionId, number> = { lock: 1, logout: 1, sleep: 0.5,
 export function score(s: State, _v?: VariantData): TestReport {
   return { score: s.action ? VALUE[s.action] : 0, details: { action: s.action, menuOpened: s.menuOpened } };
 }
+
+/** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
+ *  id → what the person did, for the detailed results. */
+export const WRONG_ACTIONS = {} as const satisfies Record<string, string>;

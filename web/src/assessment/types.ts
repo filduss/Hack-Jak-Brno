@@ -1,5 +1,5 @@
 // Shared types for the assessment platform (server flow, results, admin). Pure data, safe anywhere.
-// The task engine's own types (tests, TestResult, staircase) are in ./test-types.ts.
+// The task engine's own types (tests, TestResult) are in ./test-types.ts.
 
 export type AreaId = 1 | 2 | 3 | 4 | 5;
 

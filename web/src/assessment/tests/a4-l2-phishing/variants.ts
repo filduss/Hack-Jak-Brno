@@ -1,63 +1,45 @@
 import type { VariantData } from "./score";
 
+// 0–1: scams (sender and link outside the hospital). 2–3: legitimate (everything on fnbrno.cz).
 export const VARIANTS: VariantData[] = [
   {
-    type: "phishing",
+    kind: "scam",
     fromName: "IT oddělení FN Brno",
-    fromAddress: "podpora@fnbrno-helpdesk.example",
-    subject: "NUTNÉ: Aktivace účtu v novém NIS do 2 hodin",
+    fromAddress: "podpora@nys.example",
+    subject: "Ověření účtu v NIS",
     date: "dnes 9:12",
-    paragraphs: [
-      "Vážený uživateli,",
-      "kvůli přechodu na nový NIS musíte do 2 hodin aktivovat svůj účet, jinak bude zablokován.",
-      "Pro aktivaci potvrďte své současné heslo na této stránce:",
-    ],
-    link: { text: "https://nis.fnbrno.cz/aktivace", realUrl: "http://fnbrno-nis-aktivace.example/login", linkAfter: 2 },
+    paragraphs: ["Dobrý den,", "před přechodem na nový NIS si prosím ověřte svůj účet zde:"],
+    link: { url: "http://nys.example/nis", after: 1 },
     signature: "IT podpora",
   },
   {
-    type: "phishing",
-    fromName: "Mzdová účtárna",
-    fromAddress: "mzdy@fnbrno-mzdy.example",
-    subject: "Výplatní páska – nový formát po přechodu na NIS",
-    date: "dnes 8:47",
-    paragraphs: [
-      "Dobrý den,",
-      "z důvodu přechodu na nový NIS vám zasíláme výplatní pásku v novém formátu.",
-      "Otevřete prosím přiložený soubor a zkontrolujte údaje do dnešního dne.",
-    ],
-    attachment: { id: "a1", name: "Vyplatni_paska_NIS.zip" },
-    signature: "Mzdová účtárna",
+    kind: "scam",
+    fromName: "Projekt NIS",
+    fromAddress: "projekt.nis@skoleni-nis.example",
+    subject: "Přihláška na školení NIS",
+    date: "dnes 7:30",
+    paragraphs: ["Dobrý den,", "na školení nového NIS se můžete přihlásit zde:"],
+    link: { url: "http://skoleni-nis.example", after: 1 },
+    signature: "Projekt NIS",
   },
   {
-    type: "phishing",
-    fromName: "MUDr. Petr Malý",
-    fromAddress: "petr.maly.fnbrno@email.example",
-    subject: "Sdílený dokument: Rozpis služeb – leden",
-    date: "včera 21:03",
-    paragraphs: ["Sdílel jsem s vámi dokument ‚Rozpis služeb – leden‘.", "Pro zobrazení se přihlaste svým nemocničním účtem:"],
-    link: { text: "Otevřít dokument", realUrl: "http://fnbrno-dokumenty.example/prihlaseni", linkAfter: 1 },
-    signature: "Odesláno z mobilu",
-  },
-  {
-    type: "legit",
+    kind: "legit",
     fromName: "Projekt NIS",
     fromAddress: "projekt-nis@fnbrno.cz",
-    subject: "Pozvánka na školení NIS – oddělení INT-A, 4. 12.",
+    subject: "Pozvánka na školení NIS 4. 12.",
     date: "dnes 7:30",
-    paragraphs: [
-      "Dobrý den, milí kolegové z INT-A,",
-      "školení na nový NIS pro vaše oddělení proběhne 4. 12. od 13:00 v učebně 2.",
-      "Přihlásit se můžete na intranetu:",
-    ],
-    link: { text: "https://intranet.fnbrno.cz/skoleni-nis", realUrl: "https://intranet.fnbrno.cz/skoleni-nis", linkAfter: 2 },
-    signature: "Mgr. Eva Králová, projektová manažerka NIS",
+    paragraphs: ["Dobrý den,", "školení nového NIS proběhne 4. 12. od 13:00 v učebně 2. Přihlásit se můžete zde:"],
+    link: { url: "https://intranet.fnbrno.cz/skoleni-nis", after: 1 },
+    signature: "Mgr. Eva Králová, projekt NIS",
   },
-];
-
-/** Harmless other messages in the list (clicking them does nothing). */
-export const OTHER_MAILS = [
-  { id: "o1", fromName: "Bc. Jana Svobodová", fromAddress: "jana.svobodova@fnbrno.cz", subject: "Výměna služby 12. 12.", date: "včera" },
-  { id: "o2", fromName: "Mgr. Eva Králová", fromAddress: "eva.kralova@fnbrno.cz", subject: "Zápis z porady 24. 11.", date: "pondělí" },
-  { id: "o3", fromName: "Marie Dvořáková", fromAddress: "marie.dvorakova@fnbrno.cz", subject: "Rozpis na prosinec", date: "pondělí" },
+  {
+    kind: "legit",
+    fromName: "Personální oddělení",
+    fromAddress: "personalni@fnbrno.cz",
+    subject: "Plán dovolených na rok 2027",
+    date: "včera 14:05",
+    paragraphs: ["Dobrý den,", "plán dovolených na příští rok můžete vyplnit do 15. 12. zde:"],
+    link: { url: "https://intranet.fnbrno.cz/dovolene", after: 1 },
+    signature: "Personální oddělení",
+  },
 ];

@@ -4,20 +4,26 @@ import Link from "next/link";
 import { Card, Heading, Lead } from "@/components/ui";
 import { isAdmin } from "@/lib/admin";
 import { MIN_GROUP_SIZE } from "@/lib/config";
-import { listRounds, roundReadiness } from "@/lib/round-results";
+import { DEVICE_LABEL_CS, DEVICE_ON_CS, parseDevice, type Device } from "@/lib/devices";
+import { listRounds, partSizes, roundReadiness } from "@/lib/round-results";
 import { formatPeriod } from "@/lib/rounds";
 import { EmramTab } from "../emram-tab";
 import { FoldAll } from "../fold-controls";
-import { AdminFrame, AdminLogin } from "../parts";
+import { AdminFrame, AdminLogin, DeviceSwitch } from "../parts";
 
 // Readiness stages of one ENDED round. A running round never shows results (live numbers would let a
 // manager match an answer to the person who just gave it), so only ended rounds can be picked.
 
 export const metadata: Metadata = { title: "Stupně připravenosti (odhad EMRAM) · Správa · Myška" };
 
-async function Stages({ searchParams }: { searchParams: Promise<{ round?: string | string[] }> }) {
+async function Stages({
+  searchParams,
+}: {
+  searchParams: Promise<{ round?: string | string[]; device?: string | string[] }>;
+}) {
   if (!(await isAdmin())) return <AdminLogin />;
-  const { round: wanted } = await searchParams;
+  const { round: wanted, device: rawDevice } = await searchParams;
+  const device = parseDevice(rawDevice);
   const rounds = await listRounds();
   const ended = rounds.filter((r) => r.status === "ended"); // newest first
   const round = ended.find((r) => r.id === wanted) ?? ended[0]; // anything else falls back to the newest
@@ -29,7 +35,7 @@ async function Stages({ searchParams }: { searchParams: Promise<{ round?: string
           <Heading>Stupně připravenosti (odhad EMRAM)</Heading>
           {round && (
             <Lead>
-              Průzkum {round.name} · {formatPeriod(round.startDate, round.endDate)}
+              Průzkum {round.name} · {formatPeriod(round.startDate, round.endDate)} · {DEVICE_LABEL_CS[device]}
             </Lead>
           )}
         </div>
@@ -47,7 +53,7 @@ async function Stages({ searchParams }: { searchParams: Promise<{ round?: string
               {ended.map((r) => (
                 <Link
                   key={r.id}
-                  href={`/admin/stages?round=${r.id}`}
+                  href={`/admin/stages?round=${r.id}${device === "mobile" ? "&device=mobile" : ""}`}
                   aria-current={r.id === round.id ? "page" : undefined}
                   className={`inline-flex min-h-11 items-center rounded-xl border px-4 text-base ${
                     r.id === round.id
@@ -60,20 +66,30 @@ async function Stages({ searchParams }: { searchParams: Promise<{ round?: string
               ))}
             </nav>
           )}
-          <Readiness roundId={round.id} />
+          <DeviceSwitch
+            active={device}
+            path="/admin/stages"
+            params={{ round: round.id }}
+            sizes={await partSizes(round.id)}
+          />
+          <Readiness roundId={round.id} device={device} />
         </>
       )}
     </AdminFrame>
   );
 }
 
-async function Readiness({ roundId }: { roundId: string }) {
-  const readiness = await roundReadiness(roundId);
+async function Readiness({ roundId, device }: { roundId: string; device: Device }) {
+  const readiness = await roundReadiness(roundId, device);
   if (readiness.suppressed) {
     return (
       <Card className="mt-8">
-        <p className="text-lg">Průzkum dokončilo méně než {MIN_GROUP_SIZE} lidí.</p>
-        <p className="mt-1 text-base text-ink-muted">Kvůli ochraně soukromí jeho výsledky neukazujeme.</p>
+        <p className="text-lg">
+          {DEVICE_LABEL_CS[device]}: průzkum {DEVICE_ON_CS[device]} dokončilo méně než {MIN_GROUP_SIZE} lidí.
+        </p>
+        <p className="mt-1 text-base text-ink-muted">
+          Kvůli ochraně soukromí jeho výsledky neukazujeme. Podívejte se na druhou část nahoře.
+        </p>
       </Card>
     );
   }

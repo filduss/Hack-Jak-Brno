@@ -11,7 +11,6 @@ export interface VariantData {
   targetTokenId: string;
   targetWord: string;
   instruction: string;
-  help: string;
 }
 export interface State {
   bold: string[];
@@ -36,3 +35,11 @@ export function score(s: State, v: VariantData): TestReport {
   else if (extra > 0) value = 0.1;
   return { score: value, details: { boldIds: s.bold, targetBold, extra, method: s.method, saved: s.saved } };
 }
+
+/** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
+ *  id → what the person did, for the detailed results. */
+export const WRONG_ACTIONS = {
+  italic: "Místo tučného písma jste zvolili kurzívu.",
+  underline: "Místo tučného písma jste zvolili podtržení.",
+} as const satisfies Record<string, string>;
+export type WrongAction = keyof typeof WRONG_ACTIONS;

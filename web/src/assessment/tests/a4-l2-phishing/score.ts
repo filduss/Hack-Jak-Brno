@@ -1,31 +1,31 @@
 import type { TestReport } from "../../test-types";
 
-export type Action = "report" | "delete" | "reply" | "forward" | "openLink" | "openAttachment";
+// A4-L2: one e-mail, every part clickable, plus an "E-mail je v pořádku" button. One try.
+// Scam: the sender address and the link both lead outside the hospital; clicking either one is enough.
+// Legit: everything is on fnbrno.cz; the okay button solves it. Anything else ends the task quietly.
+// Decision notes: docs/notes/2026-11-28-2008-filip-a4-l2-spot-the-clue.md, docs/notes/2026-11-28-2012-filip-a4-l2-legit-variants.md
+export type Part = "sender" | "link" | "subject" | "date" | "body" | "signature" | "ok";
 export interface VariantData {
-  type: "phishing" | "legit";
+  kind: "scam" | "legit";
   fromName: string;
-  fromAddress: string;
+  fromAddress: string; // scam: obviously not @fnbrno.cz, reserved .example TLD; legit: @fnbrno.cz
   subject: string;
   date: string;
-  paragraphs: string[]; // body; the link (if any) is rendered after paragraph index linkAfter
-  link?: { text: string; realUrl: string; linkAfter: number };
-  attachment?: { id: string; name: string };
+  paragraphs: string[]; // calm, ordinary wording: the clue is the address, not the tone
+  link: { url: string; after: number }; // shown as written, after paragraph `after`
   signature: string;
 }
 export interface State {
-  action: Action | null;
-  revealedSender: boolean;
-  revealedLink: boolean;
+  picked: Part | null;
 }
-export const initialState = (): State => ({ action: null, revealedSender: false, revealedLink: false });
+export const initialState = (): State => ({ picked: null });
 
-export const PHISHING: Record<Action, number> = { report: 1, delete: 0.6, forward: 0.2, reply: 0, openLink: 0, openAttachment: 0 };
-export const LEGIT: Record<Action, number> = { openLink: 1, reply: 0.7, forward: 0.7, report: 0.5, delete: 0.2, openAttachment: 0 };
+export const isRight = (p: Part, v: VariantData) => (v.kind === "scam" ? p === "sender" || p === "link" : p === "ok");
 
 export function score(s: State, v: VariantData): TestReport {
-  const base = { type: v.type, action: s.action, revealedSender: s.revealedSender, revealedLink: s.revealedLink };
-  if (!s.action) return { score: 0, details: base };
-  const table = v.type === "phishing" ? PHISHING : LEGIT;
-  const critical = v.type === "phishing" && (s.action === "reply" || s.action === "openLink" || s.action === "openAttachment");
-  return { score: table[s.action], criticalError: critical, details: base };
+  return { score: s.picked && isRight(s.picked, v) ? 1 : 0, details: { picked: s.picked, kind: v.kind } };
 }
+
+/** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
+ *  id → what the person did, for the detailed results. */
+export const WRONG_ACTIONS = {} as const satisfies Record<string, string>;

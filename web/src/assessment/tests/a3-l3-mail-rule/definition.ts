@@ -1,5 +1,7 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import { WRONG_ACTIONS } from "./score";
+import MobileComponent from "./MobileComponent";
 import { VARIANTS } from "./variants";
 
 export const definition: TestDefinition = {
@@ -11,10 +13,11 @@ export const definition: TestDefinition = {
   aiLabel: "implicit",
   title: "Build an e-mail rule to automate a routine",
   instruction: (v) => VARIANTS[v].instruction,
-  help: (v) => VARIANTS[v].help,
-  helpAfterMs: 25_000,
-  passTimeMs: 25_000,
   completion: "auto",
+  wrongActions: WRONG_ACTIONS,
   variantCount: 3,
   component: Component,
+  mobile: {
+    component: MobileComponent,
+  },
 };

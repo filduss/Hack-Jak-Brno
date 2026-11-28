@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estimateArea, summarise, type StepResult } from "./estimate";
+import { estimateArea, type StepResult } from "./estimate";
 import type { Level, Outcome } from "../test-types";
 
 const h = (s: string): StepResult[] =>
@@ -27,15 +27,5 @@ describe("estimateArea", () => {
   });
   it("budget cut lowers confidence", () => {
     expect(estimateArea(1, h("2:pass, 3:fail"), true).confidence).toBe("low");
-  });
-});
-
-describe("summarise", () => {
-  const gate = { shown: true, passed: true, helpUsed: false, durationMs: 1000 };
-  it("flags basic digital skills only when all five areas are ≥ 1", () => {
-    const ok = ([1, 2, 3, 4, 5] as const).map((a) => estimateArea(a, h("2:pass, 3:fail")));
-    expect(summarise(ok, { results: [], gate }).basicDigitalSkills).toBe(true);
-    const bad = [...ok.slice(0, 4), estimateArea(5, h("2:fail, 1:fail"))];
-    expect(summarise(bad, { results: [], gate }).basicDigitalSkills).toBe(false);
   });
 });

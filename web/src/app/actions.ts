@@ -4,6 +4,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { normalizeCode } from "@/lib/codes";
+import { isDevice } from "@/lib/devices";
 import { isRole } from "@/lib/roles";
 import { formatDay, roundStatus } from "@/lib/rounds";
 import {
@@ -17,7 +18,7 @@ import {
   setSession,
   STEP_PATH,
 } from "@/lib/session";
-import { MAX_TESTS_PER_AREA } from "@/assessment/config";
+import { MAX_TESTS } from "@/assessment/config";
 import { catalogueEntry, LEVEL_KEY } from "@/assessment/tests/catalogue";
 import { bandOfAttempt } from "@/lib/followup";
 import { hasFeedback, parseFollowupInput, type FollowupInput } from "@/lib/followup-input";
@@ -90,11 +91,17 @@ export async function chooseWorkplace(_prev: FormState, formData: FormData): Pro
   if (!p) redirect("/");
   if (!p.roundOpen || p.openAttempt || !level0PassedForRun(p)) redirect(STEP_PATH[currentStep(p)]);
 
-  const workplaceId = String(formData.get("workplaceId") ?? "");
-  const workplace = workplaceId ? await prisma.workplace.findUnique({ where: { id: workplaceId } }) : null;
-  if (!workplace) return { error: "Vyberte prosím své pracoviště ze seznamu." };
+  // Several workplaces may be ticked; keep the order of the form, drop unknown ids and repeats.
+  const wanted = [...new Set(formData.getAll("workplaceId").map(String))];
+  const known = new Set(
+    (await prisma.workplace.findMany({ where: { id: { in: wanted } }, select: { id: true } })).map((w) => w.id),
+  );
+  const ids = wanted.filter((id) => known.has(id));
+  if (ids.length === 0) return { error: "Vyberte prosím své pracoviště ze seznamu." };
 
-  await prisma.attempt.create({ data: { participantId: p.id, workplaceId: workplace.id } });
+  await prisma.attempt.create({
+    data: { participantId: p.id, workplaceId: ids[0], workplaces: { create: ids.map((workplaceId) => ({ workplaceId })) } },
+  });
   redirect("/assessment");
 }
 
@@ -112,18 +119,19 @@ export async function chooseRole(role: string): Promise<{ error?: string }> {
   return {};
 }
 
-const OUTCOMES = ["pass", "ok", "fail"] as const;
+const OUTCOMES = ["pass", "fail"] as const;
 type EngineOutcome = (typeof OUTCOMES)[number];
-/** At most MAX_TESTS_PER_AREA tests in each of the 5 areas. */
-const MAX_ANSWERS = 5 * MAX_TESTS_PER_AREA;
+/** At most 5 areas × 4 levels = MAX_TESTS tests per round-based run. */
+const MAX_ANSWERS = MAX_TESTS;
 
 /**
- * Stores one finished adaptive run and closes the attempt. The client sends only what we keep
- * (test id, engine outcome, duration); area, competence and level come from the catalogue.
+ * Stores one finished round-based run and closes the attempt. The client sends only what we keep
+ * (test id, engine outcome, duration, layout/device); area, competence and level come from the catalogue.
  * Returns instead of redirecting, so the client can tell a save error from a redirect.
  */
 export async function submitAssessment(
   input: { testId: string; outcome: string; durationMs: number }[],
+  device: string,
 ): Promise<{ next: string } | { error: string }> {
   const p = await getParticipant();
   if (!p) return { next: "/" };
@@ -132,6 +140,7 @@ export async function submitAssessment(
   const attemptId = p.openAttempt.id;
   // The role is saved on the intro before the tasks start; a run without it is not a valid run.
   if (!p.openAttempt.role) return { error: "Vyberte prosím své pozice a začněte znovu." };
+  if (!isDevice(device)) return { error: "Odpovědi se nepodařilo uložit. Zkuste to prosím znovu." };
 
   const rows = (Array.isArray(input) ? input : []).slice(0, MAX_ANSWERS).flatMap((r) => {
     const test = catalogueEntry(String(r?.testId));
@@ -152,7 +161,7 @@ export async function submitAssessment(
   await prisma.$transaction([
     prisma.answer.deleteMany({ where: { attemptId } }),
     prisma.answer.createMany({ data: rows.map((r, seq) => ({ attemptId, seq, ...r })) }),
-    prisma.attempt.update({ where: { id: attemptId }, data: { finishedAt: new Date() } }),
+    prisma.attempt.update({ where: { id: attemptId }, data: { finishedAt: new Date(), device } }),
   ]);
   return { next: "/feedback" };
 }

@@ -14,7 +14,6 @@ export interface VariantData {
   earlier: string;
   request: string;
   files: PickFile[];
-  help: string;
 }
 export interface State {
   pickerOpen: boolean;
@@ -31,3 +30,7 @@ export function score(s: State, v: VariantData): TestReport {
   const value = !s.sent ? 0 : role === "correct" ? 1 : role === "near" ? 0.3 : role === "unrelated" ? 0.1 : 0;
   return { score: value, details: { sent: s.sent, fileRole: role, hadText: s.sentText.trim().length > 0 } };
 }
+
+/** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
+ *  id → what the person did, for the detailed results. */
+export const WRONG_ACTIONS = {} as const satisfies Record<string, string>;

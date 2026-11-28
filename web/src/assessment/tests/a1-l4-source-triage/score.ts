@@ -1,9 +1,17 @@
 import type { TestReport } from "../../test-types";
 
-export type Tier = 1 | 2 | 3;
+/** 1 = official source … 4 = social media post. The order is strict: one card per tier. */
+export type Tier = 1 | 2 | 3 | 4;
+export type Kind = "official" | "wiki" | "ai" | "social";
+export const KIND_CS: Record<Kind, string> = {
+  official: "Úřad",
+  wiki: "Wikipedie",
+  ai: "Odpověď AI",
+  social: "Sociální síť",
+};
 export interface Card {
   id: string;
-  icon: string;
+  kind: Kind;
   title: string;
   source: string;
   snippet: string;
@@ -13,7 +21,7 @@ export interface Card {
 export interface VariantData {
   topic: string;
   cards: Card[];
-  initialOrder: string[]; // tier pattern 3,2,3,1,1
+  initialOrder: string[]; // never already sorted
 }
 export interface State {
   order: string[];
@@ -54,7 +62,17 @@ export function score(s: State, v: VariantData): TestReport {
   const aiCard = v.cards.find((c) => c.isAi)!.id;
   return {
     score: keyed ? correct / keyed : 0,
-    criticalError: s.order[0] === aiCard,
-    details: { order: s.order, keyedPairsCorrect: correct, keyedPairs: keyed, aiPosition: s.order.indexOf(aiCard) + 1, moves: s.moves },
+    details: {
+      order: s.order,
+      keyedPairsCorrect: correct,
+      keyedPairs: keyed,
+      aiPosition: s.order.indexOf(aiCard) + 1,
+      aiOnTop: s.order[0] === aiCard,
+      moves: s.moves,
+    },
   };
 }
+
+/** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
+ *  id → what the person did, for the detailed results. */
+export const WRONG_ACTIONS = {} as const satisfies Record<string, string>;

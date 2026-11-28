@@ -3,7 +3,6 @@ import type { VariantData } from "./score";
 export const VARIANTS: VariantData[] = [
   {
     instruction: "Nastavte pravidlo: e-maily z laboratoře s předmětem ‚KRITICKÁ HODNOTA‘ označit červeně a hned upozornit.",
-    help: "Podmínka 1: Odesílatel obsahuje ‚laborator‘. Podmínka 2: Předmět obsahuje ‚KRITICKÁ HODNOTA‘. Pak zaškrtněte Označit barvou (červená) a Zobrazit upozornění. Náhled ukáže, které zprávy pravidlo zachytí.",
     required: { flagColor: "red", alert: true },
     keyed: ["m1", "m3"],
     inbox: [
@@ -17,7 +16,6 @@ export const VARIANTS: VariantData[] = [
   },
   {
     instruction: "Nastavte pravidlo: e-maily z transfuzní stanice s předmětem ‚URGENTNÍ‘ přesunout do složky Transfuze a hned upozornit.",
-    help: "Podmínka 1: Odesílatel obsahuje ‚transfuzni‘. Podmínka 2: Předmět obsahuje ‚URGENTNÍ‘. Pak zaškrtněte Přesunout do složky (Transfuze) a Zobrazit upozornění. Náhled ukáže, které zprávy pravidlo zachytí.",
     required: { moveFolder: "transfuze", alert: true },
     keyed: ["m1", "m3"],
     inbox: [
@@ -31,7 +29,6 @@ export const VARIANTS: VariantData[] = [
   },
   {
     instruction: "Nastavte pravidlo: e-maily od podpory NIS s předmětem ‚ODSTÁVKA‘ označit oranžově a přesunout do složky NIS.",
-    help: "Podmínka 1: Odesílatel obsahuje ‚nis-podpora‘. Podmínka 2: Předmět obsahuje ‚ODSTÁVKA‘. Pak zaškrtněte Označit barvou (oranžová) a Přesunout do složky (NIS). Náhled ukáže, které zprávy pravidlo zachytí.",
     required: { flagColor: "orange", moveFolder: "nis" },
     keyed: ["m1", "m3"],
     inbox: [

@@ -11,6 +11,7 @@ import {
   MIN_GROUP_SIZE,
   TIME_ZONE,
 } from "@/lib/config";
+import { DEVICE_LABEL_CS, DEVICE_ON_CS, type Device } from "@/lib/devices";
 import { STAGES } from "@/lib/emram/stages";
 import type { HospitalReadiness, WorkplaceReadiness } from "@/lib/emram/evaluate";
 import type { FeedbackSummary } from "@/lib/feedback-summary";
@@ -53,9 +54,6 @@ const FONT_FILES = [
 ];
 
 function taskLabelCs(taskId: string): string {
-  if (taskId === "A3-L2-structured-handover") {
-    return "Vyplnit strukturovaný formulář (předávka SBAR nebo zápis z porady)";
-  }
   return TASK_INFO[taskId]?.situationCs("nonmedical") ?? taskId;
 }
 
@@ -80,6 +78,7 @@ export type RoundWithStatus = RoundRow & { status: RoundStatus };
 
 export type EndedRoundPdfInput = {
   round: RoundWithStatus;
+  device: Device;
   summary: RoundSummary;
   level0NotPassed: number;
   workplaces: WorkplaceSummary[];
@@ -124,16 +123,21 @@ export function buildActiveRoundPayload(input: ActiveRoundPdfInput) {
 }
 
 export function buildEndedRoundPayload(input: EndedRoundPdfInput) {
-  const { round, summary, focus, readiness, feedback, mentors } = input;
+  const { round, device, summary, focus, readiness, feedback, mentors } = input;
+  const deviceLabel = DEVICE_LABEL_CS[device];
+  const deviceOn = DEVICE_ON_CS[device];
   const period = formatPeriod(round.startDate, round.endDate);
   const endedEarly = round.endedAt ? formatDay(lastDay(round)) : null;
   const generatedAt = input.generatedAt ?? formatGeneratedAt();
 
   if (summary.suppressed) {
     return {
-      docTitle: `${round.name} · Zpráva z průzkumu · Myška`,
+      docTitle: `${round.name} · ${deviceLabel} · Zpráva z průzkumu · Myška`,
       mode: "ended" as const,
       suppressed: true,
+      device,
+      deviceLabel,
+      deviceOn,
       minGroupSize: MIN_GROUP_SIZE,
       generatedAt,
       round: {
@@ -168,12 +172,12 @@ export function buildEndedRoundPayload(input: EndedRoundPdfInput) {
     {
       label: "Dokončená posouzení",
       value: String(summary.respondents),
-      note: "účastníků v průzkumu",
+      note: deviceOn,
     },
     {
       label: "Osobní úvod 1:1",
       value: String(input.level0NotPassed),
-      note: "neprošli úvodem s myší",
+      note: "za celý průzkum, neprošli úvodem s myší",
     },
     {
       label: "Stupeň připravenosti",
@@ -261,9 +265,12 @@ export function buildEndedRoundPayload(input: EndedRoundPdfInput) {
   const pctShare = (n: number, total: number) => Math.round((n / total) * 100);
 
   return {
-    docTitle: `${round.name} · Zpráva z průzkumu · Myška`,
+    docTitle: `${round.name} · ${deviceLabel} · Zpráva z průzkumu · Myška`,
     mode: "ended" as const,
     suppressed: false,
+    device,
+    deviceLabel,
+    deviceOn,
     minGroupSize: MIN_GROUP_SIZE,
     focusHighPct: FOCUS_HIGH_PCT,
     focusMediumPct: FOCUS_MEDIUM_PCT,
@@ -400,6 +407,7 @@ export function compileRoundPdf(payload: RoundPdfPayload): Buffer {
 /** Loads a round's privacy-safe aggregates from DB and renders its PDF report. Returns null if round not found. */
 export async function generateRoundPdfById(
   roundId: string,
+  device: Device = "desktop",
 ): Promise<{ pdf: Buffer; round: RoundWithStatus } | null> {
   const rounds = await listRounds();
   const round = rounds.find((r) => r.id === roundId);
@@ -413,8 +421,8 @@ export async function generateRoundPdfById(
 
   const older = rounds.filter((r) => r.status === "ended" && r.startDate < round.startDate);
   const [results, readiness, feedback, mentors] = await Promise.all([
-    roundResults(round.id),
-    roundReadiness(round.id),
+    roundResults(round.id, device),
+    roundReadiness(round.id, device),
     roundFeedback(round.id),
     roundMentors(round.id),
   ]);
@@ -422,7 +430,7 @@ export async function generateRoundPdfById(
   let before: { name: string; needSupportPct: NeedSupport } | undefined;
   if (!results.summary.suppressed) {
     for (const r of older) {
-      const s = await roundSummary(r.id);
+      const s = await roundSummary(r.id, device);
       if (!s.suppressed) {
         before = { name: r.name, needSupportPct: s.needSupportPct };
         break;
@@ -440,6 +448,7 @@ export async function generateRoundPdfById(
 
   const payload = buildEndedRoundPayload({
     round,
+    device,
     summary: results.summary,
     level0NotPassed: results.level0NotPassed,
     workplaces: results.workplaces,

@@ -9,6 +9,7 @@ import { addDays, today } from "../src/lib/rounds";
 import { followupBand } from "../src/assessment/followup";
 import { scoreAreas } from "../src/assessment/scoring";
 import { createAdapter } from "../src/lib/db-adapter";
+import type { Device } from "../src/lib/devices";
 
 const prisma = new PrismaClient({ adapter: createAdapter() });
 
@@ -44,7 +45,7 @@ function pickRole(random: () => number, workplace: string) {
 // Every group follows its workplace profile in src/lib/emram/demo-data.ts (one level per person and
 // area, so the stage ladder is guaranteed). `behind`: percentage points of people one level lower
 // than the profile, so older rounds look weaker and the trend improves.
-type Group = { workplace: string; people: number; behind: number };
+type Group = { workplace: string; people: number; behind: number; device?: Device };
 type SeedRound = {
   name: string;
   code: string;
@@ -58,7 +59,7 @@ type SeedRound = {
 const now = today();
 
 // Three past rounds that improve over time, one running (code DEMO, for trying the app) and one planned.
-// RAD stays below MIN_GROUP_SIZE to show suppression in the workplace table.
+// RAD stays below MIN_GROUP_SIZE on desktop (and BO on mobile) to show suppression in the workplace table.
 const ROUNDS: SeedRound[] = [
   {
     name: "Jaro 2026",
@@ -70,6 +71,9 @@ const ROUNDS: SeedRound[] = [
       { workplace: "SAL", people: 8, behind: 20 },
       { workplace: "BO", people: 6, behind: 20 },
       { workplace: "RAD", people: 3, behind: 20 },
+      { workplace: "LUZ", people: 6, behind: 50, device: "mobile" },
+      { workplace: "SAL", people: 5, behind: 50, device: "mobile" },
+      { workplace: "BO", people: 2, behind: 50, device: "mobile" },
     ],
     level0NotPassed: 4,
   },
@@ -84,6 +88,9 @@ const ROUNDS: SeedRound[] = [
       { workplace: "BO", people: 7, behind: 10 },
       { workplace: "URG", people: 5, behind: 10 },
       { workplace: "RAD", people: 2, behind: 10 },
+      { workplace: "LUZ", people: 6, behind: 40, device: "mobile" },
+      { workplace: "SAL", people: 5, behind: 40, device: "mobile" },
+      { workplace: "BO", people: 2, behind: 40, device: "mobile" },
     ],
     level0NotPassed: 3,
   },
@@ -94,8 +101,13 @@ const ROUNDS: SeedRound[] = [
     endDate: "2026-10-18",
     endedAt: new Date("2026-10-16T14:00:00Z"), // ended early by the admin
     // The newest ended round is the demo of the stage ladder: one workplace on each of stages 0-6,
-    // RAD hidden (see src/lib/emram/demo-data.ts).
-    groups: DEMO_PROFILES.map((p) => ({ workplace: p.workplace, people: p.people, behind: 0 })),
+    // RAD hidden (see src/lib/emram/demo-data.ts). Phone groups use a separate stream below.
+    groups: [
+      ...DEMO_PROFILES.map((p) => ({ workplace: p.workplace, people: p.people, behind: 0 })),
+      { workplace: "LUZ", people: 7, behind: 30, device: "mobile" },
+      { workplace: "SAL", people: 5, behind: 30, device: "mobile" },
+      { workplace: "BO", people: 2, behind: 30, device: "mobile" },
+    ],
     level0NotPassed: 2,
   },
   {
@@ -183,7 +195,9 @@ async function main() {
   const workplaceId = Object.fromEntries((await prisma.workplace.findMany()).map((w) => [w.code, w.id]));
 
   const random = rng(42);
+  const mobileRandom = rng(123); // separate stream, so the existing desktop demo data stays as before
   const followupRandom = rng(7); // separate stream, so the assessment data stays as before
+  const durationRandom = rng(99); // separate stream, so the demo levels per workplace stay unchanged
   let people = 0;
   for (const r of ROUNDS) {
     const round = await prisma.round.create({
@@ -191,15 +205,22 @@ async function main() {
     });
     let i = 0;
     for (const group of r.groups) {
+      const device: Device = group.device ?? "desktop";
+      const stream = device === "mobile" ? mobileRandom : random;
       const profile = DEMO_PROFILES.find((p) => p.workplace === group.workplace)!;
-      const levels = levelsForGroup(profile, group.people, group.behind, random);
+      const levels = levelsForGroup(profile, group.people, group.behind, stream);
       for (let k = 0; k < group.people; k++, i++, people++) {
-        // One adaptive run per person: areas in order, each walked through the real staircase.
-        const answers = AREAS.flatMap(({ id }) =>
-          answersForLevel(id, levels[id][k]).map((a) => ({ ...a, area: id })),
-        ).map((a, seq) => ({ ...a, seq, durationMs: Math.round(8_000 + random() * 20_000) }));
+        // One round-based run per person: all level-1 answers by area, then level 2, …
+        const perArea = AREAS.map(({ id }) => answersForLevel(id, levels[id][k]).map((a) => ({ ...a, area: id })));
+        const answers = (["basic", "intermediate", "advanced", "highly_advanced"] as const)
+          .flatMap((lvl) => perArea.flatMap((list) => list.filter((a) => a.level === lvl)))
+          .map((a, seq) => ({
+            ...a,
+            seq,
+            durationMs: Math.round(a.outcome === "pass" ? 6_000 + durationRandom() * 19_000 : 15_000 + durationRandom() * 24_000),
+          }));
         const finishedAt = momentIn(r, i);
-        const role = pickRole(random, group.workplace);
+        const role = pickRole(stream, group.workplace);
         await prisma.participant.create({
           data: {
             roundId: round.id,
@@ -210,6 +231,7 @@ async function main() {
               create: {
                 workplaceId: workplaceId[group.workplace],
                 role,
+                device,
                 startedAt: new Date(finishedAt.getTime() - 6 * 60_000),
                 finishedAt,
                 followupDone: true,

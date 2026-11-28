@@ -1,5 +1,5 @@
 "use client";
-// Help visuals (plans/tests/shared/mock-os-kit.md §4). Shown once the person has opened a test's help (TestFrame: the "Nápověda" button is always there, it expands after helpAfterMs).
+// Help visuals (plans/tests/shared/mock-os-kit.md §4). Round tests have no help since 2026-11-28 (one try); Stage 1 and the kit pages may still use these.
 import { useContext, useEffect, useId, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { FrameScaleContext, toFramePoint } from "./frame-context";
@@ -10,10 +10,11 @@ interface HighlightProps {
   children: ReactNode;
   className?: string;
   shape?: "rect" | "round";
+  badgeSide?: "left" | "right";
 }
 
 /** Dashed, pulsing amber outline with a text badge (visible without colour). Children stay interactive. */
-export function Highlight({ active, label = "Sem", children, className = "", shape = "rect" }: HighlightProps) {
+export function Highlight({ active, label = "Sem", children, className = "", shape = "rect", badgeSide = "right" }: HighlightProps) {
   const badgeId = useId();
   return (
     <div className={`relative ${className}`} aria-describedby={active ? badgeId : undefined}>
@@ -28,7 +29,9 @@ export function Highlight({ active, label = "Sem", children, className = "", sha
           />
           <span
             id={badgeId}
-            className="pointer-events-none absolute -top-4 -right-2 z-30 rounded bg-amber-500 px-1.5 py-0.5 text-xs font-bold whitespace-nowrap text-black"
+            className={`pointer-events-none absolute -top-3 z-30 rounded bg-amber-500 px-1.5 py-0.5 text-xs font-bold whitespace-nowrap text-black ${
+              badgeSide === "left" ? "left-1" : "right-1"
+            }`}
           >
             {label}
           </span>
@@ -105,7 +108,7 @@ export function HelpPointer({ active, fromHelpId, toHelpId, label }: HelpPointer
         />
       </svg>
       <div
-        className="help-hand text-4xl"
+        className="help-hand"
         style={
           {
             "--hx0": `${pts.x0}px`,
@@ -115,9 +118,9 @@ export function HelpPointer({ active, fromHelpId, toHelpId, label }: HelpPointer
           } as React.CSSProperties
         }
       >
-        <span className="relative -top-2 -left-3">👆</span>
+        <span className="block size-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-500 ring-4 ring-amber-400/40 shadow-md" />
         {label && (
-          <span className="absolute top-9 left-2 rounded bg-amber-500 px-1.5 py-0.5 text-xs font-bold whitespace-nowrap text-black">
+          <span className="absolute top-3 left-2 rounded-md bg-amber-500 px-2 py-0.5 text-xs font-bold whitespace-nowrap text-black shadow-xs">
             {label}
           </span>
         )}

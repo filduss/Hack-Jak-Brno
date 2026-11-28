@@ -7,7 +7,7 @@ import { evaluateStage, reachedPct, summarizeReadiness, weakestPct } from "./eva
 import type { Stage } from "./stages";
 
 const allAreas = (level: AreaLevel): AreaScores => Object.fromEntries(AREAS.map((a) => [a.id, level]));
-const person = (workplaceId: string, scores: AreaScores): LatestResult => ({ workplaceId, scores });
+const person = (workplaceId: string, scores: AreaScores): LatestResult => ({ workplaceIds: [workplaceId], scores });
 /** group("w", [["basic", 5], ["below_basic", 5]]): many people, every area at the same level. */
 const group = (workplaceId: string, spec: [AreaLevel, number][]): LatestResult[] =>
   spec.flatMap(([level, n]) => Array.from({ length: n }, () => person(workplaceId, allAreas(level))));
@@ -110,5 +110,11 @@ describe("summarizeReadiness", () => {
     const r = summarizeReadiness(WPS, [...group("A", [["advanced", 6]]), ...group("C", [["basic", 5]])]);
     expect(r.hospital.distribution).toHaveLength(8);
     expect(r.hospital.distribution.reduce((a, b) => a + b, 0)).toBe(2);
+  });
+  it("exposes pooled area percentages from visible workplaces only when available", () => {
+    expect(summarizeReadiness(WPS, group("A", [["basic", 4]])).hospital.reached).toBeUndefined();
+    const r = summarizeReadiness(WPS, [...group("A", [["intermediate", 6]]), ...group("B", [["below_basic", 4]])]);
+    expect(r.hospital.reached?.[1]).toEqual({ basic: 100, intermediate: 100, advanced: 0 });
+    expect(JSON.stringify(r.hospital.reached)).not.toContain("count");
   });
 });

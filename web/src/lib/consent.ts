@@ -8,8 +8,11 @@
 
 // Format YYYY-MM-DD, with ".N" for a further change on the same day (/privacy shows only the date).
 // 2026-11-28.2: optional contact on the IT mentor sign-up.
-// 2026-11-28.3: IT mentor sign-up also by signing in with the Microsoft work account (name + work e-mail from it).
-export const CONSENT_VERSION = "2026-11-28.3";
+// 2026-11-28.3: several workplaces may be ticked; results count in each of them.
+// 2026-11-28.4: duration no longer decides anything (one try per task, no time limit); kept for task tuning only.
+// 2026-11-28.5: layout/device (desktop or mobile from viewport) stored on the attempt; admin views them separately.
+// 2026-11-28.6: IT mentor sign-up also by signing in with the Microsoft work account (name + work e-mail from it).
+export const CONSENT_VERSION = "2026-11-28.6";
 
 /** Form value of the unticked checkbox on the start screen. Anything else means "no consent". */
 export const CONSENT_FIELD = "consent";

@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { hashString, seededShuffle } from "../../engine/random";
 import {
   Dialog,
   DragDropProvider,
@@ -8,27 +7,21 @@ import {
   DropZone,
   FileTile,
   FolderTile,
-  HelpPointer,
-  Highlight,
   PcButton,
   Screen,
   SuccessFlash,
   Window,
 } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
-import { initialState, score, type State } from "./score";
+import { folderOrder, initialState, score, type State } from "./score";
 import { VARIANTS } from "./variants";
 
-export default function Component({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function Component({ variant, report, complete, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
   const [pickedViaClick, setPickedViaClick] = useState(false);
 
-  const order = useMemo(() => {
-    let o = seededShuffle(v.folders, hashString("A1-L1-move-file" + variant));
-    if (o[0].kind === "correct") o = [...o.slice(1), o[0]];
-    return o;
-  }, [v, variant]);
+  const order = useMemo(() => folderOrder(v, variant), [v, variant]);
 
   useEffect(() => {
     report(score(state, v));
@@ -42,7 +35,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
 
   return (
     <Screen>
-      <Window title="Průzkumník souborů" icon="📁" x={40} y={30} width={880} height={500}>
+      <Window title="Průzkumník souborů" x={40} y={30} width={880} height={500}>
         <DragDropProvider
           disabled={disabled || state.movedTo !== null}
           onDrop={(_item, zone) => move(zone, pickedViaClick ? "pick" : "drag")}
@@ -58,7 +51,6 @@ export default function Component({ variant, report, complete, disabled, helpAct
               {state.movedTo === null && (
                 <Draggable
                   id="file"
-                  data-help-id="file"
                   onActivate={() => {
                     setPickedViaClick(true);
                     setState((s) => ({ ...s, selected: true }));
@@ -72,16 +64,13 @@ export default function Component({ variant, report, complete, disabled, helpAct
               <h3 className="mb-2 text-sm font-semibold text-slate-600">Dokumenty</h3>
               <div className="grid grid-cols-3 gap-x-2 gap-y-3">
                 {order.map((f) => (
-                  <Highlight key={f.id} active={helpActive && f.kind === "correct"} label="Sem">
-                    <DropZone id={f.id} data-help-id={"folder-" + f.kind}>
-                      <FolderTile id={f.id} name={f.name} badge={state.movedTo === f.id ? 1 : undefined} />
-                    </DropZone>
-                  </Highlight>
+                  <DropZone key={f.id} id={f.id}>
+                    <FolderTile id={f.id} name={f.name} badge={state.movedTo === f.id ? 1 : undefined} />
+                  </DropZone>
                 ))}
               </div>
             </div>
           </div>
-          <HelpPointer active={helpActive && state.movedTo === null} fromHelpId="file" toHelpId="folder-correct" label="Přetáhněte" />
         </DragDropProvider>
       </Window>
       <Dialog
@@ -93,8 +82,8 @@ export default function Component({ variant, report, complete, disabled, helpAct
         <ul className="space-y-1">
           {order.map((f) => (
             <li key={f.id}>
-              <button type="button" onClick={() => move(f.id, "dialog")} className="min-h-11 w-full rounded border border-slate-300 px-3 text-left text-base hover:bg-sky-100">
-                📁 {f.name}
+              <button type="button" onClick={() => move(f.id, "dialog")} className="min-h-11 w-full rounded-lg border border-slate-300 px-3 text-left text-base font-medium text-slate-900 transition-colors hover:bg-sky-50">
+                {f.name}
               </button>
             </li>
           ))}

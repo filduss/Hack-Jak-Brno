@@ -81,9 +81,9 @@ export const AREA_INFO: Record<AreaId, AreaInfo> = {
     aboutCs: "Napsat a upravit dokument, vyplnit formulář a nechat počítač dělat rutinu za vás.",
     nextCs: {
       below_basic: "Zkuste s kolegou otevřít dokument, změnit v něm slovo a uložit ho.",
-      basic: "Procvičte formuláře a šablony: každá informace má své pole (třeba SBAR při předávce).",
+      basic: "Procvičte kopírování a vkládání (pravé tlačítko myši nebo Ctrl+C a Ctrl+V), třeba z e-mailu do dokumentu.",
       intermediate: "Zkuste si nechat rutinu udělat počítačem, třeba pravidlem, které třídí e-maily.",
-      advanced: "Všímejte si, aby grafy a tabulky ukazovaly data poctivě a srozumitelně.",
+      advanced: "Vyzkoušejte v tabulkách podmíněné formátování: hodnoty mimo normu se pak zvýrazní samy.",
       highly_advanced: "Sdílejte s kolegy, jak tvořit přehledné a přístupné dokumenty.",
     },
   },
@@ -116,7 +116,6 @@ type TaskInfo = {
   tipCs: (role: Role) => string;
 };
 
-const clinical = (role: Role) => role !== "administrative";
 const same = (s: string) => () => s;
 
 export const TASK_INFO: Record<string, TaskInfo> = {
@@ -125,11 +124,11 @@ export const TASK_INFO: Record<string, TaskInfo> = {
     tipCs: same("Soubor chyťte myší a přetáhněte na složku. Pozor na složky s podobným názvem."),
   },
   "A1-L2-search-guideline": {
-    situationCs: same("Najít platnou verzi směrnice"),
-    tipCs: same("Napište do hledání klíčové slovo a pak zapněte filtry (Stav: Platný). Zůstane jen to, co hledáte."),
+    situationCs: same("Zobrazit v seznamu souborů jen jeden typ"),
+    tipCs: same("Klikněte na Filtr a u Typ vyberte, co hledáte. Seznam pak ukáže jen to."),
   },
   "A1-L3-check-ai-summary": {
-    situationCs: same("Zkontrolovat shrnutí výsledků, které napsala AI"),
+    situationCs: same("Zkontrolovat shrnutí tabulky, které napsala AI"),
     tipCs: same(
       "Porovnejte každou větu s tabulkou. AI umí napsat přesvědčivou větu, která nesedí. Kontrola je na člověku.",
     ),
@@ -137,23 +136,23 @@ export const TASK_INFO: Record<string, TaskInfo> = {
   "A1-L4-source-triage": {
     situationCs: same("Seřadit zdroje podle spolehlivosti"),
     tipCs: same(
-      "Nahoru oficiální doporučení a odborné studie, doprostřed materiály výrobce, dolů odpověď AI bez zdrojů a diskuse.",
+      "Nahoru stránka úřadu, pak Wikipedie (uvádí zdroje), pak odpověď AI bez zdrojů, dolů příspěvek ze sociální sítě. Rozhoduje, kdo za informací ručí.",
     ),
   },
   "A2-L1-send-file-chat": {
     situationCs: same("Poslat kolegovi soubor v chatu"),
     tipCs: same("Klikněte na sponku 📎, vyberte soubor a klikněte Odeslat."),
   },
-  "A2-L2-choose-channel": {
-    situationCs: same("Vybrat správný způsob, jak co sdělit"),
+  "A2-L2-reply-all": {
+    situationCs: same("Odpovědět jen odesílateli"),
     tipCs: same(
-      "Naléhavé věci telefonem, informace pro celý tým do týmového chatu, formální žádost s přílohou e-mailem.",
+      "Odpovědět jde jen odesílateli, Odpovědět všem i všem v poli Komu. U e-mailu pro celé oddělení většinou stačí Odpovědět.",
     ),
   },
-  "A2-L3-meeting-settings": {
-    situationCs: same("Bezpečně nastavit online poradu o pacientovi"),
+  "A2-L3-share-document": {
+    situationCs: same("Nasdílet dokument jen jednomu kolegovi"),
     tipCs: same(
-      "Přístup jen pro pozvané, bez nahrávání, AI zápis vypnout nebo jen se souhlasem všech, odebrat soukromé adresy.",
+      "Když dokument posíláte jednomu člověku, zvolte v okně Sdílet „Jen pozvaní lidé“. „Kdokoli s odkazem“ otevře dokument každému, komu se odkaz dostane.",
     ),
   },
   "A2-L4-share-permissions": {
@@ -166,12 +165,11 @@ export const TASK_INFO: Record<string, TaskInfo> = {
     situationCs: same("Zvýraznit důležité slovo v dokumentu a uložit"),
     tipCs: same("Dvakrát klikněte na slovo, pak na tlačítko B a nakonec na Uložit."),
   },
-  "A3-L2-structured-handover": {
-    situationCs: (r) => (clinical(r) ? "Vyplnit předávku podle SBAR" : "Vyplnit zápis z porady"),
-    tipCs: (r) =>
-      clinical(r)
-        ? "S = co se děje teď, B = co bylo předtím, A = co si o tom myslíte, R = co potřebujete od kolegy."
-        : "Téma = o čem se jednalo, Co zaznělo = informace a názory, Rozhodnutí = na čem jste se shodli, Úkol = kdo co do kdy.",
+  "A3-L2-insert-from-mail": {
+    situationCs: same("Zkopírovat údaje z e-mailu do dokumentu"),
+    tipCs: same(
+      "Klikněte na text, pravým tlačítkem myši zvolte Kopírovat (nebo Ctrl+C). Klikněte na místo v dokumentu a zvolte Vložit (nebo Ctrl+V).",
+    ),
   },
   "A3-L3-mail-rule": {
     situationCs: same("Nastavit pravidlo, které samo třídí e-maily"),
@@ -179,10 +177,10 @@ export const TASK_INFO: Record<string, TaskInfo> = {
       "Nejdřív podmínky (od koho, jaký předmět), pak akce (barva, složka, upozornění). Náhled ukáže, co pravidlo zachytí.",
     ),
   },
-  "A3-L4-fix-chart": {
-    situationCs: same("Opravit zavádějící graf pro vedení"),
+  "A3-L4-conditional-format": {
+    situationCs: same("Nastavit v tabulce, aby se hodnoty mimo normu zvýraznily samy"),
     tipCs: same(
-      "Osa Y od nuly, měsíce popořadě, titulek podle dat. Vývoj v čase ukažte sloupci nebo čarou, ne koláčem.",
+      "Označte celý sloupec (klikněte na jeho písmeno), pak Podmíněné formátování → Větší než / Menší než a zadejte hranici. Ruční barva se při změně čísel nepřizpůsobí.",
     ),
   },
   "A4-L1-lock-screen": {
@@ -194,13 +192,13 @@ export const TASK_INFO: Record<string, TaskInfo> = {
   "A4-L2-phishing": {
     situationCs: same("Poznat podvodný e-mail"),
     tipCs: same(
-      "Najeďte myší na odesílatele a odkaz, ukáže se skutečná adresa. Když nevede do nemocnice, e-mail nahlaste.",
+      "Podívejte se na adresu odesílatele a odkazů. Nemocniční adresy končí na fnbrno.cz. Když nekončí, e-mail nahlaste.",
     ),
   },
-  "A4-L3-secure-send": {
-    situationCs: same("Zkontrolovat e-mail s údaji pacienta před odesláním"),
+  "A4-L3-review-mail": {
+    situationCs: same("Zkontrolovat e-mail kolegyně s údaji pacienta před odesláním"),
     tipCs: same(
-      "Zkontrolujte adresáta (pracovní adresa), kopii, přílohu (jen tento pacient) a šifrování mimo nemocnici.",
+      "Projděte adresáta (pracovní adresa), kopii, předmět a text (jen tento pacient, bez rodného čísla), přílohy a šifrování mimo nemocnici.",
     ),
   },
   "A4-L4-mfa-vishing": {
@@ -209,9 +207,11 @@ export const TASK_INFO: Record<string, TaskInfo> = {
       "Přihlášení, které jste nezačali, odmítněte. Nahlaste to IT bezpečnosti a změňte heslo. Kód nikomu nedávejte.",
     ),
   },
-  "A5-L1-printer-offline": {
-    situationCs: same("Vytisknout zprávu, když tiskárna nejde"),
-    tipCs: same("Rozbalte seznam tiskáren, vyberte tu, která je „připravená“, a klikněte Tisknout."),
+  "A5-L1-power-on": {
+    situationCs: same("Zapnout monitor nebo počítač, když je obrazovka černá"),
+    tipCs: same(
+      "Podívejte se na kontrolky u tlačítek napájení (značka ⏻). Zapněte to, u čeho kontrolka nesvítí. Hláška „Žádný signál“ znamená, že je vypnutý počítač.",
+    ),
   },
   "A5-L2-adjust-setting": {
     situationCs: same("Upravit počítač podle potřeby kolegyně"),
@@ -219,16 +219,16 @@ export const TASK_INFO: Record<string, TaskInfo> = {
       "Velikost písma, tmavý režim i diktování najdete v nastavení (⚙). Písmo zvětšíte i klávesami Ctrl a +.",
     ),
   },
-  "A5-L3-nis-wont-load": {
-    situationCs: same("Zjistit, proč se nenačte NIS"),
+  "A5-L3-helpdesk-ticket": {
+    situationCs: same("Nahlásit problém z pracoviště na IT"),
     tipCs: same(
-      "Podívejte se vpravo dole: ikona sítě (letadlo, síť pro hosty?) a hodiny (sedí datum?). Tam bývá příčina.",
+      "IT potřebuje přesné znění hlášky, číslo počítače nebo přihlašovací jméno, co už jste zkusili a zda to jinde funguje. Heslo ani údaje o pacientech či kolezích nikdy neposílejte.",
     ),
   },
-  "A5-L4-assistive-match": {
-    situationCs: same("Vybrat kolegům pomůcky podle jejich potřeb"),
+  "A5-L4-printer-trouble": {
+    situationCs: same("Zjistit, proč se dokument nevytiskl, a opravit to"),
     tipCs: same(
-      "Slabý zrak → lupa nebo čtečka, psaní jednou rukou → diktování, sluch → titulky, oslnění → tmavý režim.",
+      "Otevřete Tiskárny a podívejte se na stav: pozastavenou tiskárnu spusťte, úlohu s chybou zrušte, a když dokument odešel na jinou tiskárnu, vytiskněte ho znovu na správné.",
     ),
   },
 };

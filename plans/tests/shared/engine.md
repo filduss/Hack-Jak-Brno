@@ -1,3 +1,5 @@
+> **Superseded (2026-11-28):** scoring, timing, help and flow are now defined in `plans/round-tests/`. The task specs below are still the source for scenario intent and DigComp mapping.
+
 # Engine: types, config, scoring, staircase, estimate, variants
 
 Everything here is plain TypeScript without React (except the `ComponentType` import in `types.ts`), so it is unit-testable with vitest. Implement it **first**. The code below is meant to be copied and adapted, not reinvented. Paths are relative to `web/src/assessment/`.

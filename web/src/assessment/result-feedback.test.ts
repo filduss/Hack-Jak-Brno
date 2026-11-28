@@ -39,9 +39,9 @@ describe("result feedback content", () => {
 describe("buildResultFeedback", () => {
   const answers = [
     a(0, "A4-L2-phishing", 4, "intermediate", "pass"),
-    a(1, "A4-L3-secure-send", 4, "advanced", "fail"),
+    a(1, "A4-L3-review-mail", 4, "advanced", "fail"),
     a(2, "A1-L2-search-guideline", 1, "intermediate", "ok"),
-    a(3, "A3-L2-structured-handover", 3, "intermediate", "fail"),
+    a(3, "A3-L2-insert-from-mail", 3, "intermediate", "fail"),
     a(4, "A3-L1-bold-allergy", 3, "basic", "pass"),
   ];
   const fb = buildResultFeedback(answers, scoreAreasDetailed(answers), "administrative");
@@ -58,10 +58,10 @@ describe("buildResultFeedback", () => {
     expect(fb.areas[0].tasks[0].tipCs).toBeDefined(); // partly
   });
 
-  it("words the handover task for the position group", () => {
-    expect(fb.areas[1].tasks[0].situationCs).toBe("Vyplnit zápis z porady");
+  it("words the copy-from-mail task the same for every position group", () => {
+    expect(fb.areas[1].tasks[0].situationCs).toBe("Zkopírovat údaje z e-mailu do dokumentu");
     const clinical = buildResultFeedback(answers, scoreAreasDetailed(answers), "nonmedical");
-    expect(clinical.areas[1].tasks[0].situationCs).toContain("SBAR");
+    expect(clinical.areas[1].tasks[0].situationCs).toBe("Zkopírovat údaje z e-mailu do dokumentu");
   });
 
   it("lists strengths hardest first and counts partly solved tasks as progress", () => {

@@ -1,5 +1,7 @@
 # A1-L3-check-ai-summary — Spot the errors in an AI-generated summary
 
+> **Update 2026-11-28 (hand testing):** the summary now sits in a separate "✦ Asistent AI" side panel: AI badge, the banner "Tento text napsala umělá inteligence (AI), ne člověk…", a request bubble and an answer bubble. Instruction: „Shrnutí výsledků napsala umělá inteligence. Označte věty, které nesouhlasí s tabulkou.“ Mechanics and scoring are unchanged. Update 20:20: the data are now everyday workplace tables (material use, course attendance, building faults), not lab values. See `docs/notes/2026-11-28-2006-honza-remake-five-tests.md`.
+
 | Field | Value |
 |---|---|
 | ID / folder | `A1-L3-check-ai-summary` → `web/src/assessment/tests/a1-l3-check-ai-summary/` |

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { outcomeOf, type EndReason } from "./engine/outcome";
 import { areaReasonCs, explainTask, measureTask, RULES_CS, stepNoteCs, type DetailRecord } from "./result-detail";
+import { WRONG_ACTIONS_BY_TEST } from "./tests/wrong-actions";
 import { buildResultFeedback } from "./result-feedback";
 import { scoreAreasDetailed } from "./scoring";
 import { CATALOGUE } from "./tests/catalogue";
@@ -34,13 +36,12 @@ function untouchedRecords(): DetailRecord[] {
           variant,
           role,
           rawScore: rep.score,
-          score: rep.score,
           criticalError: !!rep.criticalError,
           outcome: "fail",
           durationMs: 30_000,
           skipped: true,
-          helpUsed: true,
-          passTimeMs: 20_000,
+          endReason: "skipped",
+          layout: "desktop",
           details: rep.details,
         });
       }
@@ -65,7 +66,7 @@ describe("explainTask", () => {
 
   it("says what a solved task looked like", () => {
     const r = records.find((x) => x.testId === "A4-L2-phishing")!;
-    const checks = explainTask({ ...r, details: { type: "phishing", action: "report" }, variant: 0 });
+    const checks = explainTask({ ...r, details: { picked: "sender" }, variant: 0 });
     expect(checks[0].mark).toBe("ok");
   });
 
@@ -76,26 +77,57 @@ describe("explainTask", () => {
   });
 });
 
-describe("measureTask", () => {
-  const base: DetailRecord = {
-    testId: "A4-L1-lock-screen",
+function recordFor(endReason: EndReason, wrongAction: string | null = null): DetailRecord {
+  return {
+    testId: "A1-L1-move-file",
     variant: 0,
     role: "nonmedical",
-    rawScore: 1,
-    score: 1,
-    criticalError: false,
-    outcome: "ok",
-    durationMs: 18_000,
-    skipped: false,
-    helpUsed: false,
-    passTimeMs: 15_000,
-    details: { action: "lock" },
+    rawScore: endReason === "solved" ? 1 : 0,
+    criticalError: endReason === "critical",
+    outcome: outcomeOf(endReason),
+    durationMs: 120_000,
+    skipped: endReason === "skipped",
+    endReason,
+    wrongAction,
+    layout: "desktop",
+    details: { movedTo: endReason === "solved" ? "a" : null },
   };
-  it("explains a slow but correct task as the reason for Zčásti", () => {
-    expect(measureTask(base).map((c) => c.textCs).join(" ")).toContain("proto „Zčásti“");
+}
+
+const text = (r: DetailRecord) => measureTask(r).map((c) => c.textCs).join(" ");
+
+describe("measureTask", () => {
+  it("passes a solved task whatever the time, and never talks about seconds", () => {
+    const r = recordFor("solved");
+    expect(r.outcome).toBe("pass");
+    expect(text(r)).toContain("dokončili");
+    expect(text(r)).not.toMatch(/\d+ s\b/);
   });
-  it("explains the help factor", () => {
-    expect(measureTask({ ...base, helpUsed: true, score: 0.6 }).map((c) => c.textCs).join(" ")).toContain("60 %");
+
+  it("names the marked wrong button that ended the task", () => {
+    expect(text(recordFor("wrong", "delete"))).toContain(WRONG_ACTIONS_BY_TEST["A1-L1-move-file"].delete);
+    expect(text(recordFor("wrong"))).toContain("jeden pokus");
+  });
+
+  it("explains skipped and critical", () => {
+    expect(text(recordFor("skipped"))).toContain("Další úkol");
+    expect(text(recordFor("critical"))).toContain("rizikový");
+  });
+
+  it("states the one-try rule with no time limit and no points", () => {
+    const rules = RULES_CS.join(" ");
+    expect(rules).toContain("jeden pokus");
+    expect(rules).toContain("Na čase nezáleží");
+    expect(rules.toLowerCase()).not.toContain("bod");
+    expect(rules).not.toMatch(/\d+ s\b/);
+  });
+
+  it("every marked wrong button has a calm sentence", () => {
+    for (const [id, map] of Object.entries(WRONG_ACTIONS_BY_TEST))
+      for (const [key, sentence] of Object.entries(map)) {
+        expect(sentence.trim().length, `${id} ${key}`).toBeGreaterThan(0);
+        for (const w of SHAMING) expect(sentence.toLowerCase(), `${id} ${key}`).not.toContain(w);
+      }
   });
 });
 

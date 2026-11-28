@@ -2,9 +2,12 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AREAS } from "@/assessment/areas";
+import { DigCompRadar } from "@/components/digcomp-radar";
 import { ButtonLink, Card, Heading, Lead } from "@/components/ui";
 import { isAdmin } from "@/lib/admin";
+import { readyFromNeedSupport } from "@/lib/aggregate";
 import { MIN_GROUP_SIZE, TREND_MAX_ROUNDS } from "@/lib/config";
+import { DEVICE_ON_CS, parseDevice } from "@/lib/devices";
 import { completedCount, listRounds, roundSummary } from "@/lib/round-results";
 import { formatDay, formatPeriod } from "@/lib/rounds";
 import {
@@ -14,6 +17,7 @@ import {
   areaRows,
   DataCard,
   DataCards,
+  DeviceSwitch,
   NEED_SUPPORT_EXPLAINED,
   Section,
   Stat,
@@ -27,15 +31,16 @@ import { TrendChart } from "./trend-chart";
 
 export const metadata: Metadata = { title: "Správa · Myška" };
 
-async function Overview() {
+async function Overview({ searchParams }: { searchParams: Promise<{ device?: string | string[] }> }) {
   if (!(await isAdmin())) return <AdminLogin />;
+  const device = parseDevice((await searchParams).device);
 
   const rounds = await listRounds();
   const running = rounds.filter((r) => r.status === "running");
   const ended = rounds.filter((r) => r.status === "ended"); // newest first
   const [runningDone, summaries] = await Promise.all([
     Promise.all(running.map((r) => completedCount(r.id))),
-    Promise.all(ended.map((r) => roundSummary(r.id))),
+    Promise.all(ended.map((r) => roundSummary(r.id, device))),
   ]);
   const endedRows = ended.map((r, i) => ({ ...r, summary: summaries[i] }));
   // Charts: oldest left, newest right; only rounds big enough to show.
@@ -49,6 +54,7 @@ async function Overview() {
       <Heading>Přehled</Heading>
       <Lead>Vývoj digitálních dovedností mezi průzkumy.</Lead>
       <p className="mt-2 text-base text-ink-muted">Jen souhrny, nikdy výsledky jednotlivců.</p>
+      {ended.length > 0 && <DeviceSwitch active={device} path="/admin" />}
 
       {rounds.length === 0 ? (
         <Card className="mt-10">
@@ -86,7 +92,7 @@ async function Overview() {
               <Stat
                 label="Dokončená posouzení"
                 value={endedRows.reduce((sum, r) => sum + r.summary.respondents, 0)}
-                note="ve všech ukončených průzkumech"
+                note={`ve všech ukončených průzkumech, ${DEVICE_ON_CS[device]}`}
               />
             </StatRow>
           )}
@@ -95,14 +101,37 @@ async function Overview() {
             <Card className="mt-10">
               <p className="text-lg">Výsledky se tu ukážou, až skončí první průzkum.</p>
               <p className="mt-1 text-base text-ink-muted">
-                Průzkum musí dokončit aspoň {MIN_GROUP_SIZE} lidí, jinak výsledky kvůli soukromí skrýváme.
+                Průzkum musí {DEVICE_ON_CS[device]} dokončit aspoň {MIN_GROUP_SIZE} lidí, jinak výsledky kvůli soukromí
+                skrýváme.
               </p>
             </Card>
           ) : (
             <>
+              {(() => {
+                const latest = trend.at(-1)!;
+                const prev = trend.at(-2);
+                return (
+                  <Section
+                    title="Profil nemocnice podle DigComp 3.0"
+                    intro={`Podíl lidí na cílové úrovni Středně pokročilá a výš (${latest.name}, ${DEVICE_ON_CS[device]}).`}
+                    help="Čím dál od středu, tím vyšší podíl zaměstnanců zvládá danou oblast samostatně na cílové úrovni pro nový NIS. Přerušovaná čára ukazuje předchozí průzkum."
+                  >
+                    <div className="mt-6 rounded-3xl border border-line bg-surface p-5 break-inside-avoid sm:p-6">
+                      <DigCompRadar
+                        values={readyFromNeedSupport(latest.summary.needSupportPct)}
+                        seriesLabel={latest.name}
+                        before={prev ? readyFromNeedSupport(prev.summary.needSupportPct) : undefined}
+                        beforeLabel={prev?.name}
+                        metricDescription="podíl na cílové úrovni Středně pokročilá a výš"
+                      />
+                    </div>
+                  </Section>
+                );
+              })()}
+
               <Section
                 title="Kolik lidí potřebuje podporu"
-                intro={`Nejnovější průzkum: ${trend.at(-1)!.name}.`}
+                intro={`Nejnovější průzkum: ${trend.at(-1)!.name}, ${DEVICE_ON_CS[device]}.`}
                 help={NEED_SUPPORT_EXPLAINED}
               >
                 <AreaMeters now={trend.at(-1)!.summary.needSupportPct} before={trend.at(-2)?.summary.needSupportPct} />
@@ -216,10 +245,10 @@ function TrendTableWide({ rows }: { rows: EndedRow[] }) {
   );
 }
 
-export default function AdminPage() {
+export default function AdminPage({ searchParams }: PageProps<"/admin">) {
   return (
     <Suspense>
-      <Overview />
+      <Overview searchParams={searchParams} />
     </Suspense>
   );
 }

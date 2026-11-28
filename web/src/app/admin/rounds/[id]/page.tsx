@@ -3,14 +3,18 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { AREAS } from "@/assessment/areas";
+import { DigCompRadar } from "@/components/digcomp-radar";
 import { Card, Heading, Lead } from "@/components/ui";
 import { isAdmin } from "@/lib/admin";
+import { readyFromNeedSupport } from "@/lib/aggregate";
 import { MIN_GROUP_SIZE } from "@/lib/config";
+import { DEVICE_LABEL_CS, DEVICE_ON_CS, parseDevice, type Device } from "@/lib/devices";
 import { buildFocus } from "@/lib/focus";
-import { completedCount, listRounds, roundResults, roundSummary, type RoundRow } from "@/lib/round-results";
+import { completedCount, listRounds, partSizes, roundResults, roundSummary, type RoundRow } from "@/lib/round-results";
 import { roundPdfFilenames } from "@/lib/pdf/filenames";
 import { formatDay, formatPeriod, lastDay, STATUS_LABEL_CS, type RoundStatus } from "@/lib/rounds";
 import { deleteRound, endRound } from "../../actions";
+import { AreaDistributionChart } from "../../area-distribution-chart";
 import { ConfirmAction } from "../../forms";
 import { FoldAll } from "../../fold-controls";
 import { FoldSection, More } from "../../fold";
@@ -22,7 +26,9 @@ import {
   AdminLogin,
   AreaMeters,
   countCs,
+  DeviceSwitch,
   NEED_SUPPORT_EXPLAINED,
+  Section,
   Stat,
   StatRow,
   WorkplaceTable,
@@ -35,9 +41,16 @@ export const metadata: Metadata = { title: "Průzkum · Správa · Myška" };
 
 type Round = RoundRow & { status: RoundStatus };
 
-async function RoundTab({ params }: { params: Promise<{ id: string }> }) {
+async function RoundTab({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ device?: string | string[] }>;
+}) {
   if (!(await isAdmin())) return <AdminLogin />;
-  const { id } = await params;
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
+  const device = parseDevice(sp.device);
   const rounds = await listRounds();
   const round = rounds.find((r) => r.id === id);
   if (!round) notFound();
@@ -45,6 +58,7 @@ async function RoundTab({ params }: { params: Promise<{ id: string }> }) {
   // Older ended rounds, nearest first: the comparison for "minule".
   const older = rounds.filter((r) => r.status === "ended" && r.startDate < round.startDate);
   const done = await completedCount(round.id);
+  const reportDevice = round.status === "ended" ? device : undefined;
 
   return (
     <AdminFrame rounds={rounds} active={round.id}>
@@ -55,7 +69,10 @@ async function RoundTab({ params }: { params: Promise<{ id: string }> }) {
           <p className="text-sm font-semibold tracking-wide text-accent uppercase">
             Myška · Digitální připravenost na nový NIS · Fakultní nemocnice Brno
           </p>
-          <p className="text-xs text-ink-muted">Pouze souhrnné výsledky (skupiny od {MIN_GROUP_SIZE} osob)</p>
+          <p className="text-xs text-ink-muted">
+            Pouze souhrnné výsledky (skupiny od {MIN_GROUP_SIZE} osob)
+            {reportDevice ? ` · Část: ${DEVICE_LABEL_CS[reportDevice]}` : ""}
+          </p>
         </div>
       </div>
 
@@ -68,7 +85,11 @@ async function RoundTab({ params }: { params: Promise<{ id: string }> }) {
           </Lead>
         </div>
         <div className="flex flex-wrap items-center gap-2 print:hidden">
-          <RoundExportActions roundId={round.id} pdfFilename={roundPdfFilenames(round.name).utf8} />
+          <RoundExportActions
+            roundId={round.id}
+            device={reportDevice}
+            pdfFilename={roundPdfFilenames(round.name, reportDevice).utf8}
+          />
           <Link
             href={`/admin/rounds/${round.id}/edit`}
             className="inline-flex min-h-11 items-center rounded-xl px-3 text-base font-medium text-accent hover:bg-accent-soft"
@@ -112,7 +133,8 @@ async function RoundTab({ params }: { params: Promise<{ id: string }> }) {
         </>
       ) : (
         <>
-          <EndedResults round={round} older={older} />
+          <DeviceSwitch active={device} path={`/admin/rounds/${round.id}`} sizes={await partSizes(round.id)} />
+          <EndedResults round={round} older={older} device={device} />
           <FollowupResults roundId={round.id} />
           <p className="mt-10 text-base text-ink-muted">Kód {round.code} už nefunguje.</p>
         </>
@@ -131,21 +153,25 @@ async function RoundTab({ params }: { params: Promise<{ id: string }> }) {
   );
 }
 
-async function EndedResults({ round, older }: { round: Round; older: Round[] }) {
-  const results = await roundResults(round.id);
+async function EndedResults({ round, older, device }: { round: Round; older: Round[]; device: Device }) {
+  const results = await roundResults(round.id, device);
   if (results.summary.suppressed) {
     return (
       <Card className="mt-8">
-        <p className="text-lg">Průzkum dokončilo méně než {MIN_GROUP_SIZE} lidí.</p>
-        <p className="mt-1 text-base text-ink-muted">Kvůli ochraně soukromí jeho výsledky neukazujeme.</p>
+        <p className="text-lg">
+          {DEVICE_LABEL_CS[device]}: průzkum {DEVICE_ON_CS[device]} dokončilo méně než {MIN_GROUP_SIZE} lidí.
+        </p>
+        <p className="mt-1 text-base text-ink-muted">
+          Kvůli ochraně soukromí jeho výsledky neukazujeme. Podívejte se na druhou část nahoře.
+        </p>
       </Card>
     );
   }
 
-  // Nearest older round with visible results.
+  // Nearest older round with visible results in the same part.
   let before: { name: string; summary: Awaited<ReturnType<typeof roundSummary>> } | undefined;
   for (const r of older) {
-    const summary = await roundSummary(r.id);
+    const summary = await roundSummary(r.id, device);
     if (!summary.suppressed) {
       before = { name: r.name, summary };
       break;
@@ -169,13 +195,36 @@ async function EndedResults({ round, older }: { round: Round; older: Round[] }) 
   return (
     <>
       <StatRow>
-        <Stat label="Dokončená posouzení" value={results.summary.respondents} />
+        <Stat label={`Dokončená posouzení ${DEVICE_ON_CS[device]}`} value={results.summary.respondents} />
         <Stat
           label="Potřebují osobní úvod"
           value={results.level0NotPassed}
-          note="neprošli úvodním vyzkoušením s myší"
+          note="za celý průzkum, neprošli úvodním vyzkoušením s myší"
         />
       </StatRow>
+
+      <Section
+        title="Profil průzkumu podle DigComp 3.0"
+        intro="Podíl zaměstnanců na cílové úrovni a rozložení všech pěti úrovní podle DigComp 3.0."
+        help="Vlevo je podíl lidí na cílové úrovni Středně pokročilá a výš (čím dál od středu, tím lépe). Vpravo je přesné rozložení do všech pěti úrovní rámce DigComp 3.0."
+      >
+        <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:items-start">
+          <div className="rounded-3xl border border-line bg-surface p-5 break-inside-avoid">
+            <h3 className="text-lg font-semibold">Cílová úroveň (Středně pokročilá a výš)</h3>
+            <DigCompRadar
+              values={readyFromNeedSupport(results.summary.needSupportPct)}
+              seriesLabel={round.name}
+              before={before ? readyFromNeedSupport(before.summary.needSupportPct) : undefined}
+              beforeLabel={before?.name}
+              metricDescription="podíl na cílové úrovni Středně pokročilá a výš"
+            />
+          </div>
+          <div className="rounded-3xl border border-line bg-surface p-5 break-inside-avoid">
+            <h3 className="text-lg font-semibold">Rozložení úrovní podle oblastí</h3>
+            <AreaDistributionChart distribution={results.areaLevels} />
+          </div>
+        </div>
+      </Section>
 
       <FocusSection
         focus={buildFocus({
@@ -214,7 +263,7 @@ async function EndedResults({ round, older }: { round: Round; older: Round[] }) 
       </FoldSection>
 
       <Link
-        href={`/admin/stages?round=${round.id}`}
+        href={`/admin/stages?round=${round.id}${device === "mobile" ? "&device=mobile" : ""}`}
         className="mt-8 inline-flex min-h-11 items-center text-base font-medium text-accent print:hidden"
       >
         Stupně připravenosti tohoto průzkumu ›
@@ -223,10 +272,10 @@ async function EndedResults({ round, older }: { round: Round; older: Round[] }) 
   );
 }
 
-export default function RoundPage({ params }: PageProps<"/admin/rounds/[id]">) {
+export default function RoundPage({ params, searchParams }: PageProps<"/admin/rounds/[id]">) {
   return (
     <Suspense>
-      <RoundTab params={params} />
+      <RoundTab params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

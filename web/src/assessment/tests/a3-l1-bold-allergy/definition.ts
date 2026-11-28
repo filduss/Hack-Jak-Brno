@@ -1,5 +1,7 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import { WRONG_ACTIONS } from "./score";
+import MobileComponent from "./MobileComponent";
 import { VARIANTS } from "./variants";
 
 export const definition: TestDefinition = {
@@ -14,9 +16,11 @@ export const definition: TestDefinition = {
   aiLabel: "none",
   title: "Make one word bold in a document and save",
   instruction: (v) => VARIANTS[v].instruction,
-  help: (v) => `${VARIANTS[v].help} Ukazujeme vám, kam kliknout.`,
-  helpAfterMs: 20_000,
   completion: "auto",
+  wrongActions: WRONG_ACTIONS,
   variantCount: 3,
   component: Component,
+  mobile: {
+    component: MobileComponent,
+  },
 };

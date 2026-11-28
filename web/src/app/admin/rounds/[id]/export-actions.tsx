@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { FormError } from "@/components/ui";
+import type { Device } from "@/lib/devices";
 
 const ACTION_BTN =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-3.5 text-base font-medium text-ink transition-colors hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-50";
@@ -12,10 +13,20 @@ const ACTION_BTN =
  * with logo, running headers and page numbers, falling back to `window.print()` on mobile browsers
  * without an inline PDF viewer.
  */
-export function RoundExportActions({ roundId, pdfFilename }: { roundId: string; pdfFilename: string }) {
+export function RoundExportActions({
+  roundId,
+  pdfFilename,
+  device,
+}: {
+  roundId: string;
+  pdfFilename: string;
+  device?: Device;
+}) {
   const [printing, setPrinting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const pdfUrl = `/admin/rounds/${encodeURIComponent(roundId)}/pdf`;
+  const baseUrl = `/admin/rounds/${encodeURIComponent(roundId)}/pdf`;
+  const pdfUrl = device === "mobile" ? `${baseUrl}?device=mobile` : baseUrl;
+  const downloadUrl = device === "mobile" ? `${baseUrl}?device=mobile&download=1` : `${baseUrl}?download=1`;
 
   async function handlePrint() {
     setError(null);
@@ -90,7 +101,7 @@ export function RoundExportActions({ roundId, pdfFilename }: { roundId: string; 
   return (
     <div className="no-print flex flex-col items-start sm:items-end">
       <div className="flex flex-wrap items-center gap-2">
-        <a href={`${pdfUrl}?download=1`} download={pdfFilename} className={ACTION_BTN}>
+        <a href={downloadUrl} download={pdfFilename} className={ACTION_BTN}>
           <svg
             aria-hidden
             viewBox="0 0 24 24"

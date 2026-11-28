@@ -51,3 +51,7 @@ export function toggle(s: State, id: OptionId, on: boolean, nowMs: number): Stat
   const critical = on && (id === "approve" || id === "shareCode");
   return { ticked, criticalAtMs: s.criticalAtMs ?? (critical ? nowMs : null) };
 }
+
+/** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
+ *  id → what the person did, for the detailed results. */
+export const WRONG_ACTIONS = {} as const satisfies Record<string, string>;

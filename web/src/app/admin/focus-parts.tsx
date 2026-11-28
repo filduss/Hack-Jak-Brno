@@ -16,8 +16,6 @@ import { countCs, Section } from "./parts";
 
 /** Management sees all position groups at once, so the one role-worded task gets a neutral label. */
 function taskLabel(taskId: string): string {
-  if (taskId === "A3-L2-structured-handover")
-    return "Vyplnit strukturovaný formulář (předávka SBAR nebo zápis z porady)";
   return TASK_INFO[taskId]?.situationCs("nonmedical") ?? taskId;
 }
 

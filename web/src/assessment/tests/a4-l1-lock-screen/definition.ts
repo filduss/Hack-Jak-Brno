@@ -1,5 +1,7 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import { WRONG_ACTIONS } from "./score";
+import MobileComponent from "./MobileComponent";
 import { VARIANTS } from "./variants";
 
 export const definition: TestDefinition = {
@@ -14,10 +16,12 @@ export const definition: TestDefinition = {
   aiLabel: "none",
   title: "Leave the workstation safely (lock the screen)",
   instruction: (v) => VARIANTS[v].instruction,
-  help: () => "Klikněte vlevo dole na Start (⊞) a zvolte Zamknout. Záznam pacienta tak nikdo neuvidí a po návratu se rychle přihlásíte. Ukazujeme vám, kam kliknout.",
-  helpAfterMs: 15_000,
-  passTimeMs: 15_000,
   completion: "auto",
-  variantCount: 3,
+  wrongActions: WRONG_ACTIONS,
+  variantCount: 1,
   component: Component,
+  mobile: {
+    component: MobileComponent,
+    instruction: (v) => VARIANTS[v].instruction.replace("s počítačem", "se zařízením"),
+  },
 };
