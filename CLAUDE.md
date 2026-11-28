@@ -12,12 +12,26 @@
 - **Keep `## How to run` in `docs/challenge.md` working.** It is how teammates and `/judge` start the demo.
 - **Small commits, pull often.** Commit docs together with the code they describe. Commit message: `<area>: <what>` (e.g. `api: FHIR patient import`).
 
+## Deploy: live demo at https://myska.vercel.app
+
+Vercel project `myska` (Honza's account, functions in Frankfurt) + Neon Postgres `myska-db` (Frankfurt). Local dev stays SQLite; `DATABASE_URL` picks the database. Details: `web/README.md` → Deploy.
+
+**After every push to `main`, deploy it**, so the jury link always shows `main`:
+
+1. Check you can: `cd web && npx vercel@latest whoami` and `npx vercel@latest project ls` lists `myska`. If not (only Honza's account has access on the free plan), don't create a new project; tell the teammate to ask Honza to deploy, and stop here.
+2. Deploy exactly what was pushed: the working tree must be clean and equal to `origin/main` (`git status`, `git fetch && git diff origin/main --stat` both empty). The CLI uploads local files, so uncommitted changes would go live.
+3. `npx vercel@latest --prod --yes` from `web/`. Never deploy without `--prod`: preview deploys share the production database.
+4. Smoke check: `curl -s -o /dev/null -w "%{http_code}" https://myska.vercel.app/` gives 200; if the push changed the DB or the flow, try code `DEMO` too.
+5. Report the result to the teammate. If the build fails at `prisma db push` (a schema change that would lose data), stop and ask; never add `--accept-data-loss` on your own.
+
+Don't run `npm run db:seed:prod` unless asked: it recreates the demo rounds and deletes their answers. Never point a local `.env` at the production database.
+
 ## Privacy and EU law (everyone follows this)
 
 Baseline rules until Filip's in-depth review (GDPR, AI Act, accessibility). When unsure, choose the option that stores less.
 
 - **Pseudonymous, not anonymous.** Everyone in a survey round (`Round`) types the same code; a participant is only a random session id in that round. Nothing links a session to a person, but workplace + time + small groups could still single someone out, so treat the data as personal data (Recital 26) and never add anything that identifies people. Say "pseudonymous" in docs and pitch; the UI may say "nobody sees your results under your name".
-- **Data minimisation (Art. 5).** Store only: round, workplace, position group (`Attempt.role`: medical / nonmedical / administrative), task outcomes, timestamps. No names, e-mails, personal numbers, IP addresses, user agents, free-text answers, analytics or session recordings. A new stored field needs a purpose written in a decision note.
+- **Data minimisation (Art. 5).** Store only: round, workplace, position group (`Attempt.role`: medical / nonmedical / administrative), task outcomes, timestamps. No names, e-mails, personal numbers, IP addresses, user agents, free-text answers, analytics or session recordings. Two deliberate, *unlinked* exceptions from the questionnaire after the test (`Feedback`: stars, optional comment, answer about the change; `MentorVolunteer`: a name the person types to volunteer as IT mentor): no link to a participant, attempt or result, no timestamp, shown in admin only after the round ends (see `docs/notes/2026-11-28-1050-honza-after-test-questionnaire.md`). A new stored field needs a purpose written in a decision note.
 - **Purpose limitation.** Screening and training guidance only. Results must never feed performance reviews, HR decisions or rankings of people.
 - **Management sees aggregates only, after a round ends.** Per round and per workplace, hidden below `MIN_GROUP_SIZE` (5, in `web/src/lib/config.ts`), and the exact small count is not shown either. While a round runs, admin sees only how many finished (live results would let a manager match a new answer to the person who just did it). No per-person view, list or timing in admin, ever.
 - **Shared hospital computers.** Session cookie without expiry (gone when the browser closes), an "Odejít" button on every signed-in screen. Only strictly necessary cookies, so no consent banner is needed (ePrivacy Art. 5(3)). No third-party scripts, CDNs, web fonts or trackers.

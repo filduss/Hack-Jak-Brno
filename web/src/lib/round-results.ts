@@ -2,6 +2,8 @@
 import { connection } from "next/server";
 import { scoreAreas } from "@/assessment/scoring";
 import { latestPerParticipant, summarizeRound, summarizeWorkplaces, type LatestResult } from "./aggregate";
+import { summarizeFeedback } from "./feedback-summary";
+import { summarizeReadiness } from "./emram/evaluate";
 import { prisma } from "./prisma";
 import { roundStatus, type RoundStatus } from "./rounds";
 
@@ -59,5 +61,41 @@ export async function roundResults(roundId: string) {
       workplaces.sort((a, b) => a.name.localeCompare(b.name, "cs")),
       results,
     ),
+  };
+}
+
+/** Questionnaire answers of a round, aggregated. Ordered by random id: no order to link back. */
+export async function roundFeedback(roundId: string) {
+  const rows = await prisma.feedback.findMany({
+    where: { roundId },
+    orderBy: { id: "asc" },
+    select: { band: true, changeFeeling: true, rating: true, comment: true },
+  });
+  return summarizeFeedback(rows);
+}
+
+/** People who signed up as IT mentors themselves (name typed on purpose). By workplace, then name. */
+export async function roundMentors(roundId: string) {
+  const rows = await prisma.mentorVolunteer.findMany({
+    where: { roundId },
+    select: { id: true, name: true, workplace: { select: { name: true } } },
+  });
+  return rows
+    .map((r) => ({ id: r.id, name: r.name, workplace: r.workplace.name }))
+    .sort((a, b) => a.workplace.localeCompare(b.workplace, "cs") || a.name.localeCompare(b.name, "cs"));
+}
+
+/**
+ * Readiness stages of an ended round (plan: plans/admin-emram.md). Aggregate-only: the output holds
+ * no head counts. Callers must not use it for a round that still runs.
+ */
+export async function roundReadiness(roundId: string) {
+  const [results, workplaces] = await Promise.all([
+    latestResults(roundId),
+    prisma.workplace.findMany({ select: { id: true, name: true } }),
+  ]);
+  return {
+    suppressed: summarizeRound(results).suppressed,
+    ...summarizeReadiness(workplaces.sort((a, b) => a.name.localeCompare(b.name, "cs")), results),
   };
 }

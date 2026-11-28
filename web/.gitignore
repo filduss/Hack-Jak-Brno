@@ -48,3 +48,6 @@ next-env.d.ts
 /prisma/*.db-journal
 /*.db
 /*.db-journal
+
+# Generated Postgres copy of schema.prisma (scripts/postgres-schema.mjs)
+/prisma/schema.postgres.prisma

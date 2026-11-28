@@ -9,6 +9,7 @@ import { completedCount, listRounds, roundResults, roundSummary, type RoundRow }
 import { formatDay, formatPeriod, lastDay, STATUS_LABEL_CS, type RoundStatus } from "@/lib/rounds";
 import { deleteRound, endRound } from "../../actions";
 import { ConfirmAction } from "../../forms";
+import { FollowupResults } from "../../followup-parts";
 import { AdminFrame, AdminLogin, AreaMeters, NEED_SUPPORT_EXPLAINED, Section, Stat, StatRow, WorkplaceTable } from "../../parts";
 
 // One survey round. Planned and running: the code and a count. Ended: the aggregated results.
@@ -78,7 +79,11 @@ async function RoundTab({ params }: { params: Promise<{ id: string }> }) {
           )}
         </>
       ) : (
-        <EndedResults round={round} older={older} />
+        <>
+          <EndedResults round={round} older={older} />
+          <FollowupResults roundId={round.id} />
+          <p className="mt-10 text-base text-ink-muted">Kód {round.code} už nefunguje.</p>
+        </>
       )}
 
       <div className="mt-16 border-t border-line pt-8 print:hidden">
@@ -140,7 +145,12 @@ async function EndedResults({ round, older }: { round: Round; older: Round[] }) 
         <WorkplaceTable rows={results.workplaces} />
       </Section>
 
-      <p className="mt-10 text-base text-ink-muted">Kód {round.code} už nefunguje.</p>
+      <Link
+        href={`/admin/stages?round=${round.id}`}
+        className="mt-8 inline-flex min-h-11 items-center text-base font-medium text-accent print:hidden"
+      >
+        Stupně připravenosti tohoto průzkumu ›
+      </Link>
     </>
   );
 }

@@ -1,0 +1,428 @@
+"use client";
+// The questionnaire after the test: one question per screen, every one optional.
+// Everything stays in this component until the last screen, then goes to the server once
+// (submitFollowup). Leaving halfway stores nothing. The SPIS answer never leaves the browser.
+//
+// support band: how they see the change -> SPIS offer -> stars -> comment
+// share band:   would they help colleagues -> (yes) IT mentor sign-up -> stars -> comment
+// middle band:  stars -> comment
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
+import { submitFollowup } from "@/app/actions";
+import type { FollowupBand } from "@/assessment/followup";
+import { Button, FormError, INPUT_CLASS } from "@/components/ui";
+import { SPIS_URL } from "@/lib/config";
+import { COMMENT_MAX_LENGTH, NAME_MAX_LENGTH, type ChangeFeeling } from "@/lib/followup-input";
+
+type Step = "feeling" | "spis" | "share" | "mentor" | "rating" | "comment";
+
+const FIRST_STEP: Record<FollowupBand, Step> = { support: "feeling", share: "share", middle: "rating" };
+
+const FEELING_OPTIONS: { value: ChangeFeeling; label: string }[] = [
+  { value: "looking_forward", label: "Těším se na něj" },
+  { value: "calm", label: "Jsem v klidu" },
+  { value: "some_worries", label: "Mám trochu obavy" },
+  { value: "big_worries", label: "Mám velké obavy" },
+  { value: "unsure", label: "Zatím nevím" },
+];
+
+const RATING_LABEL = ["", "Vůbec", "Moc ne", "Ujde to", "Líbilo", "Moc líbilo"];
+
+export function FollowupForm({ band, workplaceName }: { band: FollowupBand; workplaceName: string }) {
+  const router = useRouter();
+  const [step, setStep] = useState<Step>(FIRST_STEP[band]);
+  const [feeling, setFeeling] = useState<ChangeFeeling | null>(null);
+  const [showSpis, setShowSpis] = useState(false);
+  const [mentorName, setMentorName] = useState("");
+  const [nameError, setNameError] = useState<string>();
+  const [rating, setRating] = useState<number | null>(null);
+  const [comment, setComment] = useState("");
+  const [error, setError] = useState<string>();
+  const [saving, startSaving] = useTransition();
+
+  // Move focus to the new question so screen readers announce it.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    heading.current?.focus();
+  }, [step]);
+
+  function send(finalComment: string) {
+    setError(undefined);
+    startSaving(async () => {
+      try {
+        const r = await submitFollowup({
+          changeFeeling: feeling,
+          rating,
+          comment: finalComment,
+          mentorName: band === "share" ? mentorName : null,
+        });
+        if ("error" in r) setError(r.error);
+        else router.replace(r.next);
+      } catch {
+        setError("Odpovědi se nepodařilo odeslat. Zkontrolujte připojení a zkuste to znovu.");
+      }
+    });
+  }
+
+  const title = (text: string) => (
+    <h1 ref={heading} tabIndex={-1} className="text-[2rem] leading-tight font-semibold tracking-tight focus:outline-none sm:text-[2.4rem]">
+      {text}
+    </h1>
+  );
+
+  switch (step) {
+    case "feeling":
+      return (
+        <Question
+          title={title("Jak se díváte na nový nemocniční systém?")}
+          lead="Každý prožívá změny jinak. Všechny odpovědi jsou v pořádku."
+          primary={
+            <Button disabled={!feeling} onClick={() => setStep("spis")}>
+              Pokračovat
+            </Button>
+          }
+          quiet={
+            <Button
+              variant="quiet"
+              onClick={() => {
+                setFeeling(null);
+                setStep("spis");
+              }}
+            >
+              Nechci odpovídat
+            </Button>
+          }
+        >
+          <ChoiceCards
+            legend="Jak se díváte na nový nemocniční systém?"
+            options={FEELING_OPTIONS}
+            value={feeling}
+            onChange={setFeeling}
+          />
+        </Question>
+      );
+
+    case "spis":
+      return (
+        <Question
+          title={title("Na změny nemusíte být sami")}
+          lead="V nemocnici funguje SPIS: důvěrná podpora od proškolených kolegů. Je pro každého, koho něco v práci tíží, i kvůli změnám. Nikdo se nedozví, že jste se ozvali."
+          primary={
+            showSpis ? (
+              <Button onClick={() => setStep("rating")}>Pokračovat</Button>
+            ) : (
+              <Button onClick={() => setShowSpis(true)}>Ano, ukažte mi kontakt</Button>
+            )
+          }
+          quiet={
+            showSpis ? undefined : (
+              <Button variant="quiet" onClick={() => setStep("rating")}>
+                Teď ne, děkuji
+              </Button>
+            )
+          }
+        >
+          {showSpis ? (
+            <div className="mt-8 rounded-3xl border border-line bg-surface p-6" role="status">
+              <p className="text-lg font-semibold">SPIS – psychosociální podpora</p>
+              <p className="mt-2 text-lg text-ink-muted">
+                Ozvat se můžete kdykoli. Rozhovor je důvěrný a nikam se nezapisuje.
+              </p>
+              <a
+                href={SPIS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex min-h-11 items-center text-lg font-medium text-accent underline underline-offset-4"
+              >
+                Jak se spojit se SPIS (otevře se v novém okně)
+              </a>
+            </div>
+          ) : (
+            <p className="mt-8 text-lg">Chcete vědět, jak SPIS kontaktovat?</p>
+          )}
+        </Question>
+      );
+
+    case "share":
+      return (
+        <Question
+          title={title("Chtěli byste pomáhat kolegům?")}
+          lead="S digitálními úkoly si poradíte dobře. Až přijde nový systém, kolegům se bude hodit někdo blízko, kdo poradí."
+          primary={<Button onClick={() => setStep("mentor")}>Ano, chci pomáhat</Button>}
+          quiet={
+            <Button variant="quiet" onClick={() => setStep("rating")}>
+              Teď ne, děkuji
+            </Button>
+          }
+        />
+      );
+
+    case "mentor":
+      return (
+        <Question
+          title={title("Přidejte se ke skupině IT mentorů")}
+          lead="Nechte nám své jméno a projektový tým nového systému se vám ozve. Je to dobrovolné."
+          primary={
+            <Button
+              onClick={() => {
+                if (!mentorName.trim()) {
+                  setNameError("Napište prosím své jméno, nebo zvolte „Raději ne“.");
+                  return;
+                }
+                setStep("rating");
+              }}
+            >
+              Přidat se
+            </Button>
+          }
+          quiet={
+            <Button
+              variant="quiet"
+              onClick={() => {
+                setMentorName("");
+                setNameError(undefined);
+                setStep("rating");
+              }}
+            >
+              Raději ne
+            </Button>
+          }
+        >
+          <MentorFields
+            name={mentorName}
+            onName={(v) => {
+              setMentorName(v);
+              setNameError(undefined);
+            }}
+            error={nameError}
+            workplaceName={workplaceName}
+          />
+        </Question>
+      );
+
+    case "rating":
+      return (
+        <Question
+          title={title("Jak se vám posouzení líbilo?")}
+          lead="Pomůže nám ho vylepšit."
+          primary={
+            <Button disabled={!rating} onClick={() => setStep("comment")}>
+              Pokračovat
+            </Button>
+          }
+          quiet={
+            <Button
+              variant="quiet"
+              onClick={() => {
+                setRating(null);
+                setStep("comment");
+              }}
+            >
+              Přeskočit
+            </Button>
+          }
+        >
+          <Stars value={rating} onChange={setRating} />
+        </Question>
+      );
+
+    case "comment":
+      return (
+        <Question
+          title={title("Chcete nám něco vzkázat?")}
+          lead="Nepovinné. Co vám pomohlo, co ne, co byste potřebovali."
+          primary={
+            <Button disabled={saving} onClick={() => send(comment)}>
+              {saving ? "Odesílám…" : "Odeslat"}
+            </Button>
+          }
+          quiet={
+            <Button variant="quiet" disabled={saving} onClick={() => send("")}>
+              Přeskočit
+            </Button>
+          }
+        >
+          <CommentField value={comment} onChange={setComment} />
+          <FormError>{error}</FormError>
+        </Question>
+      );
+  }
+}
+
+/** One question screen: caption, heading, short line, content, one primary action and a quiet way past. */
+function Question({
+  title,
+  lead,
+  children,
+  primary,
+  quiet,
+}: {
+  title: ReactNode;
+  lead: string;
+  children?: ReactNode;
+  primary: ReactNode;
+  quiet?: ReactNode;
+}) {
+  return (
+    <>
+      <p className="mb-3 text-base font-medium text-ink-muted">Pár nepovinných otázek</p>
+      {title}
+      <p className="mt-3 text-lg text-ink-muted">{lead}</p>
+      {children}
+      <div className="mt-10 grid gap-3">
+        {primary}
+        {quiet}
+      </div>
+    </>
+  );
+}
+
+/** Big single-choice cards on native radios: keyboard works, and the choice shows as a ✓ and a border, not colour alone. */
+function ChoiceCards<T extends string>({
+  legend,
+  options,
+  value,
+  onChange,
+}: {
+  legend: string;
+  options: { value: T; label: string }[];
+  value: T | null;
+  onChange: (v: T) => void;
+}) {
+  const name = useId();
+  return (
+    <fieldset className="mt-8">
+      <legend className="sr-only">{legend}</legend>
+      <div className="grid gap-3">
+        {options.map((o) => (
+          <label
+            key={o.value}
+            className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border-2 px-5 text-lg font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-accent ${
+              value === o.value ? "border-accent bg-accent-soft" : "border-line-strong bg-surface hover:bg-canvas"
+            }`}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={o.value}
+              checked={value === o.value}
+              onChange={() => onChange(o.value)}
+              className="sr-only"
+            />
+            <span aria-hidden className="w-5 text-accent">
+              {value === o.value ? "✓" : ""}
+            </span>
+            {o.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** Five stars as a radio group (arrow keys work). The chosen value is also written out in words. */
+function Stars({ value, onChange }: { value: number | null; onChange: (v: number) => void }) {
+  const name = useId();
+  return (
+    <fieldset className="mt-8">
+      <legend className="sr-only">Hodnocení od 1 do 5 hvězdiček</legend>
+      <div className="flex gap-1 sm:gap-2">
+        {[1, 2, 3, 4, 5].map((n) => {
+          const filled = value !== null && n <= value;
+          return (
+            <label
+              key={n}
+              className="flex size-14 cursor-pointer items-center justify-center rounded-2xl hover:bg-accent-soft has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent sm:size-16"
+            >
+              <input
+                type="radio"
+                name={name}
+                value={n}
+                checked={value === n}
+                onChange={() => onChange(n)}
+                aria-label={`${n} z 5 · ${RATING_LABEL[n]}`}
+                className="sr-only"
+              />
+              <svg aria-hidden viewBox="0 0 24 24" className="size-11 text-accent sm:size-12">
+                <path
+                  d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L2.9 9.4l6.3-.9z"
+                  fill={filled ? "currentColor" : "none"}
+                  stroke="currentColor"
+                  strokeWidth={1.6}
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </label>
+          );
+        })}
+      </div>
+      <p className="mt-3 min-h-7 text-lg text-ink-muted" aria-live="polite">
+        {value ? `${value} z 5 · ${RATING_LABEL[value]}` : "1 = vůbec, 5 = moc"}
+      </p>
+    </fieldset>
+  );
+}
+
+function MentorFields({
+  name,
+  onName,
+  error,
+  workplaceName,
+}: {
+  name: string;
+  onName: (v: string) => void;
+  error?: string;
+  workplaceName: string;
+}) {
+  const id = useId();
+  return (
+    <div className="mt-8">
+      <label htmlFor={id} className="text-lg font-medium">
+        Jméno a příjmení
+      </label>
+      <input
+        id={id}
+        value={name}
+        onChange={(e) => onName(e.target.value)}
+        maxLength={NAME_MAX_LENGTH}
+        autoComplete="name"
+        aria-invalid={!!error}
+        className={`${INPUT_CLASS} mt-2 min-h-14`}
+      />
+      <FormError>{error}</FormError>
+      {workplaceName && <p className="mt-4 text-lg">Pracoviště: {workplaceName}</p>}
+      <p className="mt-4 text-base text-ink-muted">
+        Jméno se uloží zvlášť, ne k vašim výsledkům. Uvidí ho jen projektový tým nového systému.
+      </p>
+    </div>
+  );
+}
+
+function CommentField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const id = useId();
+  const hint = useId();
+  return (
+    <div className="mt-8">
+      <label htmlFor={id} className="sr-only">
+        Váš vzkaz
+      </label>
+      <textarea
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        maxLength={COMMENT_MAX_LENGTH}
+        rows={5}
+        aria-describedby={hint}
+        className={`${INPUT_CLASS} py-4`}
+      />
+      <p id={hint} className="mt-2 text-base text-ink-muted">
+        Prosím nepište sem jména ani nic, podle čeho by šlo poznat vás nebo kolegy.
+      </p>
+    </div>
+  );
+}

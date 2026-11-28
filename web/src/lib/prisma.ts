@@ -1,14 +1,11 @@
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "@/generated/prisma/client";
+import { createAdapter } from "./db-adapter";
 
 // One client per server process; reuse it across hot reloads in dev.
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 function createClient() {
-  const adapter = new PrismaBetterSqlite3({
-    url: process.env.DATABASE_URL ?? "file:./dev.db",
-  });
-  return new PrismaClient({ adapter });
+  return new PrismaClient({ adapter: createAdapter() });
 }
 
 // After `prisma generate` (e.g. a pulled migration), hot reload brings a new PrismaClient class,

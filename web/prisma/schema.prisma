@@ -20,6 +20,7 @@ model Workplace {
   code      String    @unique
   name      String
   attempts  Attempt[]
+  mentors   MentorVolunteer[]
 }
 
 // Survey round (průzkum). The admin sets the dates and one code shared by everybody.
@@ -33,6 +34,8 @@ model Round {
   endedAt      DateTime? // set when the admin ends the round early
   createdAt    DateTime      @default(now())
   participants Participant[]
+  feedback     Feedback[]
+  mentors      MentorVolunteer[]
 }
 
 // One person's session in a round, created when the round code is entered.
@@ -62,6 +65,9 @@ model Attempt {
   role          String?
   startedAt     DateTime    @default(now())
   finishedAt    DateTime?
+  // The questionnaire after the test was answered or skipped. Flow routing only: the answers
+  // themselves are stored unlinked (Feedback, MentorVolunteer), never on the attempt.
+  followupDone  Boolean     @default(false)
   answers       Answer[]
 
   @@index([participantId])
@@ -86,4 +92,36 @@ model Answer {
   createdAt   DateTime @default(now())
 
   @@unique([attemptId, seq])
+}
+
+// Questionnaire after the test (stars, optional comment, how someone sees the change).
+// Deliberately NOT linked to a participant, attempt or workplace and without a timestamp, so it
+// cannot be joined back to anyone's results. The id is a random uuid (a cuid embeds the time).
+// Admin sees it only after the round ends and only from MIN_GROUP_SIZE responses.
+// Decision: docs/notes/2026-11-28-1050-honza-after-test-questionnaire.md
+model Feedback {
+  id            String  @id @default(uuid())
+  roundId       String
+  round         Round   @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  band          String // support | middle | share: which questions were asked (src/assessment/followup.ts)
+  changeFeeling String? // support band only: looking_forward | calm | some_worries | big_worries | unsure
+  rating        Int? // 1–5 stars: how the assessment felt
+  comment       String? // optional free text, max 1000 chars; the form asks not to write names
+
+  @@index([roundId])
+}
+
+// Someone who chose to join the group of IT mentors for colleagues (offered only to the "share"
+// band). The one place a name is stored: typed by the person, on purpose, for being contacted.
+// Same rule as Feedback: no link to a participant, attempt or result and no timestamp.
+// Admin sees the list only after the round ends.
+model MentorVolunteer {
+  id          String    @id @default(uuid())
+  roundId     String
+  round       Round     @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  name        String // max 80 chars
+  workplaceId String
+  workplace   Workplace @relation(fields: [workplaceId], references: [id])
+
+  @@index([roundId])
 }

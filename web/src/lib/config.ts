@@ -19,3 +19,10 @@ export const TIME_ZONE = "Europe/Prague";
 export const ROUND_DEFAULT_DAYS = 14;
 /** Overview charts show at most this many ended rounds; the table below them shows all. */
 export const TREND_MAX_ROUNDS = 6;
+
+/**
+ * SPIS (confidential peer support for health workers), offered after the test. Link only:
+ * nothing about the person's interest is stored. TODO(FN Brno): the hospital's own SPIS contact.
+ */
+export const SPIS_URL =
+  "https://mzd.gov.cz/category/osetrovatelstvi-a-nelekarska-povolani/osetrovatelstvi/system-psychosocialni-intervencni-sluzby-spis/";
