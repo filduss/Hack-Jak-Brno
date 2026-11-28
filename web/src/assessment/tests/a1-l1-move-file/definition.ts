@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import MobileComponent from "./MobileComponent";
 import { VARIANTS } from "./variants";
 
 export const definition: TestDefinition = {
@@ -18,4 +19,8 @@ export const definition: TestDefinition = {
   retryText: () => "Tahle složka to není. Porovnejte ještě jednou název souboru a složek.",
   variantCount: 3,
   component: Component,
+  mobile: {
+    component: MobileComponent,
+    help: (v) => VARIANTS[v].helpMobile,
+  },
 };

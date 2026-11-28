@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { hashString, seededShuffle } from "../../engine/random";
 import {
   Dialog,
   DragDropProvider,
@@ -16,7 +15,7 @@ import {
   Window,
 } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
-import { initialState, score, type State } from "./score";
+import { folderOrder, initialState, score, type State } from "./score";
 import { VARIANTS } from "./variants";
 
 export default function Component({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
@@ -24,11 +23,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
   const [state, setState] = useState<State>(initialState);
   const [pickedViaClick, setPickedViaClick] = useState(false);
 
-  const order = useMemo(() => {
-    let o = seededShuffle(v.folders, hashString("A1-L1-move-file" + variant));
-    if (o[0].kind === "correct") o = [...o.slice(1), o[0]];
-    return o;
-  }, [v, variant]);
+  const order = useMemo(() => folderOrder(v, variant), [v, variant]);
 
   useEffect(() => {
     report(score(state, v));

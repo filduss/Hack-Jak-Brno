@@ -12,6 +12,7 @@ export interface VariantData {
   targetWord: string;
   instruction: string;
   help: string;
+  helpMobile: string;
 }
 export interface State {
   bold: string[];

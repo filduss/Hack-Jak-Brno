@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import MobileComponent from "./MobileComponent";
 
 export const definition: TestDefinition = {
   id: "A5-L1-printer-offline",
@@ -17,4 +18,8 @@ export const definition: TestDefinition = {
   retryText: () => "Zpráva zatím není vytištěná na papír. Zkuste to ještě jednou.",
   variantCount: 3,
   component: Component,
+  mobile: {
+    component: MobileComponent,
+    help: () => "Nastavená tiskárna teď netiskne. Klepněte na Tiskárna, vyberte tu s označením ‚Připravená‘ a klepněte na Tisknout.",
+  },
 };

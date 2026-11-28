@@ -13,6 +13,7 @@ export const VARIANTS: VariantData[] = [
       { id: "f4", name: "Dovolene_2026.xlsx", kind: "xlsx", date: "3. 1.", role: "unrelated" },
     ],
     help: "Klikněte na sponku 📎, vyberte ‚Rozpis_sluzeb_prosinec.xlsx‘ a klikněte Odeslat.",
+    helpMobile: "Klepněte na sponku, vyberte ‚Rozpis_sluzeb_prosinec.xlsx‘ a pak na šipku Odeslat.",
   },
   {
     requester: "MUDr. Petr Malý",
@@ -26,6 +27,7 @@ export const VARIANTS: VariantData[] = [
       { id: "f4", name: "Foto_nastenka.jpg", kind: "img", date: "24. 11.", role: "unrelated" },
     ],
     help: "Klikněte na sponku 📎, vyberte ‚Zapis_porada_pondeli.docx‘ a klikněte Odeslat.",
+    helpMobile: "Klepněte na sponku, vyberte ‚Zapis_porada_pondeli.docx‘ a pak na šipku Odeslat.",
   },
   {
     requester: "Tým INT-A",
@@ -39,5 +41,6 @@ export const VARIANTS: VariantData[] = [
       { id: "f4", name: "Prezentace_NIS.pptx", kind: "docx", date: "25. 11.", role: "unrelated" },
     ],
     help: "Klikněte na sponku 📎, vyberte ‚Certifikat_skoleni_NIS.pdf‘ a klikněte Odeslat.",
+    helpMobile: "Klepněte na sponku, vyberte ‚Certifikat_skoleni_NIS.pdf‘ a pak na šipku Odeslat.",
   },
 ];

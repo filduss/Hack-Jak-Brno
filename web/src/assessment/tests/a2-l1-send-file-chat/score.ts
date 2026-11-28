@@ -15,6 +15,7 @@ export interface VariantData {
   request: string;
   files: PickFile[];
   help: string;
+  helpMobile: string;
 }
 export interface State {
   pickerOpen: boolean;

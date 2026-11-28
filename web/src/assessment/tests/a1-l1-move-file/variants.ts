@@ -4,6 +4,7 @@ export const VARIANTS: VariantData[] = [
   {
     instruction: "Přesuňte stažené výsledky pana Horáka do jeho složky.",
     help: "Chyťte soubor a přetáhněte ho na složku ‚Pacienti – Horák Jan‘. Pozor na podobnou složku Horáková.",
+    helpMobile: "Klepněte na ⋮ u souboru, zvolte Přesunout do… a vyberte složku ‚Pacienti – Horák Jan‘.",
     file: { id: "f", name: "Vysledky_krev_Horak.pdf", kind: "pdf" },
     folders: [
       { id: "a", name: "Pacienti – Horák Jan", kind: "correct" },
@@ -16,6 +17,7 @@ export const VARIANTS: VariantData[] = [
   {
     instruction: "Přesuňte prosincový rozpis služeb do složky s rozpisy.",
     help: "Chyťte soubor a přetáhněte ho na složku ‚Rozpisy služeb‘ (ne do archivu).",
+    helpMobile: "Klepněte na ⋮ u souboru, zvolte Přesunout do… a vyberte složku ‚Rozpisy služeb‘.",
     file: { id: "f", name: "Rozpis_sluzeb_prosinec.xlsx", kind: "xlsx" },
     folders: [
       { id: "a", name: "Rozpisy služeb", kind: "correct" },
@@ -28,6 +30,7 @@ export const VARIANTS: VariantData[] = [
   {
     instruction: "Uložte prezentaci ze školení NIS do složky Školení.",
     help: "Chyťte soubor a přetáhněte ho na složku ‚Školení‘ (ne ‚Školení – testy‘).",
+    helpMobile: "Klepněte na ⋮ u souboru, zvolte Přesunout do… a vyberte složku ‚Školení‘.",
     file: { id: "f", name: "Skoleni_NIS_prezentace.pptx", kind: "pptx" },
     folders: [
       { id: "a", name: "Školení", kind: "correct" },

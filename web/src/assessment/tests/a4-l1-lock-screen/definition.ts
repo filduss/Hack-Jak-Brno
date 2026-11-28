@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import MobileComponent from "./MobileComponent";
 import { VARIANTS } from "./variants";
 
 export const definition: TestDefinition = {
@@ -21,4 +22,9 @@ export const definition: TestDefinition = {
   retryText: () => "Zkuste jinou možnost. Záznam pacienta má zůstat chráněný a vaše práce rozdělaná.",
   variantCount: 3,
   component: Component,
+  mobile: {
+    component: MobileComponent,
+    instruction: (v) => VARIANTS[v].instruction.replace("s počítačem", "se zařízením"),
+    help: () => "Klepněte vpravo nahoře na svůj profil a zvolte Zamknout.",
+  },
 };
