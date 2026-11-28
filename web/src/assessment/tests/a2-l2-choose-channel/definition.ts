@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import MobileComponent from "./MobileComponent";
 
 export const definition: TestDefinition = {
   id: "A2-L2-choose-channel",
@@ -18,4 +19,9 @@ export const definition: TestDefinition = {
   retryText: () => "U některé zprávy by se hodil jiný způsob. Co je naléhavé a co formální?",
   variantCount: 3,
   component: Component,
+  mobile: {
+    component: MobileComponent,
+    hint: () => "U každé zprávy vyberte telefon, chat, nebo e-mail.",
+    help: () => "Co je naléhavé, řešte telefonem. Informaci pro celý tým dejte do týmového chatu. Formální žádost s přílohou pošlete e-mailem.",
+  },
 };

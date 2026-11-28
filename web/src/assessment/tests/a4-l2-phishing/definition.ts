@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import MobileComponent from "./MobileComponent";
 import { VARIANTS } from "./variants";
 
 export const definition: TestDefinition = {
@@ -21,4 +22,11 @@ export const definition: TestDefinition = {
   retryText: () => "Zvažte to ještě jednou. Podívejte se pozorně na odesílatele a odkaz.",
   variantCount: 4,
   component: Component,
+  mobile: {
+    component: MobileComponent,
+    help: (v) =>
+      VARIANTS[v].type === "phishing"
+        ? "Klepněte na odesílatele a na odkaz: ukáže se skutečná adresa. Když nevede do nemocnice (fnbrno.cz), klepněte na ⋮ a zvolte ‚Nahlásit podvodný e-mail‘."
+        : "Klepněte na odesílatele a na odkaz: ukáže se skutečná adresa. Když vše vede do nemocnice (fnbrno.cz), můžete odkaz bezpečně otevřít.",
+  },
 };

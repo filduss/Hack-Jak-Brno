@@ -7,17 +7,20 @@ export interface Settings {
   night: boolean;
   dictation: boolean;
   highContrast: boolean;
+  sound: boolean;
+  autoBrightness: boolean;
 }
-export const DEFAULTS: Settings = { zoom: 100, dark: false, night: false, dictation: false, highContrast: false };
+export const DEFAULTS: Settings = { zoom: 100, dark: false, night: false, dictation: false, highContrast: false, sound: false, autoBrightness: false };
 export type Need = "zoom" | "glare" | "dictation";
 export interface VariantData {
   need: Need;
   note: string;
   help: string;
+  helpMobile: string;
 }
 export interface State {
   settings: Settings;
-  methods: ("menu" | "panel" | "shortcut")[];
+  methods: ("menu" | "panel" | "shortcut" | "mobile")[];
 }
 export const initialState = (): State => ({ settings: { ...DEFAULTS }, methods: [] });
 

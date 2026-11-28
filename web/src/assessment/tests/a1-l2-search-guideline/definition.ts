@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import MobileComponent from "./MobileComponent";
 import { VARIANTS } from "./variants";
 
 export const definition: TestDefinition = {
@@ -21,4 +22,8 @@ export const definition: TestDefinition = {
   retryText: () => "Tohle ještě není platná verze standardu. Pomohou vám filtry Stav a Typ.",
   variantCount: 3,
   component: Component,
+  mobile: {
+    component: MobileComponent,
+    help: (v) => `Napište ‚${VARIANTS[v].keyword}‘ do hledání, nastavte Stav: Platný a Typ: Standard a otevřete dokument, který zůstane.`,
+  },
 };

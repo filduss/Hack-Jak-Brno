@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import MobileComponent from "./MobileComponent";
 import { isClinical } from "./variants";
 
 export const definition: TestDefinition = {
@@ -23,4 +24,12 @@ export const definition: TestDefinition = {
   retryText: () => "Některá poznámka patří do jiného pole. Podívejte se na popisky polí.",
   variantCount: 3,
   component: Component,
+  mobile: {
+    component: MobileComponent,
+    hint: () => "Klepněte na poznámku a vyberte, kam patří.",
+    help: (_v, role) =>
+      isClinical(role)
+        ? "S = co se děje teď, B = co bylo předtím, A = co si o tom myslíte, R = co potřebujete od kolegy. Klepněte na označenou poznámku a vyberte zvýrazněné pole."
+        : "Téma = o čem se jednalo, Co zaznělo = názory a informace, Rozhodnutí = na čem se shodli, Úkol = kdo co do kdy udělá. Klepněte na označenou poznámku a vyberte zvýrazněné pole.",
+  },
 };
