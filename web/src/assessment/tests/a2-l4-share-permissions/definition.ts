@@ -11,7 +11,7 @@ export const definition: TestDefinition = {
   title: "Set folder sharing permissions from a brief",
   instruction: () => "Nastavte sdílení složky přesně podle zprávy vedoucí projektu.",
   help: () => "Čtěte zprávu řádek po řádku a u každé skupiny nastavte právě to, co je ve zprávě. Dodavateli nastavte i platnost a vypněte odkaz pro kohokoli.",
-  timeLimitMs: 30_000,
+  helpAfterMs: 25_000,
   passTimeMs: 25_000,
   completion: "auto",
   variantCount: 3,

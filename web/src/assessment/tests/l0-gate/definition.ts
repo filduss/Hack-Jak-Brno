@@ -11,7 +11,7 @@ export const definition: TestDefinition = {
   title: "Level 0 gate: tap, drag, type",
   instruction: () => "Tři jednoduché kroky na začátek.",
   help: () => "Stačí udělat, co říká velký nápis. Ukazujeme vám, kam klepnout.",
-  timeLimitMs: 30_000,
+  helpAfterMs: 20_000,
   completion: "auto",
   variantCount: 3,
   component: Component,

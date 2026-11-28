@@ -12,7 +12,7 @@ export const definition: TestDefinition = {
   title: "Build an e-mail rule to automate a routine",
   instruction: (v) => VARIANTS[v].instruction,
   help: (v) => VARIANTS[v].help,
-  timeLimitMs: 30_000,
+  helpAfterMs: 25_000,
   passTimeMs: 25_000,
   completion: "auto",
   variantCount: 3,

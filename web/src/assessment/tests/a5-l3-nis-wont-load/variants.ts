@@ -13,7 +13,7 @@ export const VARIANTS: VariantData[] = [
       detail: "Certifikát serveru ještě není platný nebo už vypršel. Datum v počítači možná není správné.",
       code: "NET::ERR_CERT_DATE_INVALID",
     },
-    help: "Podívejte se na datum vpravo dole – je špatně. Klikněte na hodiny a zapněte ‚Nastavit čas automaticky‘.",
+    help: "Podívejte se na datum vpravo dole – neodpovídá dnešku. Klikněte na hodiny a zapněte ‚Nastavit čas automaticky‘.",
   },
   {
     cause: "airplane",

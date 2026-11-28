@@ -1,5 +1,5 @@
 "use client";
-// Help visuals (plans/tests/shared/mock-os-kit.md §4). Shown only after the user pressed „Pomoc“.
+// Help visuals (plans/tests/shared/mock-os-kit.md §4). Shown once the person has opened a test's help (TestFrame: the "Nápověda" button is always there, it expands after helpAfterMs).
 import { useContext, useEffect, useId, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { FrameScaleContext, toFramePoint } from "./frame-context";

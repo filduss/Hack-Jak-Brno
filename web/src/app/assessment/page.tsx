@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { TopBar } from "@/components/top-bar";
 import { requireStep } from "@/lib/session";
 import { PlatformRunner } from "./runner";
 
-// Step 4: the assessment, Stage by Stage (src/assessment/stages). Each Stage owns the full,
-// white, non-scrolling page through StageLayout. A reload starts the run again.
+// Step 4: the assessment: position group, then Stage 1 and Stage 2 (src/assessment/stages), each
+// owning the full, white, non-scrolling page through StageLayout (which brings its own logo and
+// "Odejít"; the other screens of the runner show the TopBar). A reload starts the run again
+// (answers are saved together when it ends).
 
 export const metadata: Metadata = { title: "Posouzení · Myška" };
 
@@ -17,12 +18,9 @@ async function Runner() {
 export default function AssessmentPage() {
   return (
     <div className="flex flex-1 flex-col bg-surface">
-      <TopBar />
-      <Screen wide tight>
-        <Suspense>
-          <Runner />
-        </Suspense>
-      </Screen>
-    </>
+      <Suspense>
+        <Runner />
+      </Suspense>
+    </div>
   );
 }

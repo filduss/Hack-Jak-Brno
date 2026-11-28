@@ -1,8 +1,8 @@
 "use client";
 // The mother component: a small state machine that picks one test after another with the adaptive
 // staircase and ends in a ResultsSummary (plans/tests/shared/shell.md §2).
-// The real flow (/assessment) runs it with `skipGate` (Level 0 already ran on /check) and
-// `showResults={false}` (onDone saves the run, then /results shows it from the database).
+// Since 2026-11-28 the real flow (/assessment) runs a fixed list instead (src/assessment/stages/
+// stage2); this adaptive runner stays as a reference on /assessment/dev/run.
 // Level 0 runs at the start of every run: no "passed" flag is kept, computers are shared.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MAX_TESTS_PER_AREA, SLOW_GATE_MS, SOFT_BUDGET_MS, START_LEVEL, TRANSITION_MS } from "../config";
@@ -11,8 +11,8 @@ import { nextLevel, shouldStopArea } from "../engine/staircase";
 import { pickVariant } from "../engine/variants";
 import { ALL_TESTS, findTest } from "../tests/registry";
 import type { AreaId, AssessmentSummary, Level, Role, TestResult } from "../test-types";
-import { AREA_NAMES, ROLE_PHRASES } from "./areas";
 import { ResultsSummary } from "./ResultsSummary";
+import { RoleQuestion } from "./RoleQuestion";
 import { TestFrame } from "./TestFrame";
 
 interface RunnerProps {
@@ -49,8 +49,6 @@ export function AssessmentRunner({
 }: RunnerProps) {
   const [phase, setPhase] = useState<Phase>({ kind: "intro" });
   const [role, setRole] = useState<Role | null>(roleProp ?? null);
-  const [starting, setStarting] = useState(false);
-  const [introError, setIntroError] = useState<string>();
   const attemptSeed = useRef(0); // random per attempt; set when the attempt starts (not during render)
 
   const results = useRef<TestResult[]>([]);
@@ -99,23 +97,8 @@ export function AssessmentRunner({
     emitDone(summary);
   }, [emitDone]);
 
-  const start = async () => {
-    if (!role || starting) return;
-    if (onRoleChosen) {
-      setStarting(true);
-      setIntroError(undefined);
-      let error: string | undefined;
-      try {
-        error = await onRoleChosen(role);
-      } catch {
-        error = "Výběr se nepodařilo uložit. Zkontrolujte připojení a zkuste to znovu.";
-      }
-      setStarting(false);
-      if (error) {
-        setIntroError(error);
-        return;
-      }
-    }
+  const start = (chosen: Role) => {
+    setRole(chosen);
     attemptSeed.current = crypto.getRandomValues(new Uint32Array(1))[0];
     if (!skipGate) {
       gate.current = { ...gate.current, shown: true };
@@ -128,7 +111,7 @@ export function AssessmentRunner({
   };
 
   const onGateFinish = (r: TestResult) => {
-    const passed = r.rawScore === 1 && !r.timedOut;
+    const passed = r.rawScore === 1 && !r.skipped;
     gate.current = { shown: true, passed, helpUsed: r.helpUsed, durationMs: r.durationMs };
     if (!passed) {
       setPhase({ kind: "onboarding" });
@@ -161,65 +144,7 @@ export function AssessmentRunner({
   };
 
   if (phase.kind === "intro") {
-    // Same pattern as the workplace step: a first-person sentence the chosen card completes.
-    // Real radio buttons give Tab + arrow keys and screen-reader grouping for free.
-    return (
-      <div className="my-auto w-full">
-        <h1 id="role-heading" className="text-[2rem] leading-tight font-semibold tracking-tight">
-          Pracuji{" "}
-          {role ? (
-            <span className="text-accent">{ROLE_PHRASES[role].phrase}.</span>
-          ) : (
-            <>
-              <span
-                aria-hidden
-                className="inline-block w-36 translate-y-1 border-b-[3px] border-dotted border-line-strong"
-              />
-              <span className="sr-only">…</span>
-            </>
-          )}
-        </h1>
-        <p className="mt-2 text-lg text-ink-muted">
-          Ještě poslední otázka. Pak vás čeká několik krátkých úloh na počítači, asi na 5 minut. Nejde o zkoušku.
-        </p>
-        <fieldset aria-labelledby="role-heading" className="mt-5 grid max-w-2xl gap-2.5 sm:gap-3.5 tall:mt-8">
-          {(Object.keys(ROLE_PHRASES) as Role[]).map((r) => (
-            <label
-              key={r}
-              className="choice-card px-4 py-3.5 sm:min-h-[4.75rem] sm:gap-5 sm:px-6"
-            >
-              <input
-                type="radio"
-                name="role"
-                value={r}
-                checked={role === r}
-                onChange={() => {
-                  setRole(r);
-                  setIntroError(undefined);
-                }}
-              />
-              <span>
-                <span className="block text-lg leading-snug font-medium sm:text-xl">{ROLE_PHRASES[r].phrase}</span>
-                <span className="mt-1 block text-base leading-snug text-ink-muted">{ROLE_PHRASES[r].hint}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
-        {introError && (
-          <p role="alert" className="mt-3 rounded-xl bg-attention-soft px-4 py-3 text-base text-attention">
-            {introError}
-          </p>
-        )}
-        <button
-          type="button"
-          disabled={starting}
-          onClick={() => (role ? start() : setIntroError("Vyberte prosím svou pozici. Stačí klepnout na jednu z možností."))}
-          className="mt-5 inline-flex min-h-14 w-full items-center justify-center rounded-2xl bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong disabled:opacity-40 sm:max-w-sm tall:mt-8"
-        >
-          {starting ? "Ukládám…" : "Začít"}
-        </button>
-      </div>
-    );
+    return <RoleQuestion role={roleProp} save={onRoleChosen} onStart={start} />;
   }
 
   if (phase.kind === "transition") {
@@ -271,26 +196,7 @@ export function AssessmentRunner({
       variant={phase.variant}
       role={role ?? "administrative"}
       onFinish={(r) => onTestFinish(r, phase.area, phase.level)}
-      header={<RunnerHeader area={phase.area} />}
+      progress={{ step: phase.area - 1, total: AREAS.length }}
     />
-  );
-}
-
-function RunnerHeader({ area }: { area: AreaId }) {
-  return (
-    <div className="mb-4 flex items-center justify-between">
-      <p className="text-base font-medium text-ink-muted">
-        Oblast {area} · {AREA_NAMES[area]}
-      </p>
-      <div role="progressbar" aria-valuemin={1} aria-valuemax={5} aria-valuenow={area} aria-label="Postup" className="flex gap-2">
-        {AREAS.map((a) => (
-          <span
-            key={a}
-            aria-hidden
-            className={`size-3 rounded-full border-2 border-accent ${a < area ? "bg-accent" : a === area ? "bg-accent-soft ring-2 ring-accent ring-offset-2" : "bg-transparent"}`}
-          />
-        ))}
-      </div>
-    </div>
   );
 }

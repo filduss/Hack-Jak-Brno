@@ -12,7 +12,7 @@ export interface StepProps {
 export interface StepDef {
   title: string;
   hint?: string;
-  /** Ms without success before the help banner (with "Přeskočit krok") fades in. */
+  /** Ms without success before the "Nápověda" button expands (a click, any time, shows the help and "Přeskočit krok"). */
   helpAfterMs: number;
   /** Plain practical advice: how to do it, never that something went wrong. */
   help: string;

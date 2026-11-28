@@ -12,7 +12,7 @@ export const definition: TestDefinition = {
   title: "Match assistive tools to colleagues' needs",
   instruction: () => "Pomozte třem kolegům. Každému přiřaďte jeden nebo dva nástroje, které mu nejvíc pomohou, a klikněte Hotovo.",
   help: (v) => VARIANTS[v].help,
-  timeLimitMs: 30_000,
+  helpAfterMs: 25_000,
   passTimeMs: 25_000,
   completion: "button",
   variantCount: 3,

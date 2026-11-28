@@ -11,12 +11,12 @@ export function classifyOutcome(i: {
   score: number; // effective score
   criticalError: boolean;
   durationMs: number;
-  timedOut: boolean;
+  skipped: boolean;
   passTimeMs: number;
   helpUsed: boolean;
 }): Outcome {
-  if (i.criticalError) return "fail";
+  if (i.skipped || i.criticalError) return "fail";
   if (i.score < OK_SCORE) return "fail";
-  if (i.score >= PASS_SCORE && !i.timedOut && !i.helpUsed && i.durationMs <= i.passTimeMs) return "pass";
+  if (i.score >= PASS_SCORE && !i.helpUsed && i.durationMs <= i.passTimeMs) return "pass";
   return "ok";
 }
