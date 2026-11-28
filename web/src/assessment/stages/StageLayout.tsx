@@ -1,31 +1,24 @@
 "use client";
 // The one page structure of every Stage and Step (Stage 1 warm-up and round mock-PC tasks):
-//   - top row: mouse logo top left, "Odejít" + progress top right, the assignment ("Úkol") bar
-//     centred between them, as wide as the task frame and of fixed height (two title lines);
-//   - the task frame right under it: the largest 960×600 (16:10) box that fits, white with one
-//     border. Tests render the mock PC scaled into it (children as a function of the scale);
-//     a Stage 1 Step is centred in the very same box, so every task has the same size and place;
-//   - under the logo on the left: Stage 1 shows its orange "Nápověda" button there (after the
-//     step's timeout it expands; a click opens the hint with "Přeskočit krok"); round tests have no
-//     help and show a quiet "Další úkol" button instead. It sits in the left margin, so on a
-//     standard monitor (1920×1080) it never covers the frame;
-//   - the task's own button ("Hotovo") beside the frame, bottom right.
-// On wide screens SIDE_PX stays free on both sides of the frame for help and "Hotovo"; it only
-// costs frame size where the width, not the height, is the limit (e.g. 5:4 monitors).
+//   - slim utility bar: compact logo left, progress pill centred, subtle "Odejít" right;
+//   - task prompt card right below it, aligned to the frame width, with a calm left accent bar
+//     and an in-place feedback overlay (zero layout jump);
+//   - the task frame: largest 960×600 (16:10) box that fits above the footer rail, crisp hairline
+//     border and soft elevation on the warm paper canvas;
+//   - aligned footer rail right below the frame: Stage 1 "Nápověda" or round "Přeskočit úkol"
+//     and the task's own action ("Hotovo") on the right.
 // Nothing appearing moves anything else, and the page never scrolls.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { FRAME_HEIGHT, FRAME_WIDTH } from "../config";
 import { BrandMark, LeaveForm } from "@/components/top-bar";
-import { Button } from "@/components/ui";
 
-const MAX_SCALE = 1.25;
-const BORDER_PX = 2;
-/** Kept free left and right of the frame (help, "Hotovo") once the area is at least WIDE_MIN_PX wide. */
-const SIDE_PX = 200;
-const WIDE_MIN_PX = 980;
-const GAP_PX = 16;
-const HELP_MIN_PX = 240;
-const HELP_MAX_PX = 360;
+const MAX_SCALE = 1.12;
+const BORDER_PX = 1;
+const SIDE_CLEARANCE = 265;
+const FOOTER_H = 64;
+const FOOTER_GAP = 16;
+const HELP_MIN_PX = 260;
+const HELP_MAX_PX = 340;
 
 export type ProgressInfo =
   | { kind: "steps"; step: number; total: number }
@@ -39,11 +32,11 @@ export interface StageLayoutProps {
   feedback?: { text: string; tone: "done" | "neutral" };
   /** The task's help: the button, expanded once `offered` (help timeout passed), then (open) the hint. */
   help?: { text: string; offered: boolean; open: boolean; onOpen: () => void; onSkip: () => void };
-  /** Round tests: "Další úkol" for someone who is lost. Ends the task as not done. */
+  /** Round tests: "Přeskočit úkol" for someone who is lost. Ends the task as not done. */
   skip?: { onSkip: () => void };
   /** While true the task stays visible (the user sees the result) but can't be changed. */
   locked?: boolean;
-  /** The task's own button(s), e.g. "Hotovo", bottom right next to the frame. */
+  /** The task's own button(s), e.g. "Hotovo", bottom right below the frame. */
   actions?: ReactNode;
   /** A Stage 1 Step (centred in the frame) or, as a function of the scale, the mock PC. */
   children?: ReactNode | ((scale: number) => ReactNode);
@@ -52,7 +45,6 @@ export interface StageLayoutProps {
 }
 
 export function StageLayout({
-  progress,
   title,
   hint,
   feedback,
@@ -63,8 +55,8 @@ export function StageLayout({
   children,
   hideLeave = false,
 }: StageLayoutProps) {
-  // The frame is the largest 16:10 box that fits the area under the top row. It is absolutely
-  // positioned, so it never sizes the area it is measured from.
+  // The frame is the largest 16:10 box that fits the area under the prompt card (with room for the
+  // aligned footer rail underneath). It is absolutely positioned, so it never sizes its parent.
   const areaRef = useRef<HTMLDivElement>(null);
   const [area, setArea] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
@@ -76,55 +68,80 @@ export function StageLayout({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const side = area.w >= WIDE_MIN_PX ? SIDE_PX : 0;
-  const scale =
+
+  const hasFooter = Boolean(help || skip || actions);
+  const scaleSide =
     area.w && area.h
-      ? Math.max(0, Math.min(MAX_SCALE, (area.w - 2 * side - 2 * BORDER_PX) / FRAME_WIDTH, (area.h - 2 * BORDER_PX) / FRAME_HEIGHT))
+      ? Math.max(
+          0,
+          Math.min(
+            MAX_SCALE,
+            (area.w - 2 * SIDE_CLEARANCE - 2 * BORDER_PX) / FRAME_WIDTH,
+            (Math.max(0, area.h - 16) - 2 * BORDER_PX) / FRAME_HEIGHT,
+          ),
+        )
       : 0;
-  const frameW = FRAME_WIDTH * scale + 2 * BORDER_PX;
-  const frameH = FRAME_HEIGHT * scale + 2 * BORDER_PX;
-  const frameLeft = (area.w - frameW) / 2;
-  const helpWidth = Math.min(HELP_MAX_PX, Math.max(HELP_MIN_PX, frameLeft - GAP_PX));
+  const scaleBottom =
+    area.w && area.h
+      ? Math.max(0, Math.min(MAX_SCALE, (area.w - 2 * BORDER_PX) / FRAME_WIDTH, (Math.max(0, area.h - FOOTER_H - FOOTER_GAP) - 2 * BORDER_PX) / FRAME_HEIGHT))
+      : 0;
+  const useSideFooter = hasFooter && scaleSide >= scaleBottom;
+  const scale = hasFooter
+    ? useSideFooter
+      ? scaleSide
+      : scaleBottom
+    : area.w && area.h
+      ? Math.max(0, Math.min(MAX_SCALE, (area.w - 2 * BORDER_PX) / FRAME_WIDTH, (area.h - 2 * BORDER_PX) / FRAME_HEIGHT))
+      : 0;
+  const frameW = Math.round(FRAME_WIDTH * scale + 2 * BORDER_PX);
+  const frameH = Math.round(FRAME_HEIGHT * scale + 2 * BORDER_PX);
+  const frameLeft = Math.max(0, Math.round((area.w - frameW) / 2));
   const showOkBorder = locked && feedback?.tone === "done";
 
+  const frameRightSpace = area.w - (frameLeft + frameW);
+  const stackSideButtons = useSideFooter && Boolean(help || (skip && actions)) && frameRightSpace < 410;
+  const helpStyle: CSSProperties = {
+    width: frameRightSpace >= HELP_MIN_PX + 12 ? Math.min(HELP_MAX_PX, frameRightSpace - 12) : Math.min(HELP_MAX_PX, frameW),
+    right: 0,
+    bottom: stackSideButtons ? 2 * FOOTER_H + 22 : FOOTER_H + 12,
+  };
+
   return (
-    <main className="flex min-h-0 w-full flex-1 flex-col bg-surface px-4 pt-3 pb-4 sm:px-6">
+    <main className="flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-canvas px-4 pt-3 pb-4 sm:px-6">
       <header className="relative shrink-0">
-        {/* Corners. Below lg they sit in their own row above the assignment bar. */}
         <div className="pointer-events-none flex items-start justify-between gap-4 lg:absolute lg:inset-x-0 lg:top-0">
           <div className="pointer-events-auto">
-            <BrandMark small />
+            <BrandMark />
           </div>
-          <div className="pointer-events-auto flex flex-col items-end gap-2">
-            {!hideLeave && <LeaveForm small />}
-            <Progress progress={progress} />
-          </div>
+          <div className="pointer-events-auto">{!hideLeave && <LeaveForm />}</div>
         </div>
+
         <section
           aria-label="Úkol"
           style={{ width: scale ? frameW : undefined }}
-          className="mx-auto mt-2 flex min-h-28 max-w-full flex-col justify-center rounded-2xl bg-accent-soft px-6 py-2 text-center lg:mt-0 lg:max-w-[calc(100%-30rem)]"
+          className="relative mx-auto mt-2 w-full max-w-full overflow-hidden rounded-2xl border border-line bg-surface px-5 py-2 shadow-[0_2px_10px_rgba(29,29,31,0.04)] lg:mt-0 lg:max-w-[calc(100%-28rem)] tall:py-2.5"
         >
-          <h1 className="text-xl leading-tight font-semibold tracking-tight text-balance sm:text-2xl">{title}</h1>
-          {/* Hint and feedback share one slot that always keeps its height (one line even without
-              a hint): feedback replaces the hint, so nothing jumps. */}
-          <div className="relative mt-1 text-lg">
-            <p className={`text-ink-muted ${feedback ? "invisible" : ""}`}>{hint ?? " "}</p>
-            {feedback && (
-              <p
-                role="status"
-                className={`os-pop-in absolute inset-0 flex items-center justify-center font-semibold ${
-                  feedback.tone === "done" ? "text-ok" : "text-ink-muted"
-                }`}
-              >
-                {feedback.tone === "done" ? `✓ ${feedback.text}` : feedback.text}
-              </p>
-            )}
+          <div className={`text-center transition-opacity ${feedback ? "opacity-0" : ""}`}>
+            <h1 className="text-lg leading-snug font-semibold tracking-tight text-ink text-balance sm:text-xl tall:text-[1.45rem]">
+              {title}
+            </h1>
+            {hint && <p className="mt-0.5 text-base leading-snug text-ink-muted">{hint}</p>}
           </div>
+          {feedback && (
+            <p
+              role="status"
+              className={`os-pop-in absolute inset-0 flex items-center justify-center gap-2.5 px-6 text-lg font-semibold sm:text-xl ${
+                feedback.tone === "done" ? "bg-ok-soft text-ok" : "bg-accent-soft text-accent-strong"
+              }`}
+            >
+              <FeedbackIcon tone={feedback.tone} />
+              {feedback.text}
+            </p>
+          )}
         </section>
       </header>
 
-      <div ref={areaRef} className="relative mt-3 min-h-0 flex-1">
+      <div ref={areaRef} className="relative mt-3.5 min-h-0 flex-1">
         {children && (
           <div
             inert={locked}
@@ -134,7 +151,11 @@ export function StageLayout({
               left: frameLeft,
               visibility: scale ? "visible" : "hidden",
             }}
-            className={`absolute top-0 overflow-hidden rounded-2xl border-2 bg-surface shadow-[0_12px_36px_rgba(29,29,31,0.08)] transition-colors ${showOkBorder ? "border-ok" : "border-line-strong"}`}
+            className={`absolute top-0 overflow-hidden rounded-2xl border bg-surface transition-[border-color,box-shadow] duration-200 ${
+              showOkBorder
+                ? "border-ok ring-2 ring-ok/25 shadow-[0_12px_32px_-8px_rgba(30,107,67,0.18)]"
+                : "border-ink/12 shadow-[0_12px_32px_-8px_rgba(29,29,31,0.10),0_2px_6px_rgba(29,29,31,0.04)]"
+            }`}
           >
             {typeof children === "function" ? (
               children(scale || 1)
@@ -143,20 +164,39 @@ export function StageLayout({
             )}
           </div>
         )}
-        {help && <HelpCorner help={help} width={helpWidth} disabled={locked} />}
-        {!help && skip && (
-          <div className="absolute top-0 left-0 z-20">
-            <Button variant="secondary" onClick={skip.onSkip} disabled={locked}>
-              Další úkol
-            </Button>
-          </div>
-        )}
-        {actions && (
+
+        {help?.open && scale > 0 && <HintCard text={help.text} style={helpStyle} />}
+
+        {hasFooter && scale > 0 && (
           <div
-            className="absolute flex items-end"
-            style={side ? { left: frameLeft + frameW + GAP_PX, top: 0, height: frameH } : { right: 0, bottom: 0 }}
+            style={useSideFooter ? undefined : { height: FOOTER_H }}
+            className={`absolute right-0 bottom-0 z-20 flex ${
+              stackSideButtons
+                ? "flex-col items-end gap-2.5"
+                : useSideFooter
+                  ? "flex-row items-center justify-end gap-3"
+                  : "inset-x-0 items-center justify-end gap-3"
+            }`}
           >
-            {actions}
+            {stackSideButtons ? (
+              <>
+                {actions}
+                {help && <HelpButton help={help} disabled={locked} />}
+                {help && <SkipButton onClick={help.onSkip} disabled={locked} label="Přeskočit krok" />}
+                {!help && skip && <SkipButton onClick={skip.onSkip} disabled={locked} />}
+              </>
+            ) : (
+              <>
+                {help && (
+                  <>
+                    <HelpButton help={help} disabled={locked} />
+                    <SkipButton onClick={help.onSkip} disabled={locked} label="Přeskočit krok" />
+                  </>
+                )}
+                {!help && skip && <SkipButton onClick={skip.onSkip} disabled={locked} />}
+                {actions}
+              </>
+            )}
           </div>
         )}
       </div>
@@ -164,98 +204,110 @@ export function StageLayout({
   );
 }
 
-function Progress({ progress }: { progress: ProgressInfo }) {
-  if (progress.kind === "rounds") {
+function FeedbackIcon({ tone }: { tone: "done" | "neutral" }) {
+  if (tone === "done") {
     return (
-      <div className="pointer-events-none flex items-center gap-2 select-none">
-        <div
-          role="progressbar"
-          aria-label="Postup"
-          aria-valuemin={1}
-          aria-valuemax={4}
-          aria-valuenow={progress.round}
-          aria-valuetext={`Kolo ${progress.round} ze 4, úkol ${progress.task}`}
-          className="flex w-24 gap-1"
-        >
-          {[1, 2, 3, 4].map((r) => (
-            <span
-              key={r}
-              aria-hidden
-              className={`h-1.5 flex-1 rounded-full ${
-                r < progress.round ? "bg-line-strong" : r === progress.round ? "bg-accent" : "bg-line"
-              }`}
-            />
-          ))}
-        </div>
-        <span aria-hidden className="text-sm text-ink-muted">
-          Kolo {progress.round} · úkol {progress.task}
-        </span>
-      </div>
+      <svg aria-hidden viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m8.5 12.5 2.5 2.5 4.5-5" />
+      </svg>
     );
   }
-  const { step, total } = progress;
   return (
-    <div className="pointer-events-none flex items-center gap-2 select-none">
-      <div
-        role="progressbar"
-        aria-label="Postup"
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={step}
-        aria-valuetext={`Hotovo ${step} z ${total}`}
-        className="flex w-28 gap-1"
+    <svg aria-hidden viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M8.5 12h7" />
+      <path d="m12.5 9 3 3-3 3" />
+    </svg>
+  );
+}
+
+function HelpButton({ help, disabled }: { help: NonNullable<StageLayoutProps["help"]>; disabled: boolean }) {
+  const highlighted = help.offered && !help.open;
+  return (
+    <button
+      type="button"
+      onClick={help.onOpen}
+      disabled={disabled}
+      aria-expanded={help.open}
+      className={`inline-flex min-h-14 items-center gap-2.5 rounded-2xl border px-5 text-lg font-semibold transition-all duration-300 active:scale-[0.98] disabled:opacity-50 ${
+        highlighted
+          ? "max-w-[245px] border-attention bg-attention-soft text-left leading-snug text-attention shadow-[0_6px_20px_rgba(138,75,15,0.22)] hover:brightness-95"
+          : help.open
+            ? "border-attention/60 bg-attention-soft text-attention"
+            : "border-attention/40 bg-attention-soft/75 text-attention shadow-[0_1px_2px_rgba(29,29,31,0.04)] hover:border-attention hover:bg-attention-soft"
+      }`}
+    >
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        className="size-5 shrink-0"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
       >
-        {Array.from({ length: total }, (_, i) => (
-          <span key={i} aria-hidden className={`h-1.5 flex-1 rounded-full ${i < step ? "bg-line-strong" : "bg-line"}`} />
-        ))}
-      </div>
-      <span aria-hidden className="text-sm text-ink-muted">
-        {Math.min(step + 1, total)} / {total}
-      </span>
-    </div>
+        <path d="M9 18h6" />
+        <path d="M10 22h4" />
+        <path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2Z" />
+      </svg>
+      <span>{highlighted ? "Klikněte sem pro nápovědu" : "Nápověda"}</span>
+    </button>
   );
 }
 
-/** Left margin under the logo: first a "Nápověda" button, then the hint itself (both orange). */
-function HelpCorner({ help, width, disabled }: { help: NonNullable<StageLayoutProps["help"]>; width: number; disabled: boolean }) {
+function SkipButton({
+  onClick,
+  disabled,
+  label = "Přeskočit úkol",
+}: {
+  onClick: () => void;
+  disabled: boolean;
+  label?: string;
+}) {
   return (
-    <div className="absolute top-0 left-0 z-20" style={{ width }}>
-      {help.open ? (
-        <HintCard text={help.text} onSkip={help.onSkip} disabled={disabled} />
-      ) : (
-        <button
-          type="button"
-          onClick={help.onOpen}
-          disabled={disabled}
-          className={`inline-flex items-center justify-center rounded-2xl border-2 border-attention bg-attention-soft text-left text-lg leading-snug font-semibold text-attention transition-[padding,box-shadow,filter] duration-700 ease-out hover:brightness-95 disabled:opacity-60 ${
-            help.offered ? "min-h-16 w-full px-5 py-3 shadow-[0_8px_30px_rgba(138,75,15,0.25)]" : "min-h-14 px-5"
-          }`}
-        >
-          {help.offered ? (
-            <span key="offered" className="transition-opacity duration-700 starting:opacity-0">
-              Klikněte sem pro nápovědu
-            </span>
-          ) : (
-            "Nápověda"
-          )}
-        </button>
-      )}
-    </div>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="inline-flex min-h-14 items-center gap-2.5 rounded-2xl border border-accent/35 bg-surface px-6 text-lg font-semibold text-accent-strong shadow-[0_2px_8px_rgba(14,110,103,0.08)] transition-all hover:border-accent hover:bg-accent-soft active:scale-[0.98] disabled:opacity-40"
+    >
+      {label}
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        className="size-5 shrink-0"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M5 12h14" />
+        <path d="m13 6 6 6-6 6" />
+      </svg>
+    </button>
   );
 }
 
-/** Opened help. Takes the focus (the button that opened it is gone) and is announced. */
-function HintCard({ text, onSkip, disabled }: { text: string; onSkip: () => void; disabled: boolean }) {
+/** Opened help popover. Takes the focus and is announced as a status region. */
+function HintCard({ text, style }: { text: string; style: CSSProperties }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => ref.current?.focus({ preventScroll: true }), []);
   return (
-    <div className="os-pop-in rounded-2xl border-2 border-attention bg-attention-soft p-4 shadow-[0_8px_30px_rgba(0,0,0,0.08)]">
-      <div ref={ref} tabIndex={-1} role="status" className="text-lg leading-snug outline-none">
-        <p>{text}</p>
+    <div
+      style={style}
+      className="os-pop-in absolute z-30 overflow-hidden rounded-2xl border border-attention/40 bg-surface shadow-[0_16px_40px_rgba(29,29,31,0.14)]"
+    >
+      <div className="border-b border-attention/15 bg-attention-soft px-4 py-2 text-sm font-semibold text-attention">
+        Nápověda
       </div>
-      <Button variant="secondary" onClick={onSkip} disabled={disabled} className="mt-4">
-        Přeskočit krok
-      </Button>
+      <div className="p-4">
+        <div ref={ref} tabIndex={-1} role="status" className="text-base leading-relaxed text-ink outline-none">
+          <p>{text}</p>
+        </div>
+      </div>
     </div>
   );
 }

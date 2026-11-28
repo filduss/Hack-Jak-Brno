@@ -88,9 +88,28 @@ export function RoleQuestion({ role: initial, save, onStart }: RoleQuestionProps
         type="button"
         disabled={starting}
         onClick={start}
-        className="mt-5 inline-flex min-h-14 w-full items-center justify-center rounded-2xl bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong disabled:opacity-40 sm:max-w-sm tall:mt-8"
+        className="mt-5 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-6 text-lg font-semibold text-white shadow-[0_2px_8px_rgba(14,110,103,0.22)] transition-all hover:bg-accent-strong active:scale-[0.98] disabled:opacity-40 sm:max-w-sm tall:mt-8"
       >
-        {starting ? "Ukládám…" : "Začít"}
+        {starting ? (
+          "Ukládám…"
+        ) : (
+          <>
+            Začít
+            <svg
+              aria-hidden
+              viewBox="0 0 24 24"
+              className="size-5 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M5 12h14" />
+              <path d="m13 6 6 6-6 6" />
+            </svg>
+          </>
+        )}
       </button>
     </div>
   );

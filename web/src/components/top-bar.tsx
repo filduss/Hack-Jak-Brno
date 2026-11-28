@@ -10,11 +10,15 @@ export function TopBar() {
   );
 }
 
-/** The mouse logo with the name. `small` for the test screens, where the task gets the room. */
+/** The mouse logo with the name. `small` for the mobile test screen, where the task gets the room. */
 export function BrandMark({ small = false }: { small?: boolean }) {
-  const size = small ? 36 : 48;
+  const size = small ? 38 : 48;
   return (
-    <span className={`flex items-center gap-3 font-semibold text-ink ${small ? "text-xl" : "text-2xl"}`}>
+    <span
+      className={`flex items-center font-semibold text-ink ${
+        small ? "gap-2.5 text-xl tracking-tight" : "gap-3 text-2xl"
+      }`}
+    >
       {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG, no optimisation needed */}
       <img src="/myska.svg" alt="" width={size} height={size} />
       Myška

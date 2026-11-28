@@ -20,7 +20,7 @@ export interface MobileStageLayoutProps {
     onClose?: () => void;
     onSkip: () => void;
   };
-  /** Round tests: "Další úkol" for someone who is lost. Ends the task as not done. */
+  /** Round tests: "Přeskočit úkol" for someone who is lost. Ends the task as not done. */
   skip?: { onSkip: () => void };
   locked?: boolean;
   actions?: ReactNode;
@@ -30,7 +30,6 @@ export interface MobileStageLayoutProps {
 }
 
 export function MobileStageLayout({
-  progress,
   title,
   hint,
   feedback,
@@ -43,72 +42,132 @@ export function MobileStageLayout({
 }: MobileStageLayoutProps) {
   const showOkBorder = locked && feedback?.tone === "done";
   return (
-    <main className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-surface">
-      <header className="flex min-h-12 shrink-0 items-center justify-between gap-2 px-3 pt-2 pb-1">
+    <main className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-canvas">
+      <header className="flex min-h-12 shrink-0 items-center justify-between gap-2 px-3 pt-2 pb-1.5">
         <BrandMark small />
-        <MobileProgress progress={progress} />
         {!hideLeave && <LeaveForm small />}
       </header>
 
-      <section aria-label="Úkol" className="mx-3 mb-2 shrink-0 rounded-2xl bg-accent-soft px-4 py-2.5 text-center">
-        <h1 className="line-clamp-3 text-lg leading-snug font-semibold tracking-tight text-balance">{title}</h1>
-        <div className="relative mt-1 min-h-6 text-sm leading-snug">
-          <p className={`text-ink-muted ${feedback ? "invisible" : ""}`}>{hint ?? " "}</p>
-          {feedback && (
-            <p
-              role="status"
-              className={`os-pop-in flex items-center justify-center font-semibold ${
-                feedback.tone === "done" ? "text-ok" : "text-ink-muted"
-              }`}
-            >
-              {feedback.tone === "done" ? `✓ ${feedback.text}` : feedback.text}
-            </p>
-          )}
+      <section
+        aria-label="Úkol"
+        className="relative mx-3 mb-2 shrink-0 overflow-hidden rounded-2xl border border-line bg-surface px-4 py-2.5 shadow-[0_2px_8px_rgba(29,29,31,0.04)]"
+      >
+        <div className={`text-center transition-opacity ${feedback ? "opacity-0" : ""}`}>
+          <h1 className="line-clamp-3 text-xl leading-snug font-semibold tracking-tight text-ink text-balance">{title}</h1>
+          {hint && <p className="mt-0.5 text-sm leading-snug text-ink-muted">{hint}</p>}
         </div>
+        {feedback && (
+          <p
+            role="status"
+            className={`os-pop-in absolute inset-0 flex items-center justify-center gap-2 px-4 text-base font-semibold ${
+              feedback.tone === "done" ? "bg-ok-soft text-ok" : "bg-accent-soft text-accent-strong"
+            }`}
+          >
+            {feedback.tone === "done" ? (
+              <svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="m8.5 12.5 2.5 2.5 4.5-5" />
+              </svg>
+            ) : (
+              <svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M8.5 12h7" />
+                <path d="m12.5 9 3 3-3 3" />
+              </svg>
+            )}
+            {feedback.text}
+          </p>
+        )}
       </section>
 
       <div
-        className={`relative min-h-0 flex-1 overflow-hidden border-y-2 bg-white transition-colors ${
-          showOkBorder ? "border-ok" : "border-line-strong"
+        className={`relative min-h-0 flex-1 overflow-hidden border-y bg-surface transition-colors ${
+          showOkBorder ? "border-ok" : "border-ink/12"
         }`}
       >
         <div inert={locked} className="size-full overflow-hidden">
           {children}
         </div>
         {help?.open && (
-          <MobileHelpSheet
-            text={help.text}
-            disabled={locked}
-            onClose={help.onClose ?? (() => {})}
-            onSkip={help.onSkip}
-          />
+          <MobileHelpSheet text={help.text} disabled={locked} onClose={help.onClose ?? (() => {})} />
         )}
       </div>
 
       {(help || skip || actions) && (
-        <footer className="flex shrink-0 items-center gap-3 px-3 pt-2 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-line bg-surface/95 px-3 pt-2 pb-[max(12px,env(safe-area-inset-bottom))]">
           {help && (
-            <button
-              type="button"
-              onClick={help.onOpen}
-              disabled={locked}
-              className={`inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl border-2 border-attention bg-attention-soft px-4 text-base font-semibold text-attention transition-shadow disabled:opacity-60 ${
-                actions ? "shrink-0" : "flex-1"
-              } ${help.offered && !help.active && !help.open ? "shadow-[0_6px_22px_rgba(138,75,15,0.28)]" : ""}`}
-            >
-              <span className="px-1">{help.offered && !help.active && !help.open ? "Poradit?" : "Nápověda"}</span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={help.onOpen}
+                disabled={locked}
+                className={`inline-flex min-h-13 items-center justify-center gap-2 rounded-2xl border border-attention/50 bg-attention-soft px-3.5 text-base font-semibold text-attention transition-all active:scale-[0.98] disabled:opacity-50 ${
+                  actions ? "shrink-0" : "ml-auto"
+                } ${help.offered && !help.active && !help.open ? "border-attention shadow-[0_6px_20px_rgba(138,75,15,0.25)]" : ""}`}
+              >
+                <svg
+                  aria-hidden
+                  viewBox="0 0 24 24"
+                  className="size-5 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M9 18h6" />
+                  <path d="M10 22h4" />
+                  <path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2Z" />
+                </svg>
+                <span>{help.offered && !help.active && !help.open ? "Poradit?" : "Nápověda"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={help.onSkip}
+                disabled={locked}
+                className="inline-flex min-h-13 shrink-0 items-center justify-center gap-2 rounded-2xl border border-accent/35 bg-surface px-3.5 text-base font-semibold text-accent-strong shadow-[0_2px_8px_rgba(14,110,103,0.08)] transition-all hover:border-accent hover:bg-accent-soft active:scale-[0.98] disabled:opacity-40"
+              >
+                Přeskočit krok
+                <svg
+                  aria-hidden
+                  viewBox="0 0 24 24"
+                  className="size-4 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m13 6 6 6-6 6" />
+                </svg>
+              </button>
+            </>
           )}
           {!help && skip && (
-            <Button
+            <button
               type="button"
-              variant="secondary"
               onClick={skip.onSkip}
               disabled={locked}
-              className={`min-h-14 px-4 ${actions ? "shrink-0" : "flex-1"}`}
+              className={`inline-flex min-h-14 items-center justify-center gap-2.5 rounded-2xl border border-accent/35 bg-surface px-5 text-lg font-semibold text-accent-strong shadow-[0_2px_8px_rgba(14,110,103,0.08)] transition-all hover:border-accent hover:bg-accent-soft active:scale-[0.98] disabled:opacity-40 ${
+                actions ? "shrink-0" : "ml-auto"
+              }`}
             >
-              Další úkol
-            </Button>
+              Přeskočit úkol
+              <svg
+                aria-hidden
+                viewBox="0 0 24 24"
+                className="size-5 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M5 12h14" />
+                <path d="m13 6 6 6-6 6" />
+              </svg>
+            </button>
           )}
           {actions && <div className="flex min-w-0 flex-1">{actions}</div>}
         </footer>
@@ -117,69 +176,15 @@ export function MobileStageLayout({
   );
 }
 
-function MobileProgress({ progress }: { progress: ProgressInfo }) {
-  if (progress.kind === "rounds") {
-    return (
-      <div className="pointer-events-none flex flex-col items-center gap-1 select-none">
-        <div
-          role="progressbar"
-          aria-label="Postup"
-          aria-valuemin={1}
-          aria-valuemax={4}
-          aria-valuenow={progress.round}
-          aria-valuetext={`Kolo ${progress.round} ze 4, úkol ${progress.task}`}
-          className="flex w-16 gap-1"
-        >
-          {[1, 2, 3, 4].map((r) => (
-            <span
-              key={r}
-              aria-hidden
-              className={`h-1.5 flex-1 rounded-full ${
-                r < progress.round ? "bg-line-strong" : r === progress.round ? "bg-accent" : "bg-line"
-              }`}
-            />
-          ))}
-        </div>
-        <span aria-hidden className="text-xs text-ink-muted">
-          Kolo {progress.round} · úkol {progress.task}
-        </span>
-      </div>
-    );
-  }
-  const { step, total } = progress;
-  return (
-    <div className="pointer-events-none flex flex-col items-center gap-1 select-none">
-      <div
-        role="progressbar"
-        aria-label="Postup"
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={step}
-        aria-valuetext={`Hotovo ${step} z ${total}`}
-        className="flex w-16 gap-1"
-      >
-        {Array.from({ length: total }, (_, i) => (
-          <span key={i} aria-hidden className={`h-1.5 flex-1 rounded-full ${i < step ? "bg-line-strong" : "bg-line"}`} />
-        ))}
-      </div>
-      <span aria-hidden className="text-xs text-ink-muted">
-        {Math.min(step + 1, total)} / {total}
-      </span>
-    </div>
-  );
-}
-
 /** Bottom help sheet inside the app area: no dark backdrop so highlights stay visible behind it. */
 function MobileHelpSheet({
   text,
   disabled,
   onClose,
-  onSkip,
 }: {
   text: string;
   disabled: boolean;
   onClose: () => void;
-  onSkip: () => void;
 }) {
   const sheetRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -197,20 +202,20 @@ function MobileHelpSheet({
       tabIndex={-1}
       role="dialog"
       aria-label="Nápověda"
-      className="os-sheet-in absolute inset-x-0 bottom-0 z-30 flex max-h-[55%] flex-col rounded-t-[24px] border-t-2 border-attention bg-attention-soft px-4 pt-2 pb-4 shadow-[0_-8px_30px_rgba(0,0,0,0.12)] outline-none"
+      className="os-sheet-in absolute inset-x-0 bottom-0 z-30 flex max-h-[58%] flex-col overflow-hidden rounded-t-[24px] border-t border-attention/40 bg-surface shadow-[0_-12px_36px_rgba(29,29,31,0.16)] outline-none"
     >
-      <div aria-hidden className="mx-auto mb-2 h-1 w-10 shrink-0 rounded-full bg-attention/40" />
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="shrink-0 border-b border-attention/15 bg-attention-soft px-4 pt-2 pb-2">
+        <div aria-hidden className="mx-auto mb-1.5 h-1 w-10 rounded-full bg-attention/35" />
+        <p className="text-center text-sm font-semibold text-attention">Nápověda</p>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-3">
         <div className="text-lg leading-snug text-ink">
           <p>{text}</p>
         </div>
       </div>
-      <div className="mt-3 flex shrink-0 gap-2">
-        <Button type="button" onClick={onClose} disabled={disabled} className="min-h-12 flex-1">
+      <div className="mt-3 flex shrink-0 px-4 pb-4">
+        <Button type="button" onClick={onClose} disabled={disabled} className="min-h-12 w-full rounded-xl">
           Rozumím
-        </Button>
-        <Button type="button" variant="secondary" onClick={onSkip} disabled={disabled} className="min-h-12 flex-1">
-          Přeskočit krok
         </Button>
       </div>
     </div>

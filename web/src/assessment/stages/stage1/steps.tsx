@@ -66,7 +66,7 @@ function Tooltip({ children }: { children: ReactNode }) {
   );
 }
 
-const PANEL = "rounded-2xl border-2 border-line-strong bg-surface shadow-[0_8px_30px_rgba(0,0,0,0.06)]";
+const PANEL = "rounded-2xl border border-line bg-surface shadow-[0_8px_24px_rgba(29,29,31,0.07)]";
 
 // ---------- 1. icon toolbar ----------
 
@@ -228,7 +228,7 @@ function DoubleClickStep({ onDone }: StepProps) {
   };
 
   return (
-    <div className="relative flex h-72 w-[min(36rem,100%)] items-start gap-4 rounded-2xl border-2 border-line-strong bg-canvas p-5">
+    <div className="relative flex h-72 w-[min(36rem,100%)] items-start gap-4 rounded-2xl border border-line bg-canvas p-5">
       {DESKTOP.map((d) => (
         <button
           key={d.id}
@@ -274,7 +274,7 @@ function WindowStep({ onDone }: StepProps) {
   const btn = "group relative flex h-12 w-14 items-center justify-center transition-colors";
 
   return (
-    <div className="relative flex h-80 w-[min(38rem,100%)] flex-col rounded-2xl border-2 border-line-strong bg-canvas">
+    <div className="relative flex h-80 w-[min(38rem,100%)] flex-col rounded-2xl border border-line bg-canvas">
       <div className="relative flex-1">
         {!closed && !minimized && (
           <div

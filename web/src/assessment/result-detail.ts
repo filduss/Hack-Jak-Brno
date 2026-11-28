@@ -440,7 +440,7 @@ export function measureTask(r: DetailRecord): Check[] {
       ];
     }
     case "skipped":
-      return [info("Úkol jste přeskočili tlačítkem Další úkol, proto „Ještě ne“. To je v pořádku, ukazuje to, co se vyplatí procvičit.")];
+      return [info("Úkol jste přeskočili tlačítkem Přeskočit úkol, proto „Ještě ne“. To je v pořádku, ukazuje to, co se vyplatí procvičit.")];
     case "critical":
       return [info("Jeden krok byl rizikový pro pacienta nebo pro data, proto úkol hned skončil jako „Ještě ne“.")];
   }
