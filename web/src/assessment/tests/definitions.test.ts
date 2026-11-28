@@ -19,7 +19,7 @@ describe("test definitions", () => {
           const help = t.help(v, r).trim();
           expect(retry.length, `${t.id} v${v} ${r} retryText`).toBeGreaterThan(0);
           expect(instr.length, `${t.id} v${v} ${r} instruction`).toBeGreaterThan(0);
-          expect(instr.split(/\s+/).length, `${t.id} v${v} ${r} instruction words`).toBeLessThanOrEqual(25);
+          expect(instr.split(/\s+/).length, `${t.id} v${v} ${r} instruction words`).toBeLessThanOrEqual(20);
           for (const text of [retry, instr, help]) {
             expect(text, `${t.id} v${v} ${r}`).not.toMatch(FORBIDDEN);
           }
@@ -30,7 +30,7 @@ describe("test definitions", () => {
             const mRetry = t.mobile.retryText?.(v, r).trim();
             if (mInstr !== undefined) {
               expect(mInstr.length, `${t.id} v${v} ${r} mobile instruction`).toBeGreaterThan(0);
-              expect(mInstr.split(/\s+/).length, `${t.id} v${v} ${r} mobile instruction words`).toBeLessThanOrEqual(25);
+              expect(mInstr.split(/\s+/).length, `${t.id} v${v} ${r} mobile instruction words`).toBeLessThanOrEqual(20);
               expect(mInstr, `${t.id} v${v} ${r} mobile instruction`).not.toMatch(FORBIDDEN);
             }
             for (const text of [mHint, mHelp, mRetry]) {

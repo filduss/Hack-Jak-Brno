@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TestDefinition } from "../test-types";
-import { testTexts } from "./texts";
+import { testTexts, czechNbsp } from "./texts";
 
 const baseDef = (over: Partial<TestDefinition> = {}): TestDefinition => ({
   id: "T",
@@ -66,5 +66,11 @@ describe("testTexts", () => {
       },
     });
     expect(testTexts(def, 0, "nonmedical", "mobile").hint).toBe("mobile hint");
+  });
+
+  it("binds Czech single-letter prepositions and conjunctions with non-breaking spaces", () => {
+    expect(czechNbsp("Pošlete soubor v chatu a k tomu vzkaz u sestry.")).toBe(
+      "Pošlete soubor v\u00a0chatu a\u00a0k\u00a0tomu vzkaz u\u00a0sestry.",
+    );
   });
 });
