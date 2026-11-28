@@ -1,5 +1,7 @@
 # Phases 2 and 5: the shell (TestFrame, layouts, retry)
 
+> **Superseded in part 2026-11-28:** points, the time limit, help and retry are gone (one try, marked wrong buttons). See `docs/notes/2026-11-28-2124-honza-one-try-no-points.md`.
+
 Part A (phase 2) makes `TestFrame` run the new rules on **desktop** and makes all 20 tests retry-ready.
 Part B (phase 5, after the round runner and results are done) adds the **mobile layout**.
 

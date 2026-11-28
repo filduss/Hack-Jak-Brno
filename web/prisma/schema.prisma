@@ -106,7 +106,7 @@ model Answer {
   area        Int // DigComp area 1–5
   competence  String // primary DigComp competence, e.g. "4.2"
   level       String // basic | intermediate | advanced | highly_advanced
-  outcome     String // pass | ok | fail (engine outcome, help penalty already applied)
+  outcome     String // pass | ok | fail (engine outcome: one try, pass = solved; ok only in older data)
   durationMs  Int // stored for task tuning only; never shown per person in admin
   createdAt   DateTime @default(now())
 

@@ -1,5 +1,7 @@
 # Phase 1: engine (pure functions, no UI change)
 
+> **Superseded in part 2026-11-28:** points, the time limit, help and retry are gone (one try, marked wrong buttons). See `docs/notes/2026-11-28-2124-honza-one-try-no-points.md`.
+
 Goal: all rules of the new system as small pure modules with unit tests. After this phase nothing visible changes; the old code still compiles because nothing is removed yet.
 
 Work in `web/src/assessment/`. Run `npx vitest run src/assessment/engine` often.

@@ -138,3 +138,6 @@ export const definition: TestDefinition = {
 - [ ] The correct folder is never first; order is stable per variant.
 - [ ] Correct folder in < 20 s → pass; look-alike → fail (sandbox).
 - [ ] Help: pointer animates file → correct folder; outcome with help on a correct move is `ok`.
+
+## One-try grading (2026-11-28)
+Superseded parts: time limit, pass time, help and retry no longer exist (`docs/notes/2026-11-28-2124-honza-one-try-no-points.md`). Mobile Sdílet, Přejmenovat and Smazat are marked wrong buttons (end the test). A look-alike or other folder is a wrong answer.

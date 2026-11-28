@@ -127,3 +127,6 @@ export const definition: TestDefinition = {
 - [ ] Clicking B does not lose the selection.
 - [ ] Bold is visible as weight, not colour.
 - [ ] Help highlights word, B and save in order.
+
+## One-try grading (2026-11-28)
+Superseded parts: time limit, pass time, help and retry no longer exist (`docs/notes/2026-11-28-2124-honza-one-try-no-points.md`). Kurzíva and Podtržení are marked wrong buttons (no longer labelled "nefunkční").

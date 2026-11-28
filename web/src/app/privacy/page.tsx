@@ -36,7 +36,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
   },
   {
     title: "Co ukládáme",
-    body: "Pracoviště a skupinu pozic (lékařské, nelékařské, administrativní), které vyberete, a u každé úlohy, jak dopadla a jak dlouho trvala (délka rozhoduje, zda se úloha počítá jako zvládnutá, a pomáhá nám úlohy vylepšovat). Dále kdy a s jakou verzí těchto podmínek jste souhlasili, abychom mohli souhlas doložit. Nic víc.",
+    body: "Pracoviště a skupinu pozic (lékařské, nelékařské, administrativní), které vyberete, a u každé úlohy, jak dopadla a jak dlouho trvala (délka o výsledku nerozhoduje, pomáhá nám jen úlohy vylepšovat). Dále kdy a s jakou verzí těchto podmínek jste souhlasili, abychom mohli souhlas doložit. Nic víc.",
   },
   {
     title: "Co neukládáme",
@@ -116,7 +116,7 @@ const DATA_MAP: { what: string; why: string; howLong: string }[] = [
   },
   {
     what: "Výsledky úloh a jejich délka",
-    why: "Váš výsledek (délka rozhoduje, zda je úloha zvládnutá) a kurzy, souhrny pro vedení, vylepšení úloh",
+    why: "Váš výsledek a kurzy, souhrny pro vedení; délka jen pro vylepšení úloh (o výsledku nerozhoduje)",
     howLong: "Do smazání průzkumu nebo do „Smazat mé odpovědi“",
   },
   {

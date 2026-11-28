@@ -126,3 +126,6 @@ export const definition: TestDefinition = {
 - [ ] Fixing the cause auto-reloads and shows the NIS login, then completes.
 - [ ] Helpdesk path scores 0.6 / 0.4 depending on clues checked.
 - [ ] Help highlights the clock or network icon, then the control in the flyout.
+
+## One-try grading (2026-11-28)
+Superseded parts: time limit, pass time, help and retry no longer exist (`docs/notes/2026-11-28-2124-honza-one-try-no-points.md`). Calling the helpdesk, joining FN-HOST or Kavarna-Free, turning airplane mode on and turning automatic time off are marked wrong buttons. Reload, restart browser, clear cache and opening panels stay neutral.

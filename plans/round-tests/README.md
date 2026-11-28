@@ -11,6 +11,8 @@ The Myška assessment measures hospital staff in the 5 DigComp 3.0 areas. Today 
 
 ## 2. Decisions that are fixed (do not change them; ask the team if one seems wrong)
 
+> **Superseded 2026-11-28 (D4–D8, D10 "duration decides"):** one try per test, no points, no time limit, no help; a wrong answer or a marked wrong button ends a test silently. See `docs/notes/2026-11-28-2124-honza-one-try-no-points.md` and `.claude/agents/test-builder.md`.
+
 | # | Decision | Where it matters |
 |---|---|---|
 | D1 | 5 areas × 4 levels, **one test per cell**: the existing 20 tests `A{area}-L{level}-<slug>`, reused. | everywhere |

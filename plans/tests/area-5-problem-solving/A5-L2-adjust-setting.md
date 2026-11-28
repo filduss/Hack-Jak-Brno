@@ -112,3 +112,6 @@ export const definition: TestDefinition = {
 - [ ] Menu, panel and shortcut all work and visibly change the NIS window only (not the runner).
 - [ ] Ctrl + / Ctrl − inside the frame does not zoom the browser page (or the limitation is documented).
 - [ ] Help targets depend on variant and on whether the panel is open.
+
+## One-try grading (2026-11-28)
+Superseded parts: time limit, pass time, help and retry no longer exist (`docs/notes/2026-11-28-2124-honza-one-try-no-points.md`). Soubor → Tisk is a marked wrong button.

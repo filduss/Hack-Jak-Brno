@@ -1,5 +1,7 @@
 # Phases 2, 7 and 8: the 20 tests
 
+> **Superseded in part 2026-11-28:** points, the time limit, help and retry are gone (one try, marked wrong buttons). See `docs/notes/2026-11-28-2124-honza-one-try-no-points.md`.
+
 - **Phase 2** (with `02-shell.md` part A): make every test retry-ready on desktop (§1, §2 column "Phase 2").
 - **Phase 7**: build `MobileComponent.tsx` for every test (§3, §2 "Mobile"). Order: all level-1 tests first (everyone plays them), then level 2, 3, 4.
 - **Phase 8**: desktop polish audit (§4).

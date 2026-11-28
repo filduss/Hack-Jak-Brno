@@ -124,3 +124,6 @@ export const definition: TestDefinition = {
 - [ ] Both safe AI options count as safe.
 - [ ] Help highlights update live as items are fixed.
 - [ ] All addresses use `.example`.
+
+## One-try grading (2026-11-28)
+Superseded parts: time limit, pass time, help and retry no longer exist (`docs/notes/2026-11-28-2124-honza-one-try-no-points.md`). Zrušit is a marked wrong button. Removing a colleague who belongs to the meeting is no longer solved.

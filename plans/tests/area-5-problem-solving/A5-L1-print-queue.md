@@ -24,3 +24,6 @@ Mobile: ⋮ / printer icon → print sheet → notification "Tisk čeká ve fron
 
 ## Logic
 `score.ts`: pure `step(state, action, variant)` reducer, `nextStep()` for the help pointer, `score` = 1 when printed.
+
+## One-try grading (2026-11-28)
+Superseded parts: time limit, pass time, help and retry no longer exist (`docs/notes/2026-11-28-2124-honza-one-try-no-points.md`). Restart the stuck job, Zrušit všechny dokumenty (cancels colleagues' prints, no longer a good path), cancelling your own job, PDF export, Uložit, Kopírovat and mobile Sdílet are marked wrong buttons. Find and zoom stay neutral.
