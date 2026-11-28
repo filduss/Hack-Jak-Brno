@@ -15,8 +15,6 @@ export type Need = "zoom" | "glare" | "dictation";
 export interface VariantData {
   need: Need;
   note: string;
-  help: string;
-  helpMobile: string;
 }
 export interface State {
   settings: Settings;
@@ -35,3 +33,7 @@ export function score(s: State, v: VariantData): TestReport {
   const value = base === 0 ? 0 : clamp01(base - 0.2 * unrelated);
   return { score: value, details: { final: x, methods: s.methods, unrelatedChanges: unrelated } };
 }
+
+/** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
+ *  id → what the person did, for the detailed results. */
+export const WRONG_ACTIONS = {} as const satisfies Record<string, string>;

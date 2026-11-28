@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import { WRONG_ACTIONS } from "./score";
 import MobileComponent from "./MobileComponent";
 
 export const definition: TestDefinition = {
@@ -12,16 +13,12 @@ export const definition: TestDefinition = {
   title: "Spot the errors in an AI-generated summary of a table",
   instruction: () => "Shrnutí tabulky napsala umělá inteligence. Označte věty, které s tabulkou nesouhlasí.",
   hint: () => "AI se může mýlit. Až budete mít vše označené, klikněte Hotovo.",
-  help: () => "Porovnejte každou větu od AI s řádkem v tabulce. Ukazujeme vám řádky, na které se vyplatí podívat. Nakonec klikněte Hotovo.",
-  helpAfterMs: 25_000,
   completion: "button",
-  retry: "keep",
-  retryText: () => "Zatím to úplně nesedí. Porovnejte každou větu s tabulkou a pak dejte znovu Hotovo.",
+  wrongActions: WRONG_ACTIONS,
   variantCount: 3,
   component: Component,
   mobile: {
     component: MobileComponent,
     hint: () => "AI se může mýlit. Až budete mít vše označené, dejte Hotovo.",
-    help: () => "Přepínejte mezi Shrnutím od AI a Tabulkou, označte nesprávné věty a pak dejte Hotovo.",
   },
 };

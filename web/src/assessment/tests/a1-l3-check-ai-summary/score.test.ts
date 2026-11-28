@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { judgeTry } from "../../engine/outcome";
+import { judge } from "../../engine/outcome";
 import { VARIANTS } from "./variants";
 import { score } from "./score";
 
@@ -15,9 +15,9 @@ describe("A1-L3 score (variant 0)", () => {
     expect(score({ marked }, VARIANTS[0]).score).toBeCloseTo(expected);
   });
   it("judges missing hit or false positive as retry, exact set as solved", () => {
-    expect(judgeTry(score({ marked: ["s2"] }, VARIANTS[0]))).toBe("retry");
-    expect(judgeTry(score({ marked: ["s2", "s4", "s1"] }, VARIANTS[0]))).toBe("retry");
-    expect(judgeTry(score({ marked: ["s2", "s4"] }, VARIANTS[0]))).toBe("solved");
+    expect(judge(score({ marked: ["s2"] }, VARIANTS[0]))).toBe("wrong");
+    expect(judge(score({ marked: ["s2", "s4", "s1"] }, VARIANTS[0]))).toBe("wrong");
+    expect(judge(score({ marked: ["s2", "s4"] }, VARIANTS[0]))).toBe("solved");
   });
   it("every variant has exactly two wrong sentences, each pointing at an existing row", () => {
     for (const v of VARIANTS) {

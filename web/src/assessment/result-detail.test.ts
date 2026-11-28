@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { finalPoints, outcomeOf, type EndReason } from "./engine/outcome";
-import { areaReasonCs, explainTask, measureTask, passSeconds, RULES_CS, stepNoteCs, type DetailRecord } from "./result-detail";
+import { outcomeOf, type EndReason } from "./engine/outcome";
+import { areaReasonCs, explainTask, measureTask, RULES_CS, stepNoteCs, type DetailRecord } from "./result-detail";
+import { WRONG_ACTIONS_BY_TEST } from "./tests/wrong-actions";
 import { buildResultFeedback } from "./result-feedback";
 import { scoreAreasDetailed } from "./scoring";
 import { CATALOGUE } from "./tests/catalogue";
@@ -39,9 +40,7 @@ function untouchedRecords(): DetailRecord[] {
           outcome: "fail",
           durationMs: 30_000,
           skipped: true,
-          helpUsed: true,
           endReason: "skipped",
-          wrongAttempts: 0,
           layout: "desktop",
           details: rep.details,
         });
@@ -78,57 +77,57 @@ describe("explainTask", () => {
   });
 });
 
-function recordFor(endReason: EndReason, durationMs: number, helpUsed: boolean, wrongAttempts = 0): DetailRecord {
-  const pts = finalPoints(endReason, durationMs, helpUsed);
+function recordFor(endReason: EndReason, wrongAction: string | null = null): DetailRecord {
   return {
-    testId: "A4-L1-lock-screen",
+    testId: "A1-L1-move-file",
     variant: 0,
     role: "nonmedical",
     rawScore: endReason === "solved" ? 1 : 0,
     criticalError: endReason === "critical",
-    outcome: outcomeOf(endReason, pts),
-    durationMs,
+    outcome: outcomeOf(endReason),
+    durationMs: 120_000,
     skipped: endReason === "skipped",
-    helpUsed,
     endReason,
-    wrongAttempts,
+    wrongAction,
     layout: "desktop",
-    details: { action: "lock" },
+    details: { movedTo: endReason === "solved" ? "a" : null },
   };
 }
 
+const text = (r: DetailRecord) => measureTask(r).map((c) => c.textCs).join(" ");
+
 describe("measureTask", () => {
-  it("explains solved on time vs slow at the exact boundary (no help)", () => {
-    const fast = recordFor("solved", 25_999, false);
-    expect(fast.outcome).toBe("pass");
-    expect(measureTask(fast).map((c) => c.textCs).join(" ")).toContain("za 25 s, tedy včas");
-
-    const slow = recordFor("solved", 26_000, false);
-    expect(slow.outcome).toBe("fail");
-    const slowText = measureTask(slow).map((c) => c.textCs).join(" ");
-    expect(slowText).toContain("za 26 s");
-    expect(slowText).toContain(`do ${passSeconds(false)} s`);
+  it("passes a solved task whatever the time, and never talks about seconds", () => {
+    const r = recordFor("solved");
+    expect(r.outcome).toBe("pass");
+    expect(text(r)).toContain("dokončili");
+    expect(text(r)).not.toMatch(/\d+ s\b/);
   });
 
-  it("explains solved on time vs slow at the exact boundary (with help)", () => {
-    const fast = recordFor("solved", 15_999, true);
-    expect(fast.outcome).toBe("pass");
-    expect(measureTask(fast).map((c) => c.textCs).join(" ")).toContain("s nápovědou za 15 s, tedy včas");
-
-    const slow = recordFor("solved", 16_000, true);
-    expect(slow.outcome).toBe("fail");
-    const slowText = measureTask(slow).map((c) => c.textCs).join(" ");
-    expect(slowText).toContain("s nápovědou za 16 s");
-    expect(slowText).toContain(`do ${passSeconds(true)} s s nápovědou`);
+  it("names the marked wrong button that ended the task", () => {
+    expect(text(recordFor("wrong", "delete"))).toContain(WRONG_ACTIONS_BY_TEST["A1-L1-move-file"].delete);
+    expect(text(recordFor("wrong"))).toContain("jeden pokus");
   });
 
-  it("explains timeout, skipped, critical, and wrongAttempts without mentioning points", () => {
-    expect(measureTask(recordFor("timeout", 39_000, false)).map((c) => c.textCs).join(" ")).toContain("39 s");
-    expect(measureTask(recordFor("skipped", 4_000, true)).map((c) => c.textCs).join(" ")).toContain("přeskočili");
-    expect(measureTask(recordFor("critical", 3_000, false)).map((c) => c.textCs).join(" ")).toContain("rizikový krok".replace("rizikový krok", "rizikový"));
-    expect(measureTask(recordFor("solved", 12_000, false, 2)).map((c) => c.textCs).join(" ")).toContain("2×");
-    expect(RULES_CS[0]).toContain("25 s");
-    expect(RULES_CS[0]).toContain("15 s");
+  it("explains skipped and critical", () => {
+    expect(text(recordFor("skipped"))).toContain("Další úkol");
+    expect(text(recordFor("critical"))).toContain("rizikový");
+  });
+
+  it("states the one-try rule with no time limit and no points", () => {
+    const rules = RULES_CS.join(" ");
+    expect(rules).toContain("jeden pokus");
+    expect(rules).toContain("Na čase nezáleží");
+    expect(rules.toLowerCase()).not.toContain("bod");
+    expect(rules).not.toMatch(/\d+ s\b/);
+  });
+
+  it("every marked wrong button has a calm sentence", () => {
+    for (const [id, map] of Object.entries(WRONG_ACTIONS_BY_TEST))
+      for (const [key, sentence] of Object.entries(map)) {
+        expect(sentence.trim().length, `${id} ${key}`).toBeGreaterThan(0);
+        for (const w of SHAMING) expect(sentence.toLowerCase(), `${id} ${key}`).not.toContain(w);
+      }
   });
 });
 

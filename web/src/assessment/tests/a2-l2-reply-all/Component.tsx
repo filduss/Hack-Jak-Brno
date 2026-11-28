@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { HelpOutline, MailList, MailView, Screen, Window } from "../../mock-os";
+import { MailList, MailView, Screen, Window } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { initialState, recipients, score, type Choice, type State } from "./score";
 import { CHOICES, mailById, VARIANTS } from "./variants";
@@ -8,7 +8,7 @@ import { toMessage } from "./message";
 
 const COMPOSE_TITLE: Record<Choice, string> = { reply: "Odpověď", replyAll: "Odpověď všem", forward: "Přeposlání" };
 
-export default function Component({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function Component({ variant, report, complete, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(() => initialState(v));
   const [read, setRead] = useState<Set<string>>(() => new Set([v.startId]));
@@ -29,12 +29,9 @@ export default function Component({ variant, report, complete, disabled, helpAct
   };
 
   const current = mailById(v, state.openId);
-  const onTarget = state.openId === v.targetId;
 
   return (
     <Screen>
-      <HelpOutline active={helpActive && !state.choice && !onTarget} helpId={`mail-${v.targetId}`} label="1. Otevřít" />
-      <HelpOutline active={helpActive && !state.choice && onTarget} helpId="action-reply" label="2. Odpovědět" />
       <Window title="Pošta">
         <div className="flex h-full min-h-0">
           <div className="w-[280px] shrink-0 overflow-auto border-r border-slate-300">

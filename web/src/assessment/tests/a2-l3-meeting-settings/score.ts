@@ -49,3 +49,7 @@ export function score(s: State, v: VariantData): TestReport {
     details: { final: { link: s.link, recording: s.recording, ai: s.ai, participants: s.participants }, safe, keyed: items.length },
   };
 }
+
+/** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
+ *  id → what the person did, for the detailed results. */
+export const WRONG_ACTIONS = {} as const satisfies Record<string, string>;

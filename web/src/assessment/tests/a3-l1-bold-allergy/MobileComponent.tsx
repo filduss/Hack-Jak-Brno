@@ -1,18 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import { AppBar, AppBody, MobileApp, Toast } from "../../mock-mobile";
-import { HelpOutline, Highlight } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
-import { useRetryUnlock } from "../_shared";
-import { initialState, score, tokenize, type State } from "./score";
+import { initialState, score, tokenize, type State, type WrongAction } from "./score";
 import { VARIANTS } from "./variants";
 
-export default function MobileComponent({ variant, report, complete, disabled, helpActive, attempt }: TestComponentProps) {
+export default function MobileComponent({ variant, report, complete, fail, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
   const tokens = tokenize(v.lines);
-
-  useRetryUnlock(attempt, () => setState((s) => ({ ...s, saved: false })));
 
   useEffect(() => {
     report(score(state, v));
@@ -41,9 +37,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
     complete();
   };
 
-  const targetBold = state.bold.includes(v.targetTokenId);
-  const targetSelected = state.selection.includes(v.targetTokenId);
-  const helpStep = !helpActive ? 0 : targetBold ? 3 : targetSelected ? 2 : 1;
 
   return (
     <MobileApp>
@@ -53,7 +46,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
         actions={
           <button
             type="button"
-            data-help-id="save"
             disabled={disabled || state.saved}
             onClick={save}
             className="min-h-11 rounded-xl bg-sky-700 px-3.5 text-sm font-semibold text-white active:bg-sky-800 disabled:opacity-40"
@@ -65,26 +57,37 @@ export default function MobileComponent({ variant, report, complete, disabled, h
 
       {state.selection.length > 0 && (
         <div role="toolbar" aria-label="Formátování textu" className="flex shrink-0 items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-1.5">
-          <Highlight active={helpStep === 2} label="2. B" badgeSide="left">
-            <button
-              type="button"
-              aria-label="Tučně"
-              aria-pressed={state.bold.includes(state.selection[0])}
-              disabled={disabled}
-              onClick={applyBold}
-              className={`size-12 rounded-xl border-2 text-lg font-bold ${
-                state.bold.includes(state.selection[0])
-                  ? "border-sky-800 bg-sky-700 text-white"
-                  : "border-slate-400 bg-white text-slate-900 active:bg-slate-100"
-              }`}
-            >
-              B
-            </button>
-          </Highlight>
-          <button type="button" aria-label="Kurzíva (nefunkční)" disabled={disabled} className="size-12 rounded-xl border border-slate-300 bg-white text-lg text-slate-500 italic">
+          <button
+            type="button"
+            aria-label="Tučně"
+            aria-pressed={state.bold.includes(state.selection[0])}
+            disabled={disabled}
+            onClick={applyBold}
+            className={`size-12 rounded-xl border-2 text-lg font-bold ${
+              state.bold.includes(state.selection[0])
+                ? "border-sky-800 bg-sky-700 text-white"
+                : "border-slate-400 bg-white text-slate-900 active:bg-slate-100"
+            }`}
+          >
+            B
+          </button>
+          {/* Marked wrong buttons (score.ts WRONG_ACTIONS): the task asks for bold only. */}
+          <button
+            type="button"
+            aria-label="Kurzíva"
+            disabled={disabled}
+            onClick={() => fail("italic" satisfies WrongAction)}
+            className="size-12 rounded-xl border-2 border-slate-400 bg-white text-lg text-slate-900 italic active:bg-slate-100"
+          >
             I
           </button>
-          <button type="button" aria-label="Podtržení (nefunkční)" disabled={disabled} className="size-12 rounded-xl border border-slate-300 bg-white text-lg text-slate-500 underline">
+          <button
+            type="button"
+            aria-label="Podtržení"
+            disabled={disabled}
+            onClick={() => fail("underline" satisfies WrongAction)}
+            className="size-12 rounded-xl border-2 border-slate-400 bg-white text-lg text-slate-900 underline active:bg-slate-100"
+          >
             U
           </button>
         </div>
@@ -99,7 +102,7 @@ export default function MobileComponent({ variant, report, complete, disabled, h
                 .map((t) => {
                   const isBold = state.bold.includes(t.id);
                   const isSel = state.selection.includes(t.id);
-                  const btn = (
+                  return (
                     <button
                       key={t.id}
                       type="button"
@@ -113,20 +116,12 @@ export default function MobileComponent({ variant, report, complete, disabled, h
                       {t.text}
                     </button>
                   );
-                  return helpStep === 1 && t.id === v.targetTokenId ? (
-                    <Highlight key={t.id} active label="1. Klepněte">
-                      {btn}
-                    </Highlight>
-                  ) : (
-                    btn
-                  );
                 })}
             </p>
           ))}
         </div>
       </AppBody>
 
-      <HelpOutline active={helpStep === 3} helpId="save" label="3. Uložit" />
       <Toast show={state.saved} text="Uloženo" />
     </MobileApp>
   );

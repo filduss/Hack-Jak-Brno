@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { judgeTry } from "../../engine/outcome";
+import { judge } from "../../engine/outcome";
 import { ORDER, VARIANTS } from "./variants";
 import { initialState, score, send, setUrgency, togglePick, type State } from "./score";
 
@@ -9,7 +9,7 @@ const st = (picked: string[], urgency: State["urgency"] = "normal"): State => ({
 describe("A5-L4 helpdesk ticket score", () => {
   it("the four needed facts + right urgency → solved", () => {
     expect(score(st(["f1", "f2", "f3", "f4"]), v).score).toBe(1);
-    expect(judgeTry(score(st(["f1", "f2", "f3", "f4"]), v))).toBe("solved");
+    expect(judge(score(st(["f1", "f2", "f3", "f4"]), v))).toBe("solved");
   });
   it("a password included → not solved and reported", () => {
     const r = score(st(["f1", "f2", "f3", "f4", "f7"]), v);

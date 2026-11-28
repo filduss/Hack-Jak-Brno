@@ -1,16 +1,15 @@
 "use client";
-// Hosts one test in StageLayout (desktop) or MobileStageLayout (mobile) (plans/round-tests/02-shell.md):
-//   - pausable active-time clock (pauses when the tab is hidden or phone is in landscape);
-//   - hidden points rule (engine/points.ts) and fixed 39 s active-time limit;
-//   - wrong tries can be retried ("reset" restarts after RETRY_PAUSE_MS; "keep" unlocks in place)
-//     and show a calm one-line note; "none" tests end on a wrong try with the same neutral feedback;
-//   - help ("Nápověda", offered after helpAfterMs) lowers hidden points once but never ends a test;
-//   - "Přeskočit krok" skips immediately; critical errors end immediately with neutral feedback.
+// Hosts one test in StageLayout (desktop) or MobileStageLayout (mobile). Grading since 2026-11-28
+// (docs/notes/2026-11-28-2124-honza-one-try-no-points.md): one try, no points, no time limit, no help.
+//   - complete(): the test submits its answer; the shell judges the last report (solved / wrong / critical);
+//   - fail(action): a marked wrong button (definition.wrongActions) ends the test at once, silently;
+//   - "Další úkol" skips immediately (not done);
+//   - every end looks the same ("Pokračujeme dalším úkolem"), so nobody can tell pass from fail here;
+//   - a pausable active-time clock still measures duration (stored for task tuning, decides nothing).
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FRAME_HEIGHT, FRAME_WIDTH, RESULT_PAUSE_MS, RETRY_PAUSE_MS, TIME_LIMIT_MS } from "../config";
+import { FRAME_HEIGHT, FRAME_WIDTH, RESULT_PAUSE_MS } from "../config";
 import { activeMs, pauseClock, resumeClock, startClock, type Clock } from "../engine/clock";
-import { finalPoints, judgeTry, outcomeOf, type EndReason } from "../engine/outcome";
-import { pointsAt } from "../engine/points";
+import { judge, outcomeOf, type EndReason } from "../engine/outcome";
 import { clamp01 } from "../engine/random";
 import { FrameScaleContext } from "../mock-os/frame-context";
 import { MobileStageLayout } from "../stages/MobileStageLayout";
@@ -29,11 +28,12 @@ interface TestFrameProps {
   onFinish: (result: TestResult) => void;
   /** Progress shown in the corner. Rounds: { kind: "rounds", round, task }. */
   progress?: ProgressInfo;
-  /** Dev pages only: live state for the points panel. Never passed in the real flow. */
-  onDevTick?: (t: { activeMs: number; points: number; helpUsed: boolean; wrongAttempts: number }) => void;
   /** Admin test lab: hide the participant's "Odejít" (it would end a participant session). */
   hideLeave?: boolean;
 }
+
+/** The same calm line after every end, solved or not. */
+const END_FEEDBACK = { text: "Pokračujeme dalším úkolem", tone: "neutral" as const };
 
 export function TestFrame({
   definition,
@@ -43,7 +43,6 @@ export function TestFrame({
   disableLandscapeCheck = false,
   onFinish,
   progress = { kind: "steps", step: 0, total: 1 },
-  onDevTick,
   hideLeave = false,
 }: TestFrameProps) {
   const startedAtIso = useRef("");
@@ -51,22 +50,12 @@ export function TestFrame({
   const finished = useRef(false);
   const evaluating = useRef(false);
   const lastReport = useRef<TestReport>({ score: 0, details: {} });
-  const helpAtMs = useRef<number | null>(null);
-  const wrongAttempts = useRef(0);
   const interactions = useRef(0);
   const finishTimer = useRef<number | null>(null);
-  const retryTimer = useRef<number | null>(null);
   const evalTimer = useRef<number | null>(null);
   const onFinishRef = useRef(onFinish);
-  const onDevTickRef = useRef(onDevTick);
 
-  const [attempt, setAttempt] = useState(0);
-  const [retryNote, setRetryNote] = useState<{ text: string; n: number } | null>(null);
-  const [retryLocked, setRetryLocked] = useState(false);
   const [ended, setEnded] = useState<EndReason | null>(null);
-  const [helpOffered, setHelpOffered] = useState(false);
-  const [helpActive, setHelpActive] = useState(false);
-  const [helpSheetOpen, setHelpSheetOpen] = useState(false);
 
   const landscape = useLandscape();
   const rotated = layout === "mobile" && !disableLandscapeCheck && landscape;
@@ -80,7 +69,6 @@ export function TestFrame({
 
   useEffect(() => {
     onFinishRef.current = onFinish;
-    onDevTickRef.current = onDevTick;
   });
 
   const hasMobile = layout === "mobile" && !!definition.mobile;
@@ -94,12 +82,9 @@ export function TestFrame({
   }, [layout, definition.id, definition.mobile]);
 
   const finish = useCallback(
-    (reason: EndReason, atMs: number) => {
+    (reason: EndReason, atMs: number, wrongAction: string | null = null) => {
       if (finished.current) return;
       finished.current = true;
-      if (retryTimer.current !== null) window.clearTimeout(retryTimer.current);
-      const helpUsed = helpAtMs.current !== null;
-      const points = finalPoints(reason, atMs, helpUsed);
       const r = lastReport.current;
       const result: TestResult = {
         testId: definition.id,
@@ -109,62 +94,40 @@ export function TestFrame({
         variant,
         role,
         layout: effectiveLayout,
-        rawScore: clamp01(r.score),
-        points,
+        rawScore: wrongAction ? 0 : clamp01(r.score),
         endReason: reason,
-        outcome: outcomeOf(reason, points),
-        criticalError: !!r.criticalError,
+        wrongAction,
+        outcome: outcomeOf(reason),
+        criticalError: reason === "critical",
         durationMs: Math.round(atMs),
         skipped: reason === "skipped",
-        helpUsed,
-        helpAtMs: helpAtMs.current,
-        wrongAttempts: wrongAttempts.current,
         interactionCount: interactions.current,
         startedAt: startedAtIso.current,
-        details: r.details,
+        details: wrongAction ? { ...r.details, wrongAction } : r.details,
       };
       if (reason === "skipped") {
         onFinishRef.current(result);
         return;
       }
-      setHelpSheetOpen(false);
       setEnded(reason);
       finishTimer.current = window.setTimeout(() => onFinishRef.current(result), RESULT_PAUSE_MS);
     },
     [definition, variant, role, effectiveLayout],
   );
 
-  // Clock, active-time limit, and help-offer threshold. Strict-Mode remount resets everything cleanly.
+  // Clock. Strict-Mode remount resets everything cleanly.
   useEffect(() => {
     finished.current = false;
     evaluating.current = false;
     const now = performance.now();
     clock.current = document.hidden || rotated ? pauseClock(startClock(now), now) : startClock(now);
     startedAtIso.current = new Date().toISOString();
-
-    const tick = () => {
-      if (finished.current) return;
-      const ms = activeMs(clock.current, performance.now());
-      if (ms >= definition.helpAfterMs) setHelpOffered(true);
-      onDevTickRef.current?.({
-        activeMs: ms,
-        points: pointsAt(ms, helpAtMs.current !== null),
-        helpUsed: helpAtMs.current !== null,
-        wrongAttempts: wrongAttempts.current,
-      });
-      if (ms >= TIME_LIMIT_MS) finish("timeout", TIME_LIMIT_MS);
-    };
-
-    tick();
-    const interval = window.setInterval(tick, 250);
     return () => {
-      window.clearInterval(interval);
       if (finishTimer.current !== null) window.clearTimeout(finishTimer.current);
-      if (retryTimer.current !== null) window.clearTimeout(retryTimer.current);
       if (evalTimer.current !== null) window.clearTimeout(evalTimer.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- rotated is synced by the pause effect below
-  }, [definition.helpAfterMs, finish]);
+  }, [finish]);
 
   // Pause active time while the tab is hidden or the mobile rotate overlay is showing.
   useEffect(() => {
@@ -177,27 +140,12 @@ export function TestFrame({
     return () => document.removeEventListener("visibilitychange", syncPause);
   }, [rotated]);
 
+  const now = () => activeMs(clock.current, performance.now());
+
   const report = useCallback((r: TestReport) => {
     if (finished.current) return;
     lastReport.current = r;
   }, []);
-
-  const retry = useCallback(() => {
-    if (finished.current) return;
-    wrongAttempts.current += 1;
-    setRetryNote({ text: texts.retryText, n: wrongAttempts.current });
-    if (definition.retry === "reset") {
-      setRetryLocked(true);
-      retryTimer.current = window.setTimeout(() => {
-        if (finished.current) return;
-        lastReport.current = { score: 0, details: {} };
-        setAttempt((a) => a + 1);
-        setRetryLocked(false);
-      }, RETRY_PAUSE_MS);
-    } else {
-      setAttempt((a) => a + 1);
-    }
-  }, [definition.retry, texts.retryText]);
 
   // Tests call complete() in the same handler that updates their state, before their report() effect
   // runs. Judge one tick later so lastReport reflects the latest state.
@@ -208,46 +156,41 @@ export function TestFrame({
     evalTimer.current = window.setTimeout(() => {
       evaluating.current = false;
       if (finished.current) return;
-      const verdict = judgeTry(lastReport.current);
-      if (verdict === "solved") finish("solved", at);
-      else if (verdict === "critical") finish("critical", at);
-      else if (definition.retry === "none") finish("wrong", at);
-      else retry();
+      finish(judge(lastReport.current), at);
     }, 60);
-  }, [finish, retry, definition.retry]);
+  }, [finish]);
 
-  const openHelp = useCallback(() => {
-    if (finished.current) return;
-    if (helpAtMs.current === null) {
-      helpAtMs.current = activeMs(clock.current, performance.now());
-    }
-    setHelpActive(true);
-    setHelpSheetOpen(true);
-  }, []);
+  const fail = useCallback(
+    (action: string) => {
+      if (finished.current) return;
+      if (process.env.NODE_ENV === "development" && !(action in definition.wrongActions)) {
+        console.warn(`Test ${definition.id}: fail("${action}") is not listed in wrongActions.`);
+      }
+      finish("wrong", activeMs(clock.current, performance.now()), action);
+    },
+    [finish, definition.id, definition.wrongActions],
+  );
+
+  const skip = { onSkip: () => finish("skipped", now()) };
 
   // Keyboard users start inside the frame.
   useEffect(() => {
     frameRef.current?.focus({ preventScroll: true });
   }, []);
 
-  const feedback = ended
-    ? ended === "solved"
-      ? { text: "Hotovo", tone: "done" as const }
-      : { text: "Pokračujeme dalším úkolem", tone: "neutral" as const }
-    : undefined;
+  const feedback = ended ? END_FEEDBACK : undefined;
+  const locked = ended !== null;
 
   const Test = hasMobile ? definition.mobile!.component : definition.component;
   const testEl = (
     <Test
-      key={definition.retry === "reset" ? attempt : 0}
-      attempt={attempt}
       layout={effectiveLayout}
       variant={variant}
       role={role}
       report={report}
       complete={complete}
-      disabled={ended !== null || retryLocked}
-      helpActive={helpActive}
+      fail={fail}
+      disabled={locked}
     />
   );
 
@@ -258,24 +201,11 @@ export function TestFrame({
           progress={progress}
           title={texts.instruction}
           hint={texts.hint}
-          note={retryNote ?? undefined}
           feedback={feedback}
-          help={{
-            text: texts.help,
-            offered: helpOffered,
-            open: helpSheetOpen,
-            active: helpActive,
-            onOpen: openHelp,
-            onClose: () => setHelpSheetOpen(false),
-            onSkip: () => finish("skipped", activeMs(clock.current, performance.now())),
-          }}
-          locked={ended !== null}
+          skip={skip}
+          locked={locked}
           hideLeave={hideLeave}
-          actions={
-            definition.completion === "button" && (
-              <HotovoButton onClick={complete} disabled={ended !== null || retryLocked} className="w-full px-4" />
-            )
-          }
+          actions={definition.completion === "button" && <HotovoButton onClick={complete} disabled={locked} className="w-full px-4" />}
         >
           <FrameScaleContext.Provider value={{ scale: 1, frameRef, frame: frameEl }}>
             <div
@@ -295,18 +225,11 @@ export function TestFrame({
           progress={progress}
           title={texts.instruction}
           hint={texts.hint}
-          note={retryNote ?? undefined}
           feedback={feedback}
-          help={{
-            text: texts.help,
-            offered: helpOffered,
-            open: helpActive,
-            onOpen: openHelp,
-            onSkip: () => finish("skipped", activeMs(clock.current, performance.now())),
-          }}
-          locked={ended !== null}
+          skip={skip}
+          locked={locked}
           hideLeave={hideLeave}
-          actions={definition.completion === "button" && <HotovoButton onClick={complete} disabled={ended !== null || retryLocked} />}
+          actions={definition.completion === "button" && <HotovoButton onClick={complete} disabled={locked} />}
         >
           {(scale) => (
             <FrameScaleContext.Provider value={{ scale, frameRef, frame: frameEl }}>

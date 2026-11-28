@@ -12,8 +12,6 @@ export const VARIANTS: VariantData[] = [
       { id: "f3", name: "Rozpis_sluzeb_prosinec_KONCEPT.xlsx", kind: "xlsx", date: "12. 11.", role: "near" },
       { id: "f4", name: "Dovolene_2026.xlsx", kind: "xlsx", date: "3. 1.", role: "unrelated" },
     ],
-    help: "Klikněte na Přiložit, vyberte ‚Rozpis_sluzeb_prosinec.xlsx‘ a klikněte Odeslat.",
-    helpMobile: "Klepněte na Přiložit, vyberte ‚Rozpis_sluzeb_prosinec.xlsx‘ a pak na Odeslat.",
   },
   {
     requester: "MUDr. Petr Malý",
@@ -26,8 +24,6 @@ export const VARIANTS: VariantData[] = [
       { id: "f3", name: "Program_porady.docx", kind: "docx", date: "21. 11.", role: "near" },
       { id: "f4", name: "Foto_nastenka.jpg", kind: "img", date: "24. 11.", role: "unrelated" },
     ],
-    help: "Klikněte na Přiložit, vyberte ‚Zapis_porada_pondeli.docx‘ a klikněte Odeslat.",
-    helpMobile: "Klepněte na Přiložit, vyberte ‚Zapis_porada_pondeli.docx‘ a pak na Odeslat.",
   },
   {
     requester: "Tým INT-A",
@@ -40,7 +36,5 @@ export const VARIANTS: VariantData[] = [
       { id: "f3", name: "Certifikat_skoleni_NIS.pdf", kind: "pdf", date: "25. 11.", role: "correct" },
       { id: "f4", name: "Prezentace_NIS.pptx", kind: "docx", date: "25. 11.", role: "unrelated" },
     ],
-    help: "Klikněte na Přiložit, vyberte ‚Certifikat_skoleni_NIS.pdf‘ a klikněte Odeslat.",
-    helpMobile: "Klepněte na Přiložit, vyberte ‚Certifikat_skoleni_NIS.pdf‘ a pak na Odeslat.",
   },
 ];

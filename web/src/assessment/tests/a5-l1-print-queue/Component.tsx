@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Dialog, Highlight, MenuBar, NisWindow, PcButton, Screen, SuccessFlash, Window } from "../../mock-os";
+import { Dialog, MenuBar, NisWindow, PcButton, Screen, SuccessFlash, Window } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
-import { initialState, nextStep, score, STATUS_CS, step, type Action, type State } from "./score";
+import { initialState, score, STATUS_CS, step, type Action, type State } from "./score";
 import { getVariant } from "./variants";
 
-export default function Component({ variant, role, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function Component({ variant, role, report, complete, disabled }: TestComponentProps) {
   const v = getVariant(variant, role);
   const [state, setState] = useState<State>(() => initialState(v));
   const [flash, setFlash] = useState("");
@@ -43,7 +43,6 @@ export default function Component({ variant, role, report, complete, disabled, h
     return () => window.removeEventListener("keydown", onKey);
   }, [disabled, v]);
 
-  const next = helpActive ? nextStep(state) : null;
   const waiting = state.jobs.some((j) => j.mine && j.status === "waiting");
   const queueBadge = state.jobs.filter((j) => j.status === "waiting" || j.status === "error").length;
 
@@ -68,11 +67,9 @@ export default function Component({ variant, role, report, complete, disabled, h
   const doc = (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
-        <Highlight active={next === "print"} label="Tisk">
-          <PcButton data-help-id="print" disabled={disabled} onClick={() => act({ type: "openPrint" })}>
-            Tisk
-          </PcButton>
-        </Highlight>
+        <PcButton disabled={disabled} onClick={() => act({ type: "openPrint" })}>
+          Tisk
+        </PcButton>
         <PcButton disabled={disabled} onClick={() => !disabled && setFlash("Uloženo")}>
           Uložit
         </PcButton>
@@ -92,18 +89,15 @@ export default function Component({ variant, role, report, complete, disabled, h
     <>
       <span className="inline-flex h-9 items-center rounded-lg border border-slate-300/80 bg-white/90 px-3 text-sm font-medium">{v.skin === "clinical" ? "NIS" : v.app.split(" – ")[0]}</span>
       {state.prints > 0 && (
-        <Highlight active={next === "queue"} label="Fronta" className="flex h-full items-center">
-          <button
-            type="button"
-            data-help-id="queue-tray"
-            disabled={disabled}
-            onClick={() => act({ type: "openQueue" })}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300/80 bg-white/90 px-3 text-sm font-medium hover:bg-white"
-          >
-            Fronta tisku
-            {queueBadge > 0 && <span className="rounded-full bg-amber-600 px-1.5 text-xs font-bold text-white">{queueBadge}</span>}
-          </button>
-        </Highlight>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => act({ type: "openQueue" })}
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300/80 bg-white/90 px-3 text-sm font-medium hover:bg-white"
+        >
+          Fronta tisku
+          {queueBadge > 0 && <span className="rounded-full bg-amber-600 px-1.5 text-xs font-bold text-white">{queueBadge}</span>}
+        </button>
       )}
     </>
   );
@@ -125,11 +119,9 @@ export default function Component({ variant, role, report, complete, disabled, h
           <p className="font-semibold text-slate-900">Dokument čeká ve frontě tisku</p>
           <p className="mt-0.5 text-sm text-slate-700">Tiskárna {v.printer} hlásí problém s předchozí úlohou.</p>
           <div className="mt-2 flex justify-end">
-            <Highlight active={next === "queue"} label="Fronta">
-              <PcButton primary data-help-id="queue" disabled={disabled} onClick={() => act({ type: "openQueue" })}>
-                Zobrazit frontu
-              </PcButton>
-            </Highlight>
+            <PcButton primary disabled={disabled} onClick={() => act({ type: "openQueue" })}>
+              Zobrazit frontu
+            </PcButton>
           </div>
         </div>
       )}
@@ -138,11 +130,9 @@ export default function Component({ variant, role, report, complete, disabled, h
         <Window title={`Fronta tisku – ${v.printer}`} x={150} y={60} width={660} height={340} onClose={() => act({ type: "closeQueue" })}>
           <div className="flex h-full flex-col">
             <div className="flex gap-2 border-b border-slate-200 bg-slate-50 p-2">
-              <Highlight active={next === "cancel"} label="Zrušit">
-                <PcButton data-help-id="cancel" disabled={disabled || !state.selected} onClick={() => act({ type: "cancel" })}>
-                  Zrušit úlohu
-                </PcButton>
-              </Highlight>
+              <PcButton disabled={disabled || !state.selected} onClick={() => act({ type: "cancel" })}>
+                Zrušit úlohu
+              </PcButton>
               <PcButton disabled={disabled || !state.selected} onClick={() => act({ type: "restart" })}>
                 Restartovat
               </PcButton>
@@ -159,13 +149,12 @@ export default function Component({ variant, role, report, complete, disabled, h
             <div className="flex-1 overflow-auto" role="listbox" aria-label="Úlohy ve frontě">
               {state.jobs.map((j) => {
                 const sel = state.selected === j.id;
-                const row = (
+                return (
                   <button
                     key={j.id}
                     type="button"
                     role="option"
                     aria-selected={sel}
-                    data-help-id={"job-" + j.id}
                     disabled={disabled}
                     onClick={() => act({ type: "select", id: j.id })}
                     className={`grid min-h-11 w-full grid-cols-[1fr_190px_110px_70px] items-center px-3 text-left text-[15px] ${
@@ -180,13 +169,6 @@ export default function Component({ variant, role, report, complete, disabled, h
                     <span>{j.owner}</span>
                     <span>{j.pages}</span>
                   </button>
-                );
-                return j.id === "stuck" ? (
-                  <Highlight key={j.id} active={next === "stuck"} label="Tato úloha" className="block">
-                    {row}
-                  </Highlight>
-                ) : (
-                  row
                 );
               })}
             </div>
@@ -204,11 +186,9 @@ export default function Component({ variant, role, report, complete, disabled, h
             <PcButton disabled={disabled} onClick={() => act({ type: "closePrint" })}>
               Zrušit
             </PcButton>
-            <Highlight active={next === "printButton"} label="Tisknout">
-              <PcButton primary data-help-id="print-go" disabled={disabled} onClick={() => act({ type: "print" })}>
-                Tisknout
-              </PcButton>
-            </Highlight>
+            <PcButton primary disabled={disabled} onClick={() => act({ type: "print" })}>
+              Tisknout
+            </PcButton>
           </>
         }
       >

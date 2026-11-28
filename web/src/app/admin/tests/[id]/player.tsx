@@ -1,10 +1,8 @@
 "use client";
-// Admin test lab player: the real TestFrame with the hidden points shown above it. Only callbacks,
+// Admin test lab player: the real TestFrame with the test's marked wrong buttons listed above it. Only callbacks,
 // no server calls: a try here is never stored and never counts in a round. Restart any time.
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { PASS_POINTS, TIME_LIMIT_MS } from "@/assessment/config";
-import { passDeadlineMs } from "@/assessment/engine/points";
 import { AREA_NAMES, LEVEL_NAMES, ROLE_NAMES } from "@/assessment/shell/areas";
 import { useRunLayout } from "@/assessment/shell/layout-mode";
 import { TestFrame } from "@/assessment/shell/TestFrame";
@@ -12,17 +10,13 @@ import { ALL_TESTS, findTest } from "@/assessment/tests/registry";
 import type { Layout, Outcome, Role, TestResult } from "@/assessment/test-types";
 import type { EndReason } from "@/assessment/engine/outcome";
 
-type Tick = { activeMs: number; points: number; helpUsed: boolean; wrongAttempts: number };
-const FRESH: Tick = { activeMs: 0, points: 100, helpUsed: false, wrongAttempts: 0 };
-
 const ROLES = Object.keys(ROLE_NAMES) as Role[];
 const OUTCOME: Record<Outcome, string> = { pass: "Splněno", ok: "Částečně", fail: "Nesplněno" };
 const END_REASON: Record<EndReason, string> = {
   solved: "Vyřešeno",
-  timeout: "Vypršel čas",
-  skipped: "Přeskočeno",
-  critical: "Nevratná chyba",
   wrong: "Jiná volba (jeden pokus)",
+  critical: "Rizikový krok",
+  skipped: "Přeskočeno (Další úkol)",
 };
 
 const isRole = (v: unknown): v is Role => ROLES.includes(v as Role);
@@ -45,7 +39,6 @@ export function TestPlayer({
   const [role, setRole] = useState<Role>(isRole(initialRole) ? initialRole : "nonmedical");
   const [layoutChoice, setLayoutChoice] = useState<Layout | null>(isLayout(initialLayout) ? initialLayout : null);
   const [runKey, setRunKey] = useState(0);
-  const [tick, setTick] = useState<Tick>(FRESH);
   const [result, setResult] = useState<TestResult | null>(null);
 
   const device = useRunLayout(); // null until mounted
@@ -58,7 +51,6 @@ export function TestPlayer({
     if (next.role) setRole(next.role);
     if (next.layout) setLayoutChoice(next.layout);
     setResult(null);
-    setTick(FRESH);
     setRunKey((k) => k + 1);
   };
 
@@ -66,9 +58,7 @@ export function TestPlayer({
   const nextTest = ALL_TESTS[(index + 1) % ALL_TESTS.length];
   const keep = new URLSearchParams({ role, ...(layout ? { layout } : {}) }).toString();
 
-  const deadline = passDeadlineMs(tick.helpUsed);
-  const leftToPass = Math.max(0, Math.ceil((deadline - tick.activeMs) / 1000));
-  const wouldPass = tick.points >= PASS_POINTS;
+  const wrong = Object.entries(def.wrongActions);
   const sel = "min-h-11 rounded-xl border border-line-strong bg-surface px-3 text-base";
   const btn = "min-h-11 rounded-xl border border-line-strong bg-surface px-4 text-base font-medium hover:bg-canvas";
 
@@ -132,17 +122,24 @@ export function TestPlayer({
           </Link>
         </div>
 
-        <dl className="flex flex-wrap gap-x-6 gap-y-1 border-t border-line px-4 py-2 text-base tabular-nums sm:px-6">
-          <Info label="Zbývá bodů" value={`${tick.points} ze 100`} strong />
-          <Info label="Aktivní čas" value={`${seconds(tick.activeMs)} z ${TIME_LIMIT_MS / 1000} s`} />
-          <Info
-            label="Na splnění zbývá"
-            value={wouldPass ? `${leftToPass} s` : "už nejde splnit"}
-            note={`hranice ${PASS_POINTS} bodů`}
-          />
-          <Info label="Nápověda" value={tick.helpUsed ? "otevřená (−30)" : "neotevřená"} />
-          <Info label="Další pokusy" value={String(tick.wrongAttempts)} />
-        </dl>
+        <details className="border-t border-line px-4 py-2 text-base sm:px-6">
+          <summary className="cursor-pointer text-sm text-ink-muted">
+            Klíč: jeden pokus, bez času a bodů · špatná tlačítka ({wrong.length})
+          </summary>
+          <p className="mt-1 text-sm text-ink-muted">
+            Úkol hned skončí po špatné odpovědi (posoudí ji test) nebo po kliknutí na označené špatné tlačítko. Rozhlížení
+            (menu, záložky, výběr) a úpravy formuláře před odesláním nevadí.
+          </p>
+          {wrong.length > 0 && (
+            <ul className="mt-1 list-disc pl-6 text-sm">
+              {wrong.map(([id, text]) => (
+                <li key={id}>
+                  <code>{id}</code>: {text}
+                </li>
+              ))}
+            </ul>
+          )}
+        </details>
       </header>
 
       {result && (
@@ -153,8 +150,8 @@ export function TestPlayer({
               {OUTCOME[result.outcome]}
             </h2>
             <p className="text-base text-ink-muted tabular-nums">
-              {END_REASON[result.endReason]} · {result.points} bodů · {seconds(result.durationMs)} · nápověda{" "}
-              {result.helpUsed ? `v ${seconds(result.helpAtMs ?? 0)}` : "ne"} · další pokusy {result.wrongAttempts}
+              {END_REASON[result.endReason]} · {seconds(result.durationMs)}
+              {result.wrongAction && ` · ${def.wrongActions[result.wrongAction] ?? result.wrongAction}`}
             </p>
             <button
               type="button"
@@ -188,7 +185,6 @@ export function TestPlayer({
               disableLandscapeCheck
               hideLeave
               onFinish={setResult}
-              onDevTick={setTick}
             />
           </div>
         </div>
@@ -202,22 +198,9 @@ export function TestPlayer({
             layout={layout}
             hideLeave
             onFinish={setResult}
-            onDevTick={setTick}
           />
         </div>
       )}
-    </div>
-  );
-}
-
-function Info({ label, value, note, strong = false }: { label: string; value: string; note?: string; strong?: boolean }) {
-  return (
-    <div className="flex items-baseline gap-2">
-      <dt className="text-sm text-ink-muted">{label}</dt>
-      <dd className={strong ? "font-semibold text-ink" : "text-ink"}>
-        {value}
-        {note && <span className="ml-1 text-sm text-ink-muted">({note})</span>}
-      </dd>
     </div>
   );
 }

@@ -1,9 +1,8 @@
 "use client";
 // Phone version: a "Soubory" app like the one on a real phone. Search field (distractor), a "Typ" chip
 // row, the file list in a card, and a bottom tab bar. Same state and score.ts as desktop.
-import { useEffect, useRef, useState } from "react";
-import { AppBar, AppBody, Chip, ClockIcon, FileRowMobile, FolderIcon, MobileApp, SearchField, Section, Toast, UserIcon } from "../../mock-mobile";
-import { Highlight } from "../../mock-os";
+import { useEffect, useState } from "react";
+import { AppBar, AppBody, Chip, ClockIcon, FileRowMobile, FolderIcon, MobileApp, SearchField, Section, UserIcon } from "../../mock-mobile";
 import type { TestComponentProps } from "../../test-types";
 import { initialState, KIND_BADGE, KIND_ONE, KIND_PLURAL, score, visibleFiles, type Kind, type State } from "./score";
 import { VARIANTS } from "./variants";
@@ -14,18 +13,13 @@ const TABS = [
   { id: "browse", label: "Procházet", Icon: FolderIcon },
 ] as const;
 
-export default function MobileComponent({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function MobileComponent({ variant, report, complete, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
-  const [toast, setToast] = useState("");
-  const toastTimer = useRef<number | null>(null);
 
   useEffect(() => {
     report(score(state, v));
   }, [state, v, report]);
-  useEffect(() => () => {
-    if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
-  }, []);
 
   const pick = (k: Kind) => {
     if (disabled || state.picked) return;
@@ -37,12 +31,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
     if (disabled || state.picked) return;
     setState({ picked: "search" });
     complete();
-  };
-  const notNeeded = () => {
-    if (disabled) return;
-    setToast("To teď není potřeba");
-    if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(""), 1500);
   };
 
   const files = visibleFiles(v, state);
@@ -58,15 +46,7 @@ export default function MobileComponent({ variant, report, complete, disabled, h
           <span className="text-base font-semibold">Typ:</span>
           <Chip label="Vše" selected={state.picked === null || state.picked === "search"} disabled={disabled} />
           {v.options.map((k) => (
-            <Highlight key={k} active={helpActive && !state.picked && k === v.target} label="Sem" badgeSide="right">
-              <Chip
-                label={KIND_PLURAL[k]}
-                selected={state.picked === k}
-                disabled={disabled}
-                helpId={k === v.target ? "chip-target" : undefined}
-                onClick={() => pick(k)}
-              />
-            </Highlight>
+            <Chip key={k} label={KIND_PLURAL[k]} selected={state.picked === k} disabled={disabled} onClick={() => pick(k)} />
           ))}
         </div>
       </div>
@@ -86,7 +66,7 @@ export default function MobileComponent({ variant, report, complete, disabled, h
               type="button"
               aria-current={active ? "page" : undefined}
               disabled={disabled}
-              onClick={active ? undefined : notNeeded}
+              // Other tabs are only looking around: neutral, they do nothing.
               className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium ${active ? "text-sky-700" : "text-slate-600"}`}
             >
               <Icon className="size-6" />
@@ -95,7 +75,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
           );
         })}
       </nav>
-      <Toast show={!!toast} text={toast} />
     </MobileApp>
   );
 }

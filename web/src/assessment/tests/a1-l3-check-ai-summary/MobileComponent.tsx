@@ -1,12 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import { AppBar, AppBody, ListRow, MobileApp, Segmented } from "../../mock-mobile";
-import { Highlight } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { initialState, score, type State } from "./score";
 import { VARIANTS } from "./variants";
 
-export default function MobileComponent({ variant, report, disabled, helpActive }: TestComponentProps) {
+export default function MobileComponent({ variant, report, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
   const [tab, setTab] = useState<"ai" | "labs">("ai");
@@ -22,7 +21,6 @@ export default function MobileComponent({ variant, report, disabled, helpActive 
     }));
   };
 
-  const wrongRows = new Set(v.sentences.filter((s) => s.wrong).map((s) => s.rowId));
 
   return (
     <MobileApp>
@@ -79,12 +77,7 @@ export default function MobileComponent({ variant, report, disabled, helpActive 
         ) : (
           <div className="divide-y divide-slate-200 bg-white">
             {v.rows.map((r) => (
-              <Highlight key={r.id} active={helpActive && wrongRows.has(r.id)} label="Zkontrolujte" badgeSide="right">
-                <ListRow
-                  title={r.label}
-                  subtitle={`${v.columns[1]}: ${r.a} · ${v.columns[2]}: ${r.b}`}
-                />
-              </Highlight>
+              <ListRow key={r.id} title={r.label} subtitle={`${v.columns[1]}: ${r.a} · ${v.columns[2]}: ${r.b}`} />
             ))}
           </div>
         )}

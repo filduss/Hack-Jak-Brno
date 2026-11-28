@@ -1,7 +1,7 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import { WRONG_ACTIONS } from "./score";
 import MobileComponent from "./MobileComponent";
-import { VARIANTS } from "./variants";
 
 export const definition: TestDefinition = {
   id: "A2-L1-send-file-chat",
@@ -15,15 +15,11 @@ export const definition: TestDefinition = {
   aiLabel: "none",
   title: "Send the requested file in a chat",
   instruction: () => "Pošlete soubor, o který vás kolega v chatu žádá.",
-  help: (v) => `${VARIANTS[v].help} Ukazujeme vám, kam kliknout.`,
-  helpAfterMs: 20_000,
   completion: "auto",
-  retry: "reset",
-  retryText: () => "Kolega potřebuje jiný soubor. Přečtěte si znovu jeho zprávu.",
+  wrongActions: WRONG_ACTIONS,
   variantCount: 3,
   component: Component,
   mobile: {
     component: MobileComponent,
-    help: (v) => VARIANTS[v].helpMobile,
   },
 };

@@ -1,17 +1,14 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { Highlight, PcButton, Screen, SuccessFlash, Window } from "../../mock-os";
+import { PcButton, Screen, SuccessFlash, Window } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
-import { useRetryUnlock } from "../_shared";
-import { initialState, score, type State } from "./score";
+import { initialState, score, type State, type WrongAction } from "./score";
 import { TokenEditor } from "./TokenEditor";
 import { VARIANTS } from "./variants";
 
-export default function Component({ variant, report, complete, disabled, helpActive, attempt }: TestComponentProps) {
+export default function Component({ variant, report, complete, fail, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
-
-  useRetryUnlock(attempt, () => setState((s) => ({ ...s, saved: false })));
 
   useEffect(() => {
     report(score(state, v));
@@ -38,8 +35,6 @@ export default function Component({ variant, report, complete, disabled, helpAct
     complete();
   };
 
-  const targetBold = state.bold.includes(v.targetTokenId);
-  const helpStep = !helpActive ? 0 : !targetBold ? 1 : 2;
 
   return (
     <Screen
@@ -56,30 +51,41 @@ export default function Component({ variant, report, complete, disabled, helpAct
           }}
         >
           <div className="flex h-12 shrink-0 items-center gap-1 border-b border-slate-300 bg-slate-50 px-3">
-            <Highlight active={helpStep === 1 && !targetBold && state.selection.length > 0} label="2. B">
-              <button
-                type="button"
-                aria-label="Tučně"
-                disabled={disabled}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => applyBold("button")}
-                className="size-11 rounded border-2 border-slate-500 bg-white text-lg font-bold hover:bg-slate-100"
-              >
-                B
-              </button>
-            </Highlight>
-            <button type="button" aria-label="Kurzíva (nefunkční)" onMouseDown={(e) => e.preventDefault()} className="size-11 rounded border-2 border-slate-300 bg-white text-lg italic">
+            <button
+              type="button"
+              aria-label="Tučně"
+              disabled={disabled}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => applyBold("button")}
+              className="size-11 rounded border-2 border-slate-500 bg-white text-lg font-bold hover:bg-slate-100"
+            >
+              B
+            </button>
+            {/* Marked wrong buttons (score.ts WRONG_ACTIONS): the task asks for bold only. */}
+            <button
+              type="button"
+              aria-label="Kurzíva"
+              disabled={disabled}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => fail("italic" satisfies WrongAction)}
+              className="size-11 rounded border-2 border-slate-500 bg-white text-lg italic hover:bg-slate-100"
+            >
               I
             </button>
-            <button type="button" aria-label="Podtržení (nefunkční)" onMouseDown={(e) => e.preventDefault()} className="size-11 rounded border-2 border-slate-300 bg-white text-lg underline">
+            <button
+              type="button"
+              aria-label="Podtržení"
+              disabled={disabled}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => fail("underline" satisfies WrongAction)}
+              className="size-11 rounded border-2 border-slate-500 bg-white text-lg underline hover:bg-slate-100"
+            >
               U
             </button>
             <span className="mx-2 text-slate-400">|</span>
-            <Highlight active={helpStep === 2} label="3. Uložit">
-              <PcButton data-help-id="save" disabled={disabled} onClick={save}>
-                Uložit
-              </PcButton>
-            </Highlight>
+            <PcButton disabled={disabled} onClick={save}>
+              Uložit
+            </PcButton>
           </div>
           <div className="min-h-0 flex-1">
             <TokenEditor
@@ -89,7 +95,6 @@ export default function Component({ variant, report, complete, disabled, helpAct
               onSelect={onSelect}
               onBold={applyBold}
               disabled={disabled}
-              helpTargetId={helpStep === 1 && !targetBold && state.selection.length === 0 ? v.targetTokenId : null}
             />
           </div>
         </div>

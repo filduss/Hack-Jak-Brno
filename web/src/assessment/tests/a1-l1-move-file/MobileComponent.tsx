@@ -1,17 +1,15 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { ActionSheet, AppBar, AppBody, FileRowMobile, IconButton, MobileApp, OptionSheet, Section, Toast } from "../../mock-mobile";
-import { HelpOutline, Highlight } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
-import { folderOrder, initialState, score, type State } from "./score";
+import { folderOrder, initialState, score, type State, type WrongAction } from "./score";
 import { VARIANTS } from "./variants";
 
-export default function MobileComponent({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function MobileComponent({ variant, report, complete, fail, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
   const [menuOpen, setMenuOpen] = useState(false);
   const [folderOpen, setFolderOpen] = useState(false);
-  const [infoToast, setInfoToast] = useState("");
 
   const order = useMemo(() => folderOrder(v, variant), [v, variant]);
 
@@ -23,11 +21,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
     if (disabled || state.movedTo) return;
     setState((s) => ({ ...s, movedTo: folderId, method: "sheet" }));
     complete();
-  };
-
-  const harmless = () => {
-    setInfoToast("To teď není potřeba");
-    window.setTimeout(() => setInfoToast(""), 1500);
   };
 
   const movedName = v.folders.find((f) => f.id === state.movedTo)?.name;
@@ -43,14 +36,12 @@ export default function MobileComponent({ variant, report, complete, disabled, h
               kind={v.file.kind}
               meta="Dnes · staženo"
               trailing={
-                <Highlight active={helpActive && !menuOpen && !folderOpen} label="Sem" badgeSide="right">
-                  <IconButton
-                    label="Možnosti souboru"
-                    icon="Akce"
-                    disabled={disabled}
-                    onClick={() => !disabled && setMenuOpen(true)}
-                  />
-                </Highlight>
+                <IconButton
+                  label="Možnosti souboru"
+                  icon="Akce"
+                  disabled={disabled}
+                  onClick={() => !disabled && setMenuOpen(true)}
+                />
               }
             />
           ) : (
@@ -64,11 +55,12 @@ export default function MobileComponent({ variant, report, complete, disabled, h
         title={v.file.name}
         onClose={() => setMenuOpen(false)}
         onAction={(id) => {
+          // Only "Přesunout do…" leads on; the other actions are marked wrong (score.ts WRONG_ACTIONS).
           if (id === "move") setFolderOpen(true);
-          else harmless();
+          else fail(id as WrongAction);
         }}
         actions={[
-          { id: "move", label: "Přesunout do…", helpId: "act-move" },
+          { id: "move", label: "Přesunout do…" },
           { id: "share", label: "Sdílet" },
           { id: "rename", label: "Přejmenovat" },
           { id: "delete", label: "Smazat", tone: "danger" },
@@ -83,13 +75,10 @@ export default function MobileComponent({ variant, report, complete, disabled, h
         options={order.map((f) => ({
           value: f.id,
           label: f.name,
-          helpId: f.kind === "correct" ? "folder-correct" : undefined,
         }))}
       />
 
-      <HelpOutline active={helpActive && menuOpen} helpId="act-move" label="Sem" />
-      <HelpOutline active={helpActive && folderOpen} helpId="folder-correct" label="Sem" />
-      <Toast show={!!movedName || !!infoToast} text={movedName ? `Přesunuto do ${movedName}` : infoToast} />
+      <Toast show={!!movedName} text={movedName ? `Přesunuto do ${movedName}` : ""} />
     </MobileApp>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 // The rounds (plans/round-tests/README.md D2): round 1 = level 1 of every area; each next round
 // = next level, only in the areas passed in the round before. Before each round a short intro
-// screen. Points stay hidden (TestFrame). Ends with onDone(all results in play order).
+// screen. One try per test, no points (TestFrame). Ends with onDone(all results in play order).
 import { useState } from "react";
 import { currentSlot, recordOutcome, startRounds, startsNewRound, type RoundsState } from "../../engine/rounds";
 import { pickVariant } from "../../engine/variants";
@@ -16,10 +16,9 @@ interface RoundRunnerProps {
   layout: Layout;
   disableLandscapeCheck?: boolean;
   onDone: (results: TestResult[]) => void;
-  onDevTick?: Parameters<typeof TestFrame>[0]["onDevTick"]; // dev pages only
 }
 
-export function RoundRunner({ role, seed, layout, disableLandscapeCheck, onDone, onDevTick }: RoundRunnerProps) {
+export function RoundRunner({ role, seed, layout, disableLandscapeCheck, onDone }: RoundRunnerProps) {
   const [rounds, setRounds] = useState<RoundsState>(startRounds);
   const [results, setResults] = useState<TestResult[]>([]);
   const [intro, setIntro] = useState(true);
@@ -55,7 +54,6 @@ export function RoundRunner({ role, seed, layout, disableLandscapeCheck, onDone,
       disableLandscapeCheck={disableLandscapeCheck}
       onFinish={onFinish}
       progress={{ kind: "rounds", round: rounds.round, task }}
-      onDevTick={onDevTick}
     />
   );
 }

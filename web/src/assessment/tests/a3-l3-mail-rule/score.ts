@@ -29,7 +29,6 @@ export interface Required {
 }
 export interface VariantData {
   instruction: string;
-  help: string;
   inbox: Msg[];
   keyed: string[];
   required: Required;
@@ -93,3 +92,7 @@ export function score(s: State, v: VariantData): TestReport {
     details: { conditions: s.conditions, actions: s.actions, matched: m, conditionScore, actionScore },
   };
 }
+
+/** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
+ *  id → what the person did, for the detailed results. */
+export const WRONG_ACTIONS = {} as const satisfies Record<string, string>;

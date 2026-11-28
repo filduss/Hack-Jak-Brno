@@ -1,11 +1,12 @@
-// One test's end: solved? → end reason → points → outcome (plans/round-tests/01-engine.md §1.4).
-import { PASS_POINTS, SOLVED_SCORE } from "../config";
+// One test's end (team decision 2026-11-28, docs/notes/2026-11-28-*-honza-one-try-no-points.md):
+// no points, no time limit, one try. Solved = pass; every other end (a wrong answer or a wrong
+// button, a critical step, a skip) = fail.
+import { SOLVED_SCORE } from "../config";
 import type { Outcome, TestReport } from "../test-types";
-import { pointsAt } from "./points";
 import { clamp01 } from "./random";
 
-/** "wrong": a one-try test (retry "none") got a wrong answer and ended quietly. */
-export type EndReason = "solved" | "timeout" | "skipped" | "critical" | "wrong";
+/** "wrong": a wrong answer at submit, or a button from the test's wrongActions (fail()). */
+export type EndReason = "solved" | "wrong" | "critical" | "skipped";
 
 /** Fully correct and nothing irreversible went wrong. */
 export function isSolved(r: TestReport): boolean {
@@ -13,17 +14,12 @@ export function isSolved(r: TestReport): boolean {
   return !r.criticalError && s >= SOLVED_SCORE - 1e-9;
 }
 
-/** What a try means: end the test (solved / critical) or let the person try again. */
-export function judgeTry(r: TestReport): "solved" | "critical" | "retry" {
+/** What a submitted answer means. There is no retry: anything but solved ends the test as failed. */
+export function judge(r: TestReport): "solved" | "critical" | "wrong" {
   if (r.criticalError) return "critical";
-  return isSolved(r) ? "solved" : "retry";
+  return isSolved(r) ? "solved" : "wrong";
 }
 
-/** Hidden points at the end. Only a solved test keeps points; every other end is 0. */
-export function finalPoints(reason: EndReason, activeMs: number, helpUsed: boolean): number {
-  return reason === "solved" ? pointsAt(activeMs, helpUsed) : 0;
-}
-
-export function outcomeOf(reason: EndReason, points: number): Outcome {
-  return reason === "solved" && points >= PASS_POINTS ? "pass" : "fail";
+export function outcomeOf(reason: EndReason): Outcome {
+  return reason === "solved" ? "pass" : "fail";
 }

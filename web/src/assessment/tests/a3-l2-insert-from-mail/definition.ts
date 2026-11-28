@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import { WRONG_ACTIONS } from "./score";
 import MobileComponent from "./MobileComponent";
 
 // Intermediate 3.2: integrate content from an e-mail into an existing document by copy and paste
@@ -15,17 +16,11 @@ export const definition: TestDefinition = {
   aiLabel: "none",
   title: "Copy the right parts of an e-mail into a document",
   instruction: () => "Zkopírujte z e-mailu chybějící údaje a vložte je na prázdná místa v dokumentu.",
-  help: () =>
-    "Klikněte na odstavec v e-mailu. Pravým tlačítkem myši zvolte Kopírovat (nebo Ctrl+C). Pak klikněte na prázdné místo v dokumentu a pravým tlačítkem zvolte Vložit (nebo Ctrl+V). Ukazujeme vám, kam patří první odstavec.",
-  helpAfterMs: 25_000,
   completion: "auto",
-  retry: "keep",
-  retryText: () => "Některý text patří na jiné místo. Podívejte se na nadpisy v dokumentu.",
+  wrongActions: WRONG_ACTIONS,
   variantCount: 3,
   component: Component,
   mobile: {
     component: MobileComponent,
-    help: () =>
-      "Klepněte na odstavec v e-mailu a v bublině zvolte Kopírovat. Na kartě Dokument klepněte na prázdné místo a zvolte Vložit. Ukazujeme vám, kam co patří.",
   },
 };

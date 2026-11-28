@@ -14,9 +14,8 @@ import {
   SelectRow,
   type SheetOption,
 } from "../../mock-mobile";
-import { Highlight } from "../../mock-os";
+
 import type { TestComponentProps } from "../../test-types";
-import { useRetryUnlock } from "../_shared";
 import { initialState, matchedIds, score, type Actions, type Condition, type FieldKey, type Op, type State } from "./score";
 import { VARIANTS } from "./variants";
 
@@ -43,11 +42,9 @@ const FOLDERS: SheetOption[] = [
   { value: "archiv", label: "Archiv" },
 ];
 
-export default function MobileComponent({ variant, report, complete, disabled, helpActive, attempt }: TestComponentProps) {
+export default function MobileComponent({ variant, report, complete, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
-
-  useRetryUnlock(attempt, () => setState((s) => ({ ...s, saved: false })));
 
   useEffect(() => {
     report(score(state, v));
@@ -65,7 +62,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
     complete();
   };
 
-  const req = v.required;
 
   return (
     <MobileApp>
@@ -93,14 +89,12 @@ export default function MobileComponent({ variant, report, complete, disabled, h
                 <SelectRow label="Pole" value={c.field} options={FIELDS} disabled={locked} onChange={(field) => setCond(i, { field: field as FieldKey })} />
                 <SelectRow label="Podmínka" value={c.op} options={OPS} disabled={locked} onChange={(op) => setCond(i, { op: op as Op })} />
                 <div className="px-4 py-1">
-                  <Highlight active={helpActive && i < 2 && c.value.trim() === ""} label={i === 0 ? "odesílatel" : "předmět"} badgeSide="right">
-                    <MobileInput
-                      placeholder="Hledaný text…"
-                      value={c.value}
-                      disabled={locked}
-                      onChange={(e) => setCond(i, { value: e.target.value })}
-                    />
-                  </Highlight>
+                  <MobileInput
+                    placeholder="Hledaný text…"
+                    value={c.value}
+                    disabled={locked}
+                    onChange={(e) => setCond(i, { value: e.target.value })}
+                  />
                 </div>
               </div>
             ))}
@@ -120,39 +114,33 @@ export default function MobileComponent({ variant, report, complete, disabled, h
         </Section>
 
         <Section title="Pak">
-          <Highlight active={helpActive && !!req.flagColor && !(state.actions.flag && state.actions.flagColor === req.flagColor)} label="zaškrtnout" badgeSide="right">
-            <div>
-              <CheckRow label="Označit barvou" checked={state.actions.flag} disabled={locked} onChange={(flag) => setAct({ flag })} />
-              <div className="flex flex-wrap gap-2 px-4 pb-3 pl-13">
-                {COLORS.map((c) => (
-                  <Chip
-                    key={c.value}
-                    label={c.label}
-                    selected={state.actions.flagColor === c.value}
-                    disabled={locked}
-                    onClick={() => setAct({ flag: true, flagColor: c.value })}
-                  />
-                ))}
-              </div>
+          <div>
+            <CheckRow label="Označit barvou" checked={state.actions.flag} disabled={locked} onChange={(flag) => setAct({ flag })} />
+            <div className="flex flex-wrap gap-2 px-4 pb-3 pl-13">
+              {COLORS.map((c) => (
+                <Chip
+                  key={c.value}
+                  label={c.label}
+                  selected={state.actions.flagColor === c.value}
+                  disabled={locked}
+                  onClick={() => setAct({ flag: true, flagColor: c.value })}
+                />
+              ))}
             </div>
-          </Highlight>
+          </div>
 
-          <Highlight active={helpActive && !!req.alert && !state.actions.alert} label="zaškrtnout" badgeSide="right">
-            <CheckRow label="Zobrazit upozornění" checked={state.actions.alert} disabled={locked} onChange={(alert) => setAct({ alert })} />
-          </Highlight>
+          <CheckRow label="Zobrazit upozornění" checked={state.actions.alert} disabled={locked} onChange={(alert) => setAct({ alert })} />
 
-          <Highlight active={helpActive && !!req.moveFolder && !(state.actions.move && state.actions.moveFolder === req.moveFolder)} label="zaškrtnout" badgeSide="right">
-            <div>
-              <CheckRow label="Přesunout do složky" checked={state.actions.move} disabled={locked} onChange={(move) => setAct({ move })} />
-              <SelectRow
-                label="Cílová složka"
-                value={state.actions.moveFolder}
-                options={FOLDERS}
-                disabled={locked}
-                onChange={(moveFolder) => setAct({ move: true, moveFolder: moveFolder as Actions["moveFolder"] })}
-              />
-            </div>
-          </Highlight>
+          <div>
+            <CheckRow label="Přesunout do složky" checked={state.actions.move} disabled={locked} onChange={(move) => setAct({ move })} />
+            <SelectRow
+              label="Cílová složka"
+              value={state.actions.moveFolder}
+              options={FOLDERS}
+              disabled={locked}
+              onChange={(moveFolder) => setAct({ move: true, moveFolder: moveFolder as Actions["moveFolder"] })}
+            />
+          </div>
 
           <CheckRow label="Smazat" checked={state.actions.del} disabled={locked} onChange={(del) => setAct({ del })} />
         </Section>

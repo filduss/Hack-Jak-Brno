@@ -32,3 +32,7 @@ export function score(s: State, v: VariantData): TestReport {
   const fp = s.marked.length - hits;
   return { score: clamp01((hits - 0.5 * fp) / wrongIds.length), details: { marked: s.marked, hits, falsePositives: fp } };
 }
+
+/** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
+ *  id → what the person did, for the detailed results. */
+export const WRONG_ACTIONS = {} as const satisfies Record<string, string>;

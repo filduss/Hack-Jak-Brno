@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import { WRONG_ACTIONS } from "./score";
 import MobileComponent from "./MobileComponent";
 
 // Advanced 4.2: assisting a colleague to protect patient data (CS4.2.18) by spotting what must not go out.
@@ -14,12 +15,8 @@ export const definition: TestDefinition = {
   title: "Review a colleague's e-mail with patient data before it is sent",
   instruction: () => "Kolegyně chce poslat výsledky pacienta. Označte v e-mailu vše, co je potřeba před odesláním opravit.",
   hint: () => "Klikněte na každou část, která tak odejít nesmí. Pak klikněte Hotovo.",
-  help: () =>
-    "Zkontrolujte, komu e-mail jde (pracovní adresy), kdo je v kopii, co je v předmětu a textu (jen tento pacient), přílohy a zda zpráva mimo FN jde šifrovaně. Zvýraznili jsme části, na které se podívat.",
-  helpAfterMs: 25_000,
   completion: "button",
-  retry: "keep",
-  retryText: () => "Ještě to úplně nesedí. Projděte adresáty, předmět, text, přílohy a zabezpečení.",
+  wrongActions: WRONG_ACTIONS,
   variantCount: 3,
   component: Component,
   mobile: {

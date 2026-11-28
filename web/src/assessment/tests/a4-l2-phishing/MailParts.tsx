@@ -1,6 +1,5 @@
 "use client";
 import type { ReactNode } from "react";
-import { Highlight } from "../../mock-os";
 import type { Part, VariantData } from "./score";
 
 // One e-mail where every part is a plain button: the person clicks the one that gives the scam away,
@@ -10,13 +9,11 @@ export function MailParts({
   picked,
   onPick,
   disabled,
-  helpActive,
 }: {
   v: VariantData;
   picked: Part | null;
   onPick(p: Part): void;
   disabled: boolean;
-  helpActive: boolean;
 }) {
   const part = (p: Part, children: ReactNode, extra = "", key?: number) => (
     <button
@@ -36,15 +33,13 @@ export function MailParts({
   return (
     <article className="space-y-1 text-base text-slate-900">
       {part("subject", <span className="text-xl font-semibold">{v.subject}</span>)}
-      <Highlight active={helpActive && !picked && v.kind === "scam"} label="Sem">
-        {part(
-          "sender",
-          <span className="block">
-            <span className="font-semibold">{v.fromName}</span>
-            <span className="block font-mono text-[15px] break-all text-slate-800">{v.fromAddress}</span>
-          </span>,
-        )}
-      </Highlight>
+      {part(
+        "sender",
+        <span className="block">
+          <span className="font-semibold">{v.fromName}</span>
+          <span className="block font-mono text-[15px] break-all text-slate-800">{v.fromAddress}</span>
+        </span>,
+      )}
       {part("date", <span className="text-sm text-slate-600">{v.date}</span>)}
       <div className="space-y-1 border-t border-slate-200 pt-3">
         {v.paragraphs.map((t, i) => (
@@ -57,19 +52,17 @@ export function MailParts({
         {part("signature", <span className="text-slate-700">{v.signature}</span>)}
       </div>
       <div className="mt-3 border-t border-slate-200 pt-4">
-        <Highlight active={helpActive && !picked && v.kind === "legit"} label="Sem">
-          <button
-            type="button"
-            disabled={disabled}
-            aria-pressed={picked === "ok"}
-            onClick={() => onPick("ok")}
-            className={`min-h-14 w-full rounded-xl border-2 px-5 text-lg font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 ${
-              picked === "ok" ? "border-sky-700 bg-sky-50 text-sky-900" : "border-slate-400 bg-white text-slate-900 hover:bg-slate-100"
-            }`}
-          >
-            E-mail je v pořádku
-          </button>
-        </Highlight>
+        <button
+          type="button"
+          disabled={disabled}
+          aria-pressed={picked === "ok"}
+          onClick={() => onPick("ok")}
+          className={`min-h-14 w-full rounded-xl border-2 px-5 text-lg font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 ${
+            picked === "ok" ? "border-sky-700 bg-sky-50 text-sky-900" : "border-slate-400 bg-white text-slate-900 hover:bg-slate-100"
+          }`}
+        >
+          E-mail je v pořádku
+        </button>
       </div>
     </article>
   );

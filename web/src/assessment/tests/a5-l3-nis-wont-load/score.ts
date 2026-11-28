@@ -6,8 +6,6 @@ export interface VariantData {
   error: { icon: string; title: string; detail: string; code: string };
   intranetWorks: boolean; // what the Intranet tab shows before the fix
   wrongClock: string; // taskbar clock text before the fix
-  help: string;
-  helpMobile: string;
 }
 export type Wifi = "FN-HOST" | "FN-ZAMESTNANCI" | "Kavarna-Free" | null;
 export interface Env {
@@ -44,3 +42,7 @@ export function score(s: State, v: VariantData): TestReport {
   else if (s.helpdeskCalled) value = s.cluesChecked.length > 0 ? 0.6 : 0.4;
   return { score: value, details: { cause: v.cause, actions: s.actions, cluesChecked: s.cluesChecked, nisLoaded: s.nisLoaded, helpdeskCalled: s.helpdeskCalled } };
 }
+
+/** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
+ *  id → what the person did, for the detailed results. */
+export const WRONG_ACTIONS = {} as const satisfies Record<string, string>;

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Highlight, Screen, Window } from "../../mock-os";
+import { Screen, Window } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { initialState, score, toggle, type Field, type Part, type State } from "./score";
 import { VARIANTS } from "./variants";
@@ -15,7 +15,7 @@ const ROW_LABEL: Record<Field, string> = {
 };
 const ROWS: Field[] = ["to", "cc", "subject", "body", "attachment", "security"];
 
-export default function Component({ variant, report, disabled, helpActive }: TestComponentProps) {
+export default function Component({ variant, report, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
 
@@ -26,24 +26,21 @@ export default function Component({ variant, report, disabled, helpActive }: Tes
   const part = (p: Part, block = false) => {
     const marked = state.marked.includes(p.id);
         return (
-      <Highlight key={p.id} active={helpActive && p.problem} label="zkontrolujte" className={block ? "block" : "inline-block"}>
-        <button
-          type="button"
-          aria-pressed={marked}
-          data-help-id={"part-" + p.id}
-          disabled={disabled}
-          onClick={() => !disabled && setState((s) => toggle(s, p.id))}
-          className={`inline-flex min-h-10 items-center gap-2 rounded-lg border-2 px-2.5 py-1 text-left text-[15px] leading-snug transition-colors ${
-            block ? "w-full" : ""
-          } ${marked ? "border-red-700 bg-red-50" : "border-slate-300 bg-white hover:border-slate-500 hover:bg-slate-50"}`}
-        >
-          <span className="flex-1">
-            {p.text}
-            {p.external && <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-900">mimo FN</span>}
-          </span>
-          {marked && <span className="rounded-md bg-red-700 px-2 py-0.5 text-sm font-semibold whitespace-nowrap text-white">opravit</span>}
-        </button>
-      </Highlight>
+      <button key={p.id}
+        type="button"
+        aria-pressed={marked}
+        disabled={disabled}
+        onClick={() => !disabled && setState((s) => toggle(s, p.id))}
+        className={`inline-flex min-h-10 items-center gap-2 rounded-lg border-2 px-2.5 py-1 text-left text-[15px] leading-snug transition-colors ${
+          block ? "w-full" : ""
+        } ${marked ? "border-red-700 bg-red-50" : "border-slate-300 bg-white hover:border-slate-500 hover:bg-slate-50"}`}
+      >
+        <span className="flex-1">
+          {p.text}
+          {p.external && <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-900">mimo FN</span>}
+        </span>
+        {marked && <span className="rounded-md bg-red-700 px-2 py-0.5 text-sm font-semibold whitespace-nowrap text-white">opravit</span>}
+      </button>
     );
   };
 

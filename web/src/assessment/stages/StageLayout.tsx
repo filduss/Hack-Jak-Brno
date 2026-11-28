@@ -5,10 +5,10 @@
 //   - the task frame right under it: the largest 960×600 (16:10) box that fits, white with one
 //     border. Tests render the mock PC scaled into it (children as a function of the scale);
 //     a Stage 1 Step is centred in the very same box, so every task has the same size and place;
-//   - help, under the logo on the left: an orange "Nápověda" button, always there; after the
-//     task's timeout it expands ("Klikněte sem pro nápovědu"). A click (any time) opens the hint
-//     (orange too) with "Přeskočit krok". It sits in the left margin, so on a standard monitor
-//     (1920×1080) it never covers the frame;
+//   - under the logo on the left: Stage 1 shows its orange "Nápověda" button there (after the
+//     step's timeout it expands; a click opens the hint with "Přeskočit krok"); round tests have no
+//     help and show a quiet "Další úkol" button instead. It sits in the left margin, so on a
+//     standard monitor (1920×1080) it never covers the frame;
 //   - the task's own button ("Hotovo") beside the frame, bottom right.
 // On wide screens SIDE_PX stays free on both sides of the frame for help and "Hotovo"; it only
 // costs frame size where the width, not the height, is the limit (e.g. 5:4 monitors).
@@ -35,12 +35,12 @@ export interface StageLayoutProps {
   progress: ProgressInfo;
   title: string;
   hint?: string;
-  /** Calm retry note shown after a wrong try (priority: feedback > note > hint). */
-  note?: { text: string; n: number };
-  /** Shown in the assignment bar once the task is done. */
+  /** Shown in the assignment bar once the task is done (priority: feedback > hint). */
   feedback?: { text: string; tone: "done" | "neutral" };
   /** The task's help: the button, expanded once `offered` (help timeout passed), then (open) the hint. */
   help?: { text: string; offered: boolean; open: boolean; onOpen: () => void; onSkip: () => void };
+  /** Round tests: "Další úkol" for someone who is lost. Ends the task as not done. */
+  skip?: { onSkip: () => void };
   /** While true the task stays visible (the user sees the result) but can't be changed. */
   locked?: boolean;
   /** The task's own button(s), e.g. "Hotovo", bottom right next to the frame. */
@@ -55,9 +55,9 @@ export function StageLayout({
   progress,
   title,
   hint,
-  note,
   feedback,
   help,
+  skip,
   locked = false,
   actions,
   children,
@@ -106,15 +106,10 @@ export function StageLayout({
           className="mx-auto mt-2 flex min-h-28 max-w-full flex-col justify-center rounded-2xl bg-accent-soft px-6 py-2 text-center lg:mt-0 lg:max-w-[calc(100%-30rem)]"
         >
           <h1 className="text-xl leading-tight font-semibold tracking-tight text-balance sm:text-2xl">{title}</h1>
-          {/* Hint, retry note and feedback share one slot that always keeps its height (one line
-              even without a hint): priority feedback > note > hint, so nothing jumps. */}
+          {/* Hint and feedback share one slot that always keeps its height (one line even without
+              a hint): feedback replaces the hint, so nothing jumps. */}
           <div className="relative mt-1 text-lg">
-            <p className={`text-ink-muted ${feedback || note ? "invisible" : ""}`}>{hint ?? " "}</p>
-            {!feedback && note && (
-              <p key={note.n} role="status" className="os-pop-in absolute inset-0 flex items-center justify-center font-medium text-ink">
-                <span>{note.text}</span>
-              </p>
-            )}
+            <p className={`text-ink-muted ${feedback ? "invisible" : ""}`}>{hint ?? " "}</p>
             {feedback && (
               <p
                 role="status"
@@ -149,6 +144,13 @@ export function StageLayout({
           </div>
         )}
         {help && <HelpCorner help={help} width={helpWidth} disabled={locked} />}
+        {!help && skip && (
+          <div className="absolute top-0 left-0 z-20">
+            <Button variant="secondary" onClick={skip.onSkip} disabled={locked}>
+              Další úkol
+            </Button>
+          </div>
+        )}
         {actions && (
           <div
             className="absolute flex items-end"

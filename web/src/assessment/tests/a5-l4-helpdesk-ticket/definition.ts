@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import { WRONG_ACTIONS } from "./score";
 import MobileComponent from "./MobileComponent";
 
 // Highly advanced 5.1: assist others to solve a technical problem (CS5.1.09) and help them get support
@@ -15,12 +16,8 @@ export const definition: TestDefinition = {
   title: "Report a colleague's technical problem to the IT helpdesk",
   instruction: () => "Nahlaste problém z pracoviště na IT. Vyberte, co IT potřebuje vědět, a nastavte naléhavost.",
   hint: () => "Do požadavku dejte jen to, co IT pomůže problém vyřešit. Pak klikněte Odeslat.",
-  help: () =>
-    "IT potřebuje přesné znění hlášky, číslo počítače nebo tiskárny či přihlašovací jméno, kdy to začalo nebo co už jste zkusili a zda to jinde funguje. Hesla a údaje o pacientech či kolezích nikdy neposílejte. Naléhavost vyberte podle popisu u každé volby.",
-  helpAfterMs: 25_000,
   completion: "auto",
-  retry: "keep",
-  retryText: () => "Požadavek ještě není úplně ono. Zkontrolujte, co v něm je, co chybí a jak je naléhavý.",
+  wrongActions: WRONG_ACTIONS,
   variantCount: 3,
   component: Component,
   mobile: {

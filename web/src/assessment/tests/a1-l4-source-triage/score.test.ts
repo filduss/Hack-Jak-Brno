@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { judgeTry } from "../../engine/outcome";
+import { judge } from "../../engine/outcome";
 import { VARIANTS } from "./variants";
 import { initialState, moveTo, nudge, score } from "./score";
 
@@ -20,8 +20,8 @@ describe("A1-L4 score (variant 0)", () => {
     expect(r.details.aiOnTop).toBe(aiOnTop);
   });
   it("only the exact order is solved", () => {
-    expect(judgeTry(run("ABCD"))).toBe("solved");
-    expect(judgeTry(run("ABDC"))).toBe("retry");
+    expect(judge(run("ABCD"))).toBe("solved");
+    expect(judge(run("ABDC"))).toBe("wrong");
   });
 });
 

@@ -4,20 +4,19 @@
 // Two sources, deliberately kept apart:
 // - Stored answers (task, level, outcome) give the area path and the level reasoning. They are on
 //   the server already, so this part works on every visit.
-// - The task engine's own report (what was clicked, which parts were right, help, time) is kept
+// - The task engine's own report (what was clicked, which parts were right, which wrong button ended it) is kept
 //   only in this browser tab's memory right after the run (src/app/results/detail-store.ts). It
 //   is never sent to the server or written to browser storage. A reload drops it.
 // Only task outcomes are explained. Nothing is inferred from behaviour (AI Act Art. 5(1)(f)).
 // Tone: formal "vy", never "špatně" / "chyba"; a part not done says what was expected instead.
 // Decision note: docs/notes/2026-11-28-1448-honza-quick-and-detailed-results.md
 import { AREA_LEVEL_LABEL_CS } from "./areas";
-import { TIME_LIMIT_MS } from "./config";
 import type { EndReason } from "./engine/outcome";
-import { passDeadlineMs } from "./engine/points";
 import type { AreaLevel } from "./types";
 import type { Layout, Role } from "./test-types";
 import type { TaskStatus } from "./result-feedback";
 import { TASK_LEVEL_CS } from "./result-feedback";
+import { wrongActionText } from "./tests/wrong-actions";
 
 import { VARIANTS as A1L1 } from "./tests/a1-l1-move-file/variants";
 import { VARIANTS as A1L2 } from "./tests/a1-l2-search-guideline/variants";
@@ -59,9 +58,9 @@ export type DetailRecord = {
   outcome: string;
   durationMs: number;
   skipped: boolean;
-  helpUsed: boolean;
   endReason?: EndReason;
-  wrongAttempts?: number;
+  /** Key of the test's wrongActions when a marked wrong button ended it. */
+  wrongAction?: string | null;
   layout?: Layout;
   details: Record<string, unknown>;
 };
@@ -448,55 +447,38 @@ export function explainTask(r: DetailRecord): Check[] {
   }
 }
 
-const pct = (x: number) => `${Math.round(Math.max(0, Math.min(1, x)) * 100)} %`;
-const secs = (ms: number) => Math.max(1, Math.floor(ms / 1000));
-
-/** Last whole second that still passes, e.g. 25 (no help) / 15 (help) with the defaults. */
-export const passSeconds = (helpUsed: boolean) => Math.floor((passDeadlineMs(helpUsed) - 1) / 1000);
-
-/** How the outcome of one task was computed, in seconds and words (never points). */
+/** How the outcome of one task was decided, in words (one try, no time limit, never points). */
 export function measureTask(r: DetailRecord): Check[] {
-  const out: Check[] = [];
-  const reason: EndReason = r.endReason ?? (r.skipped ? "skipped" : r.outcome === "pass" ? "solved" : "timeout");
-  const withHelp = r.helpUsed ? " s nápovědou" : "";
+  const reason: EndReason = r.endReason ?? (r.skipped ? "skipped" : r.outcome === "pass" ? "solved" : "wrong");
   switch (reason) {
     case "solved":
-      out.push(
+      return [info("Úkol jste dokončili tak, jak měl být.")];
+    case "wrong": {
+      const what = wrongActionText(r.testId, r.wrongAction);
+      return [
         info(
-          r.outcome === "pass"
-            ? `Vyřešili jste ho${withHelp} za ${secs(r.durationMs)} s, tedy včas.`
-            : `Vyřešili jste ho${withHelp} za ${secs(r.durationMs)} s. Jako zvládnutý se počítá do ${passSeconds(r.helpUsed)} s${withHelp}.`,
+          what
+            ? `${what} Tím úkol skončil a pokračovalo se dalším. Ukazuje to, co se vyplatí procvičit.`
+            : "Odpověď úplně neseděla. Úkol má jeden pokus, proto se pokračovalo dalším. Ukazuje to, co se vyplatí procvičit.",
         ),
-      );
-      break;
-    case "timeout":
-      out.push(info(`Na úkol je nejvýš ${secs(TIME_LIMIT_MS)} s, pak se pokračuje dalším. Ukazuje to, co se vyplatí procvičit.`));
-      break;
+      ];
+    }
     case "skipped":
-      out.push(info("Úkol jste přeskočili, proto „Ještě ne“. To je v pořádku, ukazuje to, co se vyplatí procvičit."));
-      break;
+      return [info("Úkol jste přeskočili tlačítkem Další úkol, proto „Ještě ne“. To je v pořádku, ukazuje to, co se vyplatí procvičit.")];
     case "critical":
-      out.push(info("Jeden krok byl rizikový pro pacienta nebo pro data, proto úkol hned skončil jako „Ještě ne“."));
-      break;
-    case "wrong":
-      out.push(info("Tento úkol má jen jednu volbu. Po ní se hned pokračuje dalším úkolem."));
-      break;
+      return [info("Jeden krok byl rizikový pro pacienta nebo pro data, proto úkol hned skončil jako „Ještě ne“.")];
   }
-  if ((r.wrongAttempts ?? 0) > 0) {
-    out.push(info(`Než jste úkol dokončili, vyzkoušeli jste i jiný postup (${r.wrongAttempts}×). Opravit se je v pořádku.`));
-  }
-  void pct;
-  return out;
 }
 
 /** The general rule shown once at the top of the detailed view. */
 export const RULES_CS: string[] = [
-  `Úkol je zvládnutý, když ho vyřešíte nejvýš za ${passSeconds(false)} s. S nápovědou nejvýš za ${passSeconds(true)} s, protože nápověda ukáže cestu.`,
-  `Když se něco nepovede, můžete to zkusit znovu. Na každý úkol je nejvýš ${secs(TIME_LIMIT_MS)} s, pak se pokračuje dalším.`,
+  "Úkol je zvládnutý, když ho dokončíte tak, jak má být. Na čase nezáleží.",
+  "Každý úkol má jeden pokus. Krok, který k cíli nevede (třeba jiné tlačítko, než úkol chce), úkol ukončí a pokračuje se dalším.",
+  "Rozhlížet se můžete: otevřít nabídku, záložku nebo okno nevadí. Formulář můžete upravovat, posuzuje se až po uložení nebo odeslání.",
   "Rizikový krok (třeba schválit cizí přihlášení nebo otevřít podvodný odkaz) úkol hned ukončí jako „Ještě ne“.",
   "V každé oblasti začínáte nejlehčím úkolem. Když se povede, přijde v té oblasti o stupeň těžší. Když ne, další úkol v ní už nebude.",
   "Úroveň oblasti je nejtěžší úkol, který se vám povedl.",
-  "Nic dalšího neměříme: ani pohyb myši, ani váhání. Čas se počítá jen kvůli pravidlům výše.",
+  "Nic dalšího neměříme: ani čas, ani pohyb myši, ani váhání.",
 ];
 
 const LEVEL_RANK: Record<string, number> = { basic: 1, intermediate: 2, advanced: 3, highly_advanced: 4 };

@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import { WRONG_ACTIONS } from "./score";
 import MobileComponent from "./MobileComponent";
 import { VARIANTS } from "./variants";
 
@@ -12,15 +13,11 @@ export const definition: TestDefinition = {
   aiLabel: "none",
   title: "Move a downloaded file into the right folder",
   instruction: (v) => VARIANTS[v].instruction,
-  help: (v) => VARIANTS[v].help,
-  helpAfterMs: 20_000,
   completion: "auto",
-  retry: "reset",
-  retryText: () => "Tahle složka to není. Porovnejte ještě jednou název souboru a složek.",
+  wrongActions: WRONG_ACTIONS,
   variantCount: 3,
   component: Component,
   mobile: {
     component: MobileComponent,
-    help: (v) => VARIANTS[v].helpMobile,
   },
 };

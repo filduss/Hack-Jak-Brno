@@ -118,9 +118,8 @@ function toDetailRecord(t: TestResult): DetailRecord {
     outcome: t.outcome,
     durationMs: t.durationMs,
     skipped: t.skipped,
-    helpUsed: t.helpUsed,
     endReason: t.endReason,
-    wrongAttempts: t.wrongAttempts,
+    wrongAction: t.wrongAction,
     layout: t.layout,
     details: t.details,
   };

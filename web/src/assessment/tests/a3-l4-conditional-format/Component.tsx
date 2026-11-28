@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Dialog, Highlight, PcButton, Screen, Select, TextInput, Window } from "../../mock-os";
+import { Dialog, PcButton, Screen, Select, TextInput, Window } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import {
   applyFill,
@@ -26,7 +26,7 @@ const COLS: Col[] = ["A", "B", "C"];
 const WIDTH: Record<Col, number> = { A: 250, B: 130, C: 190 };
 const OPS: Op[] = ["gt", "lt", "between", "eq"];
 
-export default function Component({ variant, role, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function Component({ variant, role, report, complete, disabled }: TestComponentProps) {
   const v = getVariant(variant, role);
   const [state, setState] = useState<State>(initialState);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -53,7 +53,6 @@ export default function Component({ variant, role, report, complete, disabled, h
   const inSel = (col: Col, row: number) => !!sel && sel.col === col && row >= sel.from && row <= sel.to;
   const hi = new Set(highlightedRows(state.rule, v));
   const colSelected = !!sel && sel.col === VALUE_COL && sel.from === 0 && sel.to === v.rows.length - 1;
-  const help = !helpActive ? null : dialogOp ? "value" : menuOpen ? "op" : !colSelected ? "column" : "menu";
 
   const ok = () => {
     if (!dialogOp || disabled) return;
@@ -88,30 +87,26 @@ export default function Component({ variant, role, report, complete, disabled, h
             >
               <span aria-hidden className="inline-block size-3.5 rounded-sm border border-amber-700 bg-amber-300" /> Barva výplně
             </PcButton>
-            <Highlight active={help === "menu"} label="Podmíněné formátování">
-              <PcButton data-help-id="cf" aria-haspopup="menu" aria-expanded={menuOpen} disabled={disabled} onClick={() => setMenuOpen((o) => !o)}>
-                Podmíněné formátování ▾
-              </PcButton>
-            </Highlight>
+            <PcButton aria-haspopup="menu" aria-expanded={menuOpen} disabled={disabled} onClick={() => setMenuOpen((o) => !o)}>
+              Podmíněné formátování ▾
+            </PcButton>
             {menuOpen && (
               <div role="menu" className="os-pop-in absolute top-14 left-[250px] z-30 w-64 rounded-xl border border-slate-900/12 bg-white p-1 shadow-xl">
                 <p className="px-3 pt-1.5 pb-1 text-xs font-semibold tracking-wide text-slate-500 uppercase">Zvýraznit buňky, které jsou</p>
                 {OPS.map((op) => (
-                  <Highlight key={op} active={help === "op" && op === v.op} label="Tuto" className="block">
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        setVal("");
-                        setVal2("");
-                        setDialogOp(op);
-                      }}
-                      className="flex min-h-10 w-full items-center rounded-lg px-3 text-left text-sm font-medium hover:bg-sky-50"
-                    >
-                      {OP_CS[op]}
-                    </button>
-                  </Highlight>
+                  <button key={op}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setVal("");
+                      setVal2("");
+                      setDialogOp(op);
+                    }}
+                    className="flex min-h-10 w-full items-center rounded-lg px-3 text-left text-sm font-medium hover:bg-sky-50"
+                  >
+                    {OP_CS[op]}
+                  </button>
                 ))}
                 <div className="my-1 border-t border-slate-200" />
                 <button
@@ -142,17 +137,14 @@ export default function Component({ variant, role, report, complete, disabled, h
                   {COLS.map((c) => (
                     <th key={c} style={{ width: WIDTH[c] }} className="border border-slate-300 p-0">
                       {c === VALUE_COL ? (
-                        <Highlight active={help === "column"} label="1. Sloupec" className="block">
-                          <button
-                            type="button"
-                            data-help-id="col-C"
-                            disabled={disabled}
-                            onClick={() => setState((s) => ({ ...s, selection: columnSelection(v, c) }))}
-                            className={`h-11 w-full text-sm font-semibold ${colSelected ? "bg-sky-200" : "bg-slate-100 hover:bg-slate-200"}`}
-                          >
-                            {c}
-                          </button>
-                        </Highlight>
+                        <button
+                          type="button"
+                          disabled={disabled}
+                          onClick={() => setState((s) => ({ ...s, selection: columnSelection(v, c) }))}
+                          className={`h-11 w-full text-sm font-semibold ${colSelected ? "bg-sky-200" : "bg-slate-100 hover:bg-slate-200"}`}
+                        >
+                          {c}
+                        </button>
                       ) : (
                         <button
                           type="button"
@@ -230,9 +222,7 @@ export default function Component({ variant, role, report, complete, disabled, h
       >
         <p className="mb-2 text-base">Formátovat buňky, které jsou {dialogOp ? OP_CS[dialogOp].replace("…", "").toLowerCase() : ""}:</p>
         <div className="flex items-end gap-2">
-          <Highlight active={help === "value"} label={fmt(v.threshold)}>
-            <TextInput data-help-id="value" label="Hodnota" value={val} inputMode="decimal" autoFocus onChange={setVal} onEnter={ok} className="w-32" />
-          </Highlight>
+          <TextInput label="Hodnota" value={val} inputMode="decimal" autoFocus onChange={setVal} onEnter={ok} className="w-32" />
           {dialogOp === "between" && (
             <>
               <span className="pb-2.5">a</span>

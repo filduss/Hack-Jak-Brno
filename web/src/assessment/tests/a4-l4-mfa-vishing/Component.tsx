@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Checkbox, Highlight, PhoneMock, Screen, Window } from "../../mock-os";
+import { Checkbox, PhoneMock, Screen, Window } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
-import { initialState, KIND, LABELS, score, toggle, type OptionId, type State } from "./score";
+import { initialState, LABELS, score, toggle, type OptionId, type State } from "./score";
 import { VARIANTS } from "./variants";
 
-export default function Component({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function Component({ variant, report, complete, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
   const t0 = useRef(0);
@@ -24,24 +24,17 @@ export default function Component({ variant, report, complete, disabled, helpAct
   const approved = state.ticked.includes("approve");
   const denied = state.ticked.includes("deny");
 
-  const helpLabel = (id: OptionId) => (KIND[id] === "required" ? "ano" : KIND[id] === "critical" ? "ne!" : undefined);
-
   return (
     <Screen>
       <Window title="Bezpečnostní kontrola" x={20} y={18} width={590} height={516}>
         <div className="p-4">
           <h3 className="mb-3 text-xl font-semibold text-slate-900">Co uděláte?</h3>
           <div className="space-y-1">
-            {v.optionOrder.map((id) => {
-              const lab = helpLabel(id);
-              return (
-                <Highlight key={id} active={helpActive && !!lab} label={lab}>
-                  <div data-help-id={"opt-" + id}>
-                    <Checkbox label={LABELS[id]} checked={state.ticked.includes(id)} disabled={disabled} onChange={(on) => set(id, on)} />
-                  </div>
-                </Highlight>
-              );
-            })}
+            {v.optionOrder.map((id) => (
+              <div key={id}>
+                <Checkbox label={LABELS[id]} checked={state.ticked.includes(id)} disabled={disabled} onChange={(on) => set(id, on)} />
+              </div>
+            ))}
           </div>
         </div>
       </Window>
@@ -64,11 +57,9 @@ export default function Component({ variant, report, complete, disabled, helpAct
                   <button type="button" disabled={disabled} onClick={() => set("approve", true)} className="min-h-11 flex-1 rounded border-2 border-red-800 text-sm font-semibold">
                     Schválit
                   </button>
-                  <Highlight active={helpActive} label="ano" className="flex-1">
-                    <button type="button" data-help-id="phone-deny" disabled={disabled} onClick={() => set("deny", true)} className="min-h-11 w-full rounded border-2 border-slate-700 bg-slate-100 text-sm font-semibold">
-                      Odmítnout
-                    </button>
-                  </Highlight>
+                  <button type="button" disabled={disabled} onClick={() => set("deny", true)} className="min-h-11 w-full rounded border-2 border-slate-700 bg-slate-100 text-sm font-semibold">
+                    Odmítnout
+                  </button>
                 </div>
               )}
             </div>

@@ -11,11 +11,8 @@ const baseDef = (over: Partial<TestDefinition> = {}): TestDefinition => ({
   aiLabel: "none",
   title: "Test",
   instruction: (v, r) => `desktop instruction ${v} ${r}`,
-  help: (v, r) => `desktop help ${v} ${r}`,
-  helpAfterMs: 1000,
   completion: "auto",
-  retry: "reset",
-  retryText: (v, r) => `desktop retry ${v} ${r}`,
+  wrongActions: {},
   variantCount: 1,
   component: () => null,
   ...over,
@@ -29,14 +26,10 @@ describe("testTexts", () => {
     expect(testTexts(def, 0, "medical", "desktop")).toEqual({
       instruction: "desktop instruction 0 medical",
       hint: undefined,
-      help: "desktop help 0 medical",
-      retryText: "desktop retry 0 medical",
     });
     expect(testTexts(def, 1, "administrative", "mobile")).toEqual({
       instruction: "desktop instruction 1 administrative",
       hint: undefined,
-      help: "desktop help 1 administrative",
-      retryText: "desktop retry 1 administrative",
     });
   });
 
@@ -46,15 +39,11 @@ describe("testTexts", () => {
       mobile: {
         component: () => null,
         instruction: () => "mobile instruction",
-        help: () => "mobile help",
-        retryText: () => "mobile retry",
       },
     });
     expect(testTexts(def, 0, "nonmedical", "mobile")).toEqual({
       instruction: "mobile instruction",
       hint: "desktop hint",
-      help: "mobile help",
-      retryText: "mobile retry",
     });
   });
 

@@ -1,19 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
 import { AppBar, AppBody, BottomBar, CheckRow, MobileApp, PrimaryButton, Section, Toast } from "../../mock-mobile";
-import { Highlight } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
-import { useRetryUnlock } from "../_shared";
 import { initialState, score, send, setUrgency, togglePick, URGENCY_CS, type State, type Urgency } from "./score";
 import { ORDER, VARIANTS } from "./variants";
 
 const URGENCIES: Urgency[] = ["high", "normal", "low"];
 
-export default function MobileComponent({ variant, report, complete, disabled, helpActive, attempt }: TestComponentProps) {
+export default function MobileComponent({ variant, report, complete, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
-
-  useRetryUnlock(attempt, () => setState((s) => ({ ...s, sent: false })));
 
   useEffect(() => {
     report(score(state, v));
@@ -28,9 +24,7 @@ export default function MobileComponent({ variant, report, complete, disabled, h
       <AppBody>
         <Section title={`Co víte o problému (${v.colleague})`}>
           {facts.map((f) => (
-            <Highlight key={f.id} active={helpActive && f.kind === "needed"} label="patří" className="block">
-              <CheckRow label={f.text} checked={state.picked.includes(f.id)} disabled={locked} onChange={() => setState((s) => togglePick(s, f.id))} />
-            </Highlight>
+            <CheckRow key={f.id} label={f.text} checked={state.picked.includes(f.id)} disabled={locked} onChange={() => setState((s) => togglePick(s, f.id))} />
           ))}
         </Section>
         <Section title="Naléhavost">

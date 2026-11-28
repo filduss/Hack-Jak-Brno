@@ -14,12 +14,12 @@ import {
   Section,
   Toast,
 } from "../../mock-mobile";
-import { HelpOutline } from "../../mock-os";
+
 import type { TestComponentProps } from "../../test-types";
-import { initialState, nextStep, score, STATUS_CS, step, type Action, type State } from "./score";
+import { initialState, score, STATUS_CS, step, type Action, type State } from "./score";
 import { getVariant } from "./variants";
 
-export default function MobileComponent({ variant, role, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function MobileComponent({ variant, role, report, complete, disabled }: TestComponentProps) {
   const v = getVariant(variant, role);
   const [state, setState] = useState<State>(() => initialState(v));
   const [menuOpen, setMenuOpen] = useState(false);
@@ -47,7 +47,6 @@ export default function MobileComponent({ variant, role, report, complete, disab
     return () => window.clearTimeout(t);
   }, [flash]);
 
-  const next = helpActive && !menuOpen && !jobSheet ? nextStep(state) : null;
   const waiting = state.jobs.some((j) => j.mine && j.status === "waiting");
 
   return (
@@ -74,7 +73,6 @@ export default function MobileComponent({ variant, role, report, complete, disab
               {state.jobs.map((j) => (
                 <ListRow
                   key={j.id}
-                  helpId={"job-" + j.id}
                   title={j.name}
                   subtitle={
                     <span className={j.status === "error" ? "font-semibold text-red-800" : ""}>
@@ -101,7 +99,7 @@ export default function MobileComponent({ variant, role, report, complete, disab
             subtitle={v.app.split(" – ")[0]}
             actions={
               <>
-                <IconButton label="Tisk" helpId="print" icon={<PrinterIcon className="size-6" />} disabled={disabled} onClick={() => act({ type: "openPrint" })} />
+                <IconButton label="Tisk" icon={<PrinterIcon className="size-6" />} disabled={disabled} onClick={() => act({ type: "openPrint" })} />
                 <IconButton label="Další možnosti" icon={<MoreIcon className="size-6" />} disabled={disabled} onClick={() => setMenuOpen(true)} />
               </>
             }
@@ -109,7 +107,6 @@ export default function MobileComponent({ variant, role, report, complete, disab
           {waiting && (
             <button
               type="button"
-              data-help-id="queue"
               disabled={disabled}
               onClick={() => act({ type: "openQueue" })}
               className="os-pop-in mx-3 mt-2 flex min-h-14 shrink-0 flex-col rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-left shadow-md active:bg-slate-50"
@@ -155,7 +152,7 @@ export default function MobileComponent({ variant, role, report, complete, disab
           <ListRow title="Kopie" trailing={<span className="font-semibold text-slate-900">1</span>} />
         </div>
         <div className="p-4">
-          <PrimaryButton data-help-id="print-go" disabled={disabled} onClick={() => act({ type: "print" })}>
+          <PrimaryButton disabled={disabled} onClick={() => act({ type: "print" })}>
             Tisknout
           </PrimaryButton>
         </div>
@@ -172,11 +169,6 @@ export default function MobileComponent({ variant, role, report, complete, disab
         onAction={(id) => act({ type: id === "cancel" ? "cancel" : "restart" })}
       />
 
-      <HelpOutline active={next === "print"} helpId="print" label="Tisk" />
-      <HelpOutline active={next === "printButton"} helpId="print-go" label="Tisknout" />
-      <HelpOutline active={next === "queue"} helpId="queue" label="Fronta" />
-      <HelpOutline active={next === "stuck" || next === "cancel"} helpId="job-stuck" label="Tato úloha" />
-      <HelpOutline active={helpActive && jobSheet && state.selected === "stuck"} helpId="cancel" label="Zrušit" />
       <Toast show={state.printed || flash !== ""} text={state.printed ? "Vytištěno" : flash} />
     </MobileApp>
   );

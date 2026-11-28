@@ -7,8 +7,6 @@ import {
   DropZone,
   FileTile,
   FolderTile,
-  HelpPointer,
-  Highlight,
   PcButton,
   Screen,
   SuccessFlash,
@@ -18,7 +16,7 @@ import type { TestComponentProps } from "../../test-types";
 import { folderOrder, initialState, score, type State } from "./score";
 import { VARIANTS } from "./variants";
 
-export default function Component({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function Component({ variant, report, complete, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
   const [pickedViaClick, setPickedViaClick] = useState(false);
@@ -53,7 +51,6 @@ export default function Component({ variant, report, complete, disabled, helpAct
               {state.movedTo === null && (
                 <Draggable
                   id="file"
-                  data-help-id="file"
                   onActivate={() => {
                     setPickedViaClick(true);
                     setState((s) => ({ ...s, selected: true }));
@@ -67,16 +64,13 @@ export default function Component({ variant, report, complete, disabled, helpAct
               <h3 className="mb-2 text-sm font-semibold text-slate-600">Dokumenty</h3>
               <div className="grid grid-cols-3 gap-x-2 gap-y-3">
                 {order.map((f) => (
-                  <Highlight key={f.id} active={helpActive && f.kind === "correct"} label="Sem">
-                    <DropZone id={f.id} data-help-id={"folder-" + f.kind}>
-                      <FolderTile id={f.id} name={f.name} badge={state.movedTo === f.id ? 1 : undefined} />
-                    </DropZone>
-                  </Highlight>
+                  <DropZone key={f.id} id={f.id}>
+                    <FolderTile id={f.id} name={f.name} badge={state.movedTo === f.id ? 1 : undefined} />
+                  </DropZone>
                 ))}
               </div>
             </div>
           </div>
-          <HelpPointer active={helpActive && state.movedTo === null} fromHelpId="file" toHelpId="folder-correct" label="Přetáhněte" />
         </DragDropProvider>
       </Window>
       <Dialog

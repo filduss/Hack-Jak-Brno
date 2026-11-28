@@ -8,8 +8,6 @@ export interface Folder {
 }
 export interface VariantData {
   instruction: string;
-  help: string;
-  helpMobile: string;
   file: { id: string; name: string; kind: "pdf" | "xlsx" | "pptx" };
   folders: Folder[]; // display order is shuffled by the component, never with the correct one first
 }
@@ -32,3 +30,12 @@ export function score(s: State, v: VariantData): TestReport {
   const value = kind === "correct" ? 1 : kind === "lookalike" ? 0.25 : 0;
   return { score: value, details: { movedTo: s.movedTo, folderKind: kind ?? null, method: s.method } };
 }
+
+/** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
+ *  id → what the person did, for the detailed results. */
+export const WRONG_ACTIONS = {
+  share: "Místo přesunu jste zvolili Sdílet.",
+  rename: "Místo přesunu jste zvolili Přejmenovat.",
+  delete: "Místo přesunu jste zvolili Smazat.",
+} as const satisfies Record<string, string>;
+export type WrongAction = keyof typeof WRONG_ACTIONS;

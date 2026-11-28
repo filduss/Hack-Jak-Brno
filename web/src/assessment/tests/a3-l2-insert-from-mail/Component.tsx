@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ContextMenu, HelpPointer, Screen, useContextMenu, Window } from "../../mock-os";
+import { ContextMenu, Screen, useContextMenu, Window } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { useAutoComplete } from "../_shared";
 import { canPaste, initialState, score, slotsOf, step, type Action, type State } from "./score";
 import { getVariant } from "./variants";
 
 // No copy/paste buttons on screen: copying is done the usual way, by the right-click menu or Ctrl+C / Ctrl+V.
-export default function Component({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function Component({ variant, report, complete, disabled }: TestComponentProps) {
   const v = getVariant(variant);
   const [state, setState] = useState<State>(() => initialState(v));
   const menu = useContextMenu();
@@ -37,7 +37,6 @@ export default function Component({ variant, report, complete, disabled, helpAct
   }, [disabled]);
 
   const text = (pid: string | null) => v.paragraphs.find((p) => p.id === pid)?.text ?? "";
-  const todo = v.paragraphs.find((p) => p.slot && state.placement[p.slot] !== p.id);
 
   return (
     <div className="contents" onContextMenu={(e) => e.preventDefault()}>
@@ -58,7 +57,6 @@ export default function Component({ variant, report, complete, disabled, helpAct
                     key={p.id}
                     type="button"
                     aria-pressed={sel}
-                    data-help-id={"para-" + p.id}
                     disabled={disabled}
                     onClick={() => act({ type: "select", id: p.id })}
                     onContextMenu={(e) => {
@@ -91,7 +89,6 @@ export default function Component({ variant, report, complete, disabled, helpAct
                   ) : (
                     <button
                       type="button"
-                      data-help-id={"slot-" + sec.id}
                       disabled={disabled}
                       onClick={() => act({ type: "focus", slot: sec.id })}
                       onContextMenu={(e) => {
@@ -116,7 +113,6 @@ export default function Component({ variant, report, complete, disabled, helpAct
             </div>
           </div>
         </Window>
-        <HelpPointer active={helpActive && !!todo && !menu.at} fromHelpId={"para-" + (todo?.id ?? "")} toHelpId={"slot-" + (todo?.slot ?? "")} label="Sem" />
       </Screen>
       <ContextMenu
         at={menu.at}

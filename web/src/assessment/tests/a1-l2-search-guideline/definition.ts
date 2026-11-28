@@ -1,7 +1,7 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
 import MobileComponent from "./MobileComponent";
-import { KIND_PLURAL } from "./score";
+import { KIND_PLURAL, WRONG_ACTIONS } from "./score";
 import { VARIANTS } from "./variants";
 
 // Folder and id keep the old "search-guideline" name so stored answers and the catalogue still match.
@@ -17,14 +17,11 @@ export const definition: TestDefinition = {
   aiLabel: "none",
   title: "Filter a file list by type",
   instruction: (v) => `Vyfiltrujte v seznamu jen ${target(v).toLowerCase()}.`,
-  help: (v) => `Nahoře u Typ klikněte na ${target(v)}. Ukazujeme vám, kam kliknout.`,
-  helpAfterMs: 20_000,
   completion: "auto",
-  retry: "none",
+  wrongActions: WRONG_ACTIONS,
   variantCount: VARIANTS.length,
   component: Component,
   mobile: {
     component: MobileComponent,
-    help: (v) => `Nahoře u Typ klepněte na ${target(v)}. Ukazujeme vám, kam klepnout.`,
   },
 };

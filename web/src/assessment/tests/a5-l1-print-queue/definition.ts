@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import { WRONG_ACTIONS } from "./score";
 import MobileComponent from "./MobileComponent";
 import { getVariant } from "./variants";
 
@@ -15,17 +16,11 @@ export const definition: TestDefinition = {
   aiLabel: "none",
   title: "Print a document when the print queue is stuck",
   instruction: (v, role) => `Vytiskněte ${getVariant(v, role).docAccusative}.`,
-  help: () =>
-    "Klikněte na Tisk a pak Tisknout. Když se nic nevytiskne, otevřete frontu tisku, vyberte úlohu s chybou a zrušte ji. Ukazujeme vám, kam kliknout.",
-  helpAfterMs: 20_000,
   completion: "auto",
-  retry: "keep",
-  retryText: () => "Dokument se zatím nevytiskl. Podívejte se do fronty tisku.",
+  wrongActions: WRONG_ACTIONS,
   variantCount: 3,
   component: Component,
   mobile: {
     component: MobileComponent,
-    help: () =>
-      "Klepněte na Tisk a pak Tisknout. Když se nic nevytiskne, otevřete frontu tisku, klepněte na úlohu s chybou a zrušte ji.",
   },
 };

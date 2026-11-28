@@ -10,7 +10,6 @@ export interface MobileStageLayoutProps {
   progress: ProgressInfo;
   title: string;
   hint?: string;
-  note?: { text: string; n: number };
   feedback?: { text: string; tone: "done" | "neutral" };
   help?: {
     text: string;
@@ -21,6 +20,8 @@ export interface MobileStageLayoutProps {
     onClose?: () => void;
     onSkip: () => void;
   };
+  /** Round tests: "Další úkol" for someone who is lost. Ends the task as not done. */
+  skip?: { onSkip: () => void };
   locked?: boolean;
   actions?: ReactNode;
   children?: ReactNode;
@@ -32,9 +33,9 @@ export function MobileStageLayout({
   progress,
   title,
   hint,
-  note,
   feedback,
   help,
+  skip,
   locked = false,
   actions,
   children,
@@ -52,12 +53,7 @@ export function MobileStageLayout({
       <section aria-label="Úkol" className="mx-3 mb-2 shrink-0 rounded-2xl bg-accent-soft px-4 py-2.5 text-center">
         <h1 className="line-clamp-3 text-lg leading-snug font-semibold tracking-tight text-balance">{title}</h1>
         <div className="relative mt-1 min-h-6 text-sm leading-snug">
-          <p className={`text-ink-muted ${feedback || note ? "invisible" : ""}`}>{hint ?? " "}</p>
-          {!feedback && note && (
-            <p key={note.n} role="status" className="os-pop-in flex items-center justify-center font-medium text-ink">
-              <span>{note.text}</span>
-            </p>
-          )}
+          <p className={`text-ink-muted ${feedback ? "invisible" : ""}`}>{hint ?? " "}</p>
           {feedback && (
             <p
               role="status"
@@ -89,7 +85,7 @@ export function MobileStageLayout({
         )}
       </div>
 
-      {(help || actions) && (
+      {(help || skip || actions) && (
         <footer className="flex shrink-0 items-center gap-3 px-3 pt-2 pb-[max(12px,env(safe-area-inset-bottom))]">
           {help && (
             <button
@@ -102,6 +98,17 @@ export function MobileStageLayout({
             >
               <span className="px-1">{help.offered && !help.active && !help.open ? "Poradit?" : "Nápověda"}</span>
             </button>
+          )}
+          {!help && skip && (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={skip.onSkip}
+              disabled={locked}
+              className={`min-h-14 px-4 ${actions ? "shrink-0" : "flex-1"}`}
+            >
+              Další úkol
+            </Button>
           )}
           {actions && <div className="flex min-w-0 flex-1">{actions}</div>}
         </footer>

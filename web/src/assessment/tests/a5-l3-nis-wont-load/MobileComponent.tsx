@@ -14,7 +14,7 @@ import {
   Toast,
   type SheetOption,
 } from "../../mock-mobile";
-import { Highlight } from "../../mock-os";
+
 import type { TestComponentProps } from "../../test-types";
 import { useAutoComplete } from "../_shared";
 import { step, type LogicAction } from "./logic";
@@ -27,7 +27,7 @@ const NETWORKS: SheetOption[] = [
   { value: "Kavarna-Free", label: "Kavarna-Free", note: "otevřená" },
 ];
 
-export default function MobileComponent({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function MobileComponent({ variant, report, complete, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(() => initialState(v));
   const [tab, setTab] = useState<"nis" | "intranet">("nis");
@@ -76,14 +76,12 @@ export default function MobileComponent({ variant, report, complete, disabled, h
 
   return (
     <MobileApp>
-      <Highlight active={helpActive && sheet === null} label={v.cause === "clock" ? "čas!" : "síť"} badgeSide="right">
-        <StatusStrip
-          time={shortClock}
-          wifi={!env.airplane && env.wifi ? env.wifi : false}
-          airplane={env.airplane}
-          onTap={() => !disabled && setSheet("quick")}
-        />
-      </Highlight>
+      <StatusStrip
+        time={shortClock}
+        wifi={!env.airplane && env.wifi ? env.wifi : false}
+        airplane={env.airplane}
+        onTap={() => !disabled && setSheet("quick")}
+      />
 
       <div className="shrink-0 space-y-2 border-b border-slate-200 bg-white px-3 py-2.5">
         <div className="flex items-center gap-1.5">
@@ -184,44 +182,38 @@ export default function MobileComponent({ variant, report, complete, disabled, h
 
       <BottomSheet open={sheet === "quick"} title="Rychlé nastavení" onClose={() => setSheet(null)}>
         <div className="divide-y divide-slate-200">
-          <Highlight active={helpActive && v.cause === "airplane" && env.airplane} label="Vypnout" badgeSide="right">
-            <SwitchRow
-              label="Režim Letadlo"
-              checked={env.airplane}
-              disabled={disabled}
-              onChange={(airplane) => {
-                dispatch({ type: "openNetwork" });
-                dispatch({ type: "toggleAirplane", airplane });
-                if (!airplane) later(() => dispatch({ type: "reconnectAfterAirplane" }), 500);
-              }}
-            />
-          </Highlight>
+          <SwitchRow
+            label="Režim Letadlo"
+            checked={env.airplane}
+            disabled={disabled}
+            onChange={(airplane) => {
+              dispatch({ type: "openNetwork" });
+              dispatch({ type: "toggleAirplane", airplane });
+              if (!airplane) later(() => dispatch({ type: "reconnectAfterAirplane" }), 500);
+            }}
+          />
 
-          <Highlight active={helpActive && v.cause === "guestWifi" && env.wifi !== "FN-ZAMESTNANCI"} label="Otevřít" badgeSide="right">
-            <ListRow
-              title="Wi-Fi"
-              subtitle={env.airplane ? "Vypnuto v režimu Letadlo" : env.wifi ?? "Nepřipojeno"}
-              disabled={disabled || env.airplane}
-              trailing={<span className="text-xl leading-none text-slate-400">›</span>}
-              onClick={() => {
-                dispatch({ type: "openNetwork" });
-                setSheet("wifi");
-              }}
-            />
-          </Highlight>
+          <ListRow
+            title="Wi-Fi"
+            subtitle={env.airplane ? "Vypnuto v režimu Letadlo" : env.wifi ?? "Nepřipojeno"}
+            disabled={disabled || env.airplane}
+            trailing={<span className="text-xl leading-none text-slate-400">›</span>}
+            onClick={() => {
+              dispatch({ type: "openNetwork" });
+              setSheet("wifi");
+            }}
+          />
 
-          <Highlight active={helpActive && v.cause === "clock" && !env.clockAuto} label="Otevřít" badgeSide="right">
-            <ListRow
-              title="Datum a čas"
-              subtitle={clockLabel}
-              disabled={disabled}
-              trailing={<span className="text-xl leading-none text-slate-400">›</span>}
-              onClick={() => {
-                dispatch({ type: "openClock" });
-                setSheet("clock");
-              }}
-            />
-          </Highlight>
+          <ListRow
+            title="Datum a čas"
+            subtitle={clockLabel}
+            disabled={disabled}
+            trailing={<span className="text-xl leading-none text-slate-400">›</span>}
+            onClick={() => {
+              dispatch({ type: "openClock" });
+              setSheet("clock");
+            }}
+          />
         </div>
       </BottomSheet>
 
@@ -240,14 +232,12 @@ export default function MobileComponent({ variant, report, complete, disabled, h
       <BottomSheet open={sheet === "clock"} title="Datum a čas" onClose={() => setSheet(null)}>
         <div className="space-y-3 p-4">
           <p className="text-base font-semibold text-slate-900">{clockLabel}</p>
-          <Highlight active={helpActive && v.cause === "clock" && !env.clockAuto} label="Zapnout" badgeSide="right">
-            <SwitchRow
-              label="Nastavit čas automaticky"
-              checked={env.clockAuto}
-              disabled={disabled}
-              onChange={(clockAuto) => dispatch({ type: "toggleClockAuto", clockAuto })}
-            />
-          </Highlight>
+          <SwitchRow
+            label="Nastavit čas automaticky"
+            checked={env.clockAuto}
+            disabled={disabled}
+            onChange={(clockAuto) => dispatch({ type: "toggleClockAuto", clockAuto })}
+          />
         </div>
       </BottomSheet>
 

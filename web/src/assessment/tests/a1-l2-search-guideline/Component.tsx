@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { SearchIcon } from "../../mock-mobile";
-import { FileKindBadge, Highlight, Screen, Window } from "../../mock-os";
+import { FileKindBadge, Screen, Window } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import {
   initialState,
@@ -20,7 +20,6 @@ export default function Component({
   report,
   complete,
   disabled,
-  helpActive,
 }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
@@ -87,22 +86,16 @@ export default function Component({
               Vše
             </button>
             {v.options.map((k) => (
-              <Highlight
+              <button
                 key={k}
-                active={helpActive && !state.picked && k === v.target}
-                label="Sem"
+                type="button"
+                aria-pressed={state.picked === k}
+                disabled={disabled}
+                onClick={() => pick(k)}
+                className={chip(state.picked === k)}
               >
-                <button
-                  type="button"
-                  aria-pressed={state.picked === k}
-                  disabled={disabled}
-                  data-help-id={k === v.target ? "chip-target" : undefined}
-                  onClick={() => pick(k)}
-                  className={chip(state.picked === k)}
-                >
-                  {KIND_PLURAL[k]}
-                </button>
-              </Highlight>
+                {KIND_PLURAL[k]}
+              </button>
             ))}
           </div>
           <ul

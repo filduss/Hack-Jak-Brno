@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ActionSheet, AppBar, AppBody, BottomBar, BottomSheet, MobileApp, MobileInput, OptionSheet, PrimaryButton } from "../../mock-mobile";
-import { HelpOutline } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import {
   applyFill,
@@ -27,7 +26,7 @@ import { getVariant } from "./variants";
 const COLS: Col[] = ["A", "C"];
 const OPS: Op[] = ["gt", "lt", "between", "eq"];
 
-export default function MobileComponent({ variant, role, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function MobileComponent({ variant, role, report, complete, disabled }: TestComponentProps) {
   const v = getVariant(variant, role);
   const [state, setState] = useState<State>(initialState);
   const [formatSheet, setFormatSheet] = useState(false);
@@ -51,9 +50,6 @@ export default function MobileComponent({ variant, role, report, complete, disab
   const sel = state.selection;
   const inSel = (col: Col, row: number) => !!sel && sel.col === col && row >= sel.from && row <= sel.to;
   const hi = new Set(highlightedRows(state.rule, v));
-  const colSelected = !!sel && sel.col === VALUE_COL && sel.from === 0 && sel.to === v.rows.length - 1;
-  const anySheet = formatSheet || opSheet || valueOp !== null;
-  const help = !helpActive ? null : valueOp ? "value" : opSheet ? "op" : formatSheet ? "cf" : !colSelected ? "column" : "format";
 
   const apply = () => {
     if (!valueOp || disabled) return;
@@ -75,7 +71,6 @@ export default function MobileComponent({ variant, role, report, complete, disab
                 <th key={c} className="border border-slate-300 p-0">
                   <button
                     type="button"
-                    data-help-id={"col-" + c}
                     disabled={disabled}
                     onClick={() => setState((s) => ({ ...s, selection: columnSelection(v, c) }))}
                     className={`h-11 w-full text-sm font-semibold ${sel?.col === c && sel.from === 0 && sel.to === v.rows.length - 1 ? "bg-sky-200" : "bg-slate-100"}`}
@@ -131,7 +126,7 @@ export default function MobileComponent({ variant, role, report, complete, disab
         </p>
       </AppBody>
       <BottomBar>
-        <PrimaryButton data-help-id="format" disabled={disabled || !sel} onClick={() => setFormatSheet(true)}>
+        <PrimaryButton disabled={disabled || !sel} onClick={() => setFormatSheet(true)}>
           Formát
         </PrimaryButton>
       </BottomBar>
@@ -141,7 +136,7 @@ export default function MobileComponent({ variant, role, report, complete, disab
         title="Formát buněk"
         onClose={() => setFormatSheet(false)}
         actions={[
-          { id: "cf", label: "Podmíněné formátování", helpId: "cf" },
+          { id: "cf", label: "Podmíněné formátování" },
           { id: "fill", label: "Barva výplně" },
         ]}
         onAction={(id) => {
@@ -152,7 +147,7 @@ export default function MobileComponent({ variant, role, report, complete, disab
       <OptionSheet
         open={opSheet}
         title="Zvýraznit buňky, které jsou"
-        options={OPS.map((op) => ({ value: op, label: OP_CS[op], helpId: "op-" + op }))}
+        options={OPS.map((op) => ({ value: op, label: OP_CS[op] }))}
         onClose={() => setOpSheet(false)}
         onPick={(op) => {
           setVal("");
@@ -162,7 +157,7 @@ export default function MobileComponent({ variant, role, report, complete, disab
       />
       <BottomSheet open={valueOp !== null} title={valueOp ? OP_CS[valueOp].replace("…", "") : ""} onClose={() => setValueOp(null)}>
         <div className="space-y-3 p-4">
-          <MobileInput label="Hodnota" helpId="value" inputMode="decimal" value={val} onChange={(e) => setVal(e.target.value)} />
+          <MobileInput label="Hodnota" inputMode="decimal" value={val} onChange={(e) => setVal(e.target.value)} />
           {valueOp === "between" && <MobileInput label="Do" inputMode="decimal" value={val2} onChange={(e) => setVal2(e.target.value)} />}
           <p className="text-sm text-slate-600">Zvýraznění: světle červená výplň</p>
           <PrimaryButton disabled={disabled || Number.isNaN(parseNum(val))} onClick={apply}>
@@ -171,11 +166,6 @@ export default function MobileComponent({ variant, role, report, complete, disab
         </div>
       </BottomSheet>
 
-      <HelpOutline active={help === "column"} helpId="col-C" label="1. Sloupec" />
-      <HelpOutline active={help === "format" && !anySheet} helpId="format" label="Formát" />
-      <HelpOutline active={help === "cf"} helpId="cf" label="Tuto" />
-      <HelpOutline active={help === "op"} helpId={"op-" + v.op} label="Tuto" />
-      <HelpOutline active={help === "value"} helpId="value" label={fmt(v.threshold)} />
     </MobileApp>
   );
 }

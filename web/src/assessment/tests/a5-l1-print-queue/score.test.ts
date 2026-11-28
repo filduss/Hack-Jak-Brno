@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ADMIN, CLINICAL } from "./variants";
-import { initialState, nextStep, score, step, type Action, type State } from "./score";
+import { initialState, score, step, type Action, type State } from "./score";
 
 const v = CLINICAL[0];
 const run = (...as: Action["type"][]): State =>
@@ -41,13 +41,6 @@ describe("A5-L1 print queue", () => {
   });
   it("printing twice keeps one waiting job", () => {
     expect(run("print", "print").jobs.filter((j) => j.mine)).toHaveLength(1);
-  });
-  it("help walks through the steps", () => {
-    expect(nextStep(run())).toBe("print");
-    expect(nextStep(run("openPrint"))).toBe("printButton");
-    expect(nextStep(run("print"))).toBe("queue");
-    expect(nextStep(run("print", "openQueue"))).toBe("stuck");
-    expect(nextStep(run("print", "openQueue", "select"))).toBe("cancel");
   });
   it("3 variants per skin", () => {
     expect(CLINICAL).toHaveLength(3);

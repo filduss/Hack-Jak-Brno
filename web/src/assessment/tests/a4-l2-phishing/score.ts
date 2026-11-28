@@ -25,3 +25,7 @@ export const isRight = (p: Part, v: VariantData) => (v.kind === "scam" ? p === "
 export function score(s: State, v: VariantData): TestReport {
   return { score: s.picked && isRight(s.picked, v) ? 1 : 0, details: { picked: s.picked, kind: v.kind } };
 }
+
+/** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
+ *  id → what the person did, for the detailed results. */
+export const WRONG_ACTIONS = {} as const satisfies Record<string, string>;

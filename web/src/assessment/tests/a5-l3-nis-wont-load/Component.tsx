@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BrowserWindow, Dialog, ErrorPage, Highlight, PcButton, Screen, SuccessFlash, Toggle } from "../../mock-os";
+import { BrowserWindow, Dialog, ErrorPage, PcButton, Screen, SuccessFlash, Toggle } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { useAutoComplete } from "../_shared";
 import { step } from "./logic";
@@ -13,7 +13,7 @@ const NETWORKS: { ssid: Exclude<Wifi, null>; note: string }[] = [
   { ssid: "Kavarna-Free", note: "otevřená" },
 ];
 
-export default function Component({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function Component({ variant, report, complete, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(() => initialState(v));
   const [tab, setTab] = useState<"nis" | "intranet">("nis");
@@ -60,7 +60,6 @@ export default function Component({ variant, report, complete, disabled, helpAct
   useAutoComplete(state.nisLoaded, [], complete, 600);
 
   const network: "wifi" | "airplane" | "offline" | "guest" = env.airplane ? "airplane" : env.wifi === "FN-ZAMESTNANCI" ? "wifi" : env.wifi ? "guest" : "offline";
-  const helpTargets = helpActive ? (v.cause === "clock" ? { clock: "datum!" } : { network: "síť" }) : undefined;
 
   const intranetOk = fixed || v.intranetWorks;
   const loaded = state.nisLoaded;
@@ -109,7 +108,6 @@ export default function Component({ variant, report, complete, disabled, helpAct
         setFlyout((f) => (f === "network" ? null : "network"));
         dispatch({ type: "openNetwork" });
       }}
-      helpTargets={helpTargets}
     >
       <BrowserWindow
         tabs={[
@@ -168,7 +166,6 @@ export default function Component({ variant, report, complete, disabled, helpAct
 
       <button
         type="button"
-        data-help-id="helpdesk"
         disabled={disabled}
         onClick={() => {
           setFlyout(null);
@@ -194,30 +191,24 @@ export default function Component({ variant, report, complete, disabled, helpAct
             {flyout === "clock" ? (
               <>
                 <p className="mb-2 text-base font-semibold">{env.clockAuto ? CORRECT_CLOCK : v.wrongClock}</p>
-                <Highlight active={helpActive && v.cause === "clock" && !env.clockAuto} label="Zapnout">
-                  <Toggle
-                    data-help-id="set-clock-auto"
-                    label="Nastavit čas automaticky"
-                    checked={env.clockAuto}
-                    disabled={disabled}
-                    onChange={(clockAuto) => dispatch({ type: "toggleClockAuto", clockAuto })}
-                  />
-                </Highlight>
+                <Toggle
+                  label="Nastavit čas automaticky"
+                  checked={env.clockAuto}
+                  disabled={disabled}
+                  onChange={(clockAuto) => dispatch({ type: "toggleClockAuto", clockAuto })}
+                />
               </>
             ) : (
               <>
-                <Highlight active={helpActive && v.cause === "airplane" && env.airplane} label="Vypnout">
-                  <Toggle
-                    data-help-id="set-airplane"
-                    label="Režim Letadlo"
-                    checked={env.airplane}
-                    disabled={disabled}
-                    onChange={(airplane) => {
-                      dispatch({ type: "toggleAirplane", airplane });
-                      if (!airplane) later(() => dispatch({ type: "reconnectAfterAirplane" }), 500);
-                    }}
-                  />
-                </Highlight>
+                <Toggle
+                  label="Režim Letadlo"
+                  checked={env.airplane}
+                  disabled={disabled}
+                  onChange={(airplane) => {
+                    dispatch({ type: "toggleAirplane", airplane });
+                    if (!airplane) later(() => dispatch({ type: "reconnectAfterAirplane" }), 500);
+                  }}
+                />
                 <ul className={`mt-2 space-y-1 ${env.airplane ? "pointer-events-none opacity-40" : ""}`} aria-label="Sítě Wi-Fi">
                   {NETWORKS.map((n) => (
                     <li key={n.ssid} className="flex items-center gap-2 rounded border border-slate-300 p-1.5">
@@ -229,15 +220,12 @@ export default function Component({ variant, report, complete, disabled, helpAct
                           {env.wifi === n.ssid && " · Připojeno"}
                         </span>
                       </span>
-                      <Highlight active={helpActive && v.cause === "guestWifi" && n.ssid === "FN-ZAMESTNANCI" && env.wifi !== n.ssid} label="Připojit">
-                        <PcButton
-                          data-help-id={"connect-" + n.ssid}
-                          disabled={disabled || env.wifi === n.ssid}
-                          onClick={() => dispatch({ type: "connect", ssid: n.ssid })}
-                        >
-                          Připojit
-                        </PcButton>
-                      </Highlight>
+                      <PcButton
+                        disabled={disabled || env.wifi === n.ssid}
+                        onClick={() => dispatch({ type: "connect", ssid: n.ssid })}
+                      >
+                        Připojit
+                      </PcButton>
                     </li>
                   ))}
                 </ul>

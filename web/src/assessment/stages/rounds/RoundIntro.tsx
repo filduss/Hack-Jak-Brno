@@ -9,7 +9,7 @@ import { Button, Lead, Screen } from "@/components/ui";
 const COPY: Record<Level, { heading: string; lead: string; button: string }> = {
   1: {
     heading: "Pět úkolů z běžného dne",
-    lead: "Když se něco nepovede, zkuste to znovu. Nápověda je vždy po ruce. U každého úkolu se počítá i čas.",
+    lead: "Na čase nezáleží, v klidu si vše prohlédněte. Každý úkol má jeden pokus. Když nevíte, jak dál, zvolte Další úkol.",
     button: "Začít",
   },
   2: {

@@ -3,8 +3,6 @@
 // All tests; the real flow plays them in rounds (stages/rounds).
 import Link from "next/link";
 import { useState } from "react";
-import { TIME_LIMIT_MS } from "../config";
-import { passDeadlineMs } from "../engine/points";
 import { ALL_TESTS } from "../tests/registry";
 import type { Role, TestResult } from "../test-types";
 import { ROLE_NAMES } from "./areas";
@@ -32,7 +30,6 @@ export function DevSandbox() {
   const [previewId, setPreviewId] = useState<PreviewSize["id"]>("desktop");
   const [runKey, setRunKey] = useState(0);
   const [result, setResult] = useState<TestResult | null>(null);
-  const [tick, setTick] = useState({ activeMs: 0, points: 100, helpUsed: false, wrongAttempts: 0 });
 
   if (process.env.NODE_ENV === "production") return <p>Not available</p>;
 
@@ -41,7 +38,6 @@ export function DevSandbox() {
   const restart = (v = variant) => {
     setVariant(v);
     setResult(null);
-    setTick({ activeMs: 0, points: 100, helpUsed: false, wrongAttempts: 0 });
     setRunKey((k) => k + 1);
   };
   const sel = "min-h-11 rounded border border-line-strong bg-surface px-2";
@@ -58,7 +54,6 @@ export function DevSandbox() {
               setTestId(e.target.value);
               setVariant(0);
               setResult(null);
-              setTick({ activeMs: 0, points: 100, helpUsed: false, wrongAttempts: 0 });
               setRunKey((k) => k + 1);
             }}
           >
@@ -130,20 +125,10 @@ export function DevSandbox() {
       </div>
 
       <div className="mt-4 rounded-2xl border border-line bg-surface px-4 py-3 text-sm">
-        <p className="font-semibold text-ink">Jen pro vývoj – účastník body nevidí</p>
-        <div className="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-ink-muted tabular-nums">
-          <span>Aktivní čas: {(tick.activeMs / 1000).toFixed(1)} s</span>
-          <span>
-            Body: <strong className="text-ink">{tick.points}</strong>
-          </span>
-          <span>Nápověda: {tick.helpUsed ? "ano (−30)" : "ne"}</span>
-          <span>Další pokusy: {tick.wrongAttempts}</span>
-          <span>
-            Limit pro splnění: {Math.floor((passDeadlineMs(false) - 1) / 1000)} s (s nápovědou{" "}
-            {Math.floor((passDeadlineMs(true) - 1) / 1000)} s)
-          </span>
-          <span>Max čas: {TIME_LIMIT_MS / 1000} s</span>
-        </div>
+        <p className="font-semibold text-ink">Jen pro vývoj · jeden pokus, bez času a bez bodů</p>
+        <p className="mt-1 text-ink-muted">
+          Špatné tlačítko ({Object.keys(def.wrongActions).join(", ") || "žádné"}) nebo špatná odpověď úkol hned ukončí.
+        </p>
       </div>
 
       {preview.layout === "mobile" ? (
@@ -160,13 +145,12 @@ export function DevSandbox() {
               layout="mobile"
               disableLandscapeCheck
               onFinish={setResult}
-              onDevTick={setTick}
             />
           </div>
         </div>
       ) : (
         <div className="mt-4 flex h-[80dvh] flex-col rounded-3xl border border-line">
-          <TestFrame key={runKey} definition={def} variant={variant} role={role} layout="desktop" onFinish={setResult} onDevTick={setTick} />
+          <TestFrame key={runKey} definition={def} variant={variant} role={role} layout="desktop" onFinish={setResult} />
         </div>
       )}
 
@@ -177,8 +161,7 @@ export function DevSandbox() {
               {result.outcome}
             </span>
             <span className="text-lg text-ink">
-              endReason: <strong>{result.endReason}</strong> · points: <strong>{result.points}</strong> · wrongAttempts:{" "}
-              <strong>{result.wrongAttempts}</strong>
+              endReason: <strong>{result.endReason}</strong> · wrongAction: <strong>{result.wrongAction ?? "–"}</strong>
             </span>
           </div>
           <pre className="mt-3 overflow-auto rounded bg-surface p-3 text-sm">{JSON.stringify(result, null, 2)}</pre>

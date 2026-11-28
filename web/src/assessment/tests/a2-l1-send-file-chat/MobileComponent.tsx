@@ -1,12 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import { AppBar, AppBody, BottomBar, BottomSheet, ChatBubble, ChatComposer, ChatThread, FileRowMobile, MobileApp, PrimaryButton } from "../../mock-mobile";
-import { HelpOutline } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { initialState, score, type State } from "./score";
 import { VARIANTS } from "./variants";
 
-export default function MobileComponent({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function MobileComponent({ variant, report, complete, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
   const [selectedFile, setSelectedFile] = useState<string | null>(null);
@@ -16,8 +15,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
   }, [state, v, report]);
 
   const attachedFiles = state.attached.map((id) => v.files.find((f) => f.id === id)!);
-  const correct = v.files.find((f) => f.role === "correct")!;
-  const hasCorrect = state.attached[0] === correct.id;
   const canSend = state.text.trim() !== "" || state.attached.length > 0;
 
   const send = () => {
@@ -27,7 +24,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
   };
 
   const sentFile = state.sentAttached[0] ? v.files.find((f) => f.id === state.sentAttached[0]) : undefined;
-  const helpStep = !helpActive ? 0 : hasCorrect ? 3 : state.pickerOpen ? 2 : 1;
 
   return (
     <MobileApp>
@@ -71,7 +67,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
                 kind={f.kind}
                 meta={f.date}
                 selected={picked}
-                helpId={`file-${f.role}`}
                 onClick={() => setSelectedFile(f.id)}
                 trailing={picked ? <span className="text-sm font-bold text-sky-700">✓</span> : undefined}
               />
@@ -91,9 +86,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
         </BottomBar>
       </BottomSheet>
 
-      <HelpOutline active={helpStep === 1} helpId="attach" label="1." />
-      <HelpOutline active={helpStep === 2} helpId="file-correct" label="2." />
-      <HelpOutline active={helpStep === 3} helpId="send" label="3." />
     </MobileApp>
   );
 }

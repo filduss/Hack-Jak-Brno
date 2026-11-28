@@ -1,4 +1,4 @@
-// Types of the task-based assessment engine (plans/round-tests/README.md, 02-shell.md).
+// Types of the task-based assessment engine (plans/round-tests/README.md, 02-shell.md; one-try grading 2026-11-28).
 // NOTE: `types.ts` next to this file belongs to the server-side platform flow; its `Outcome` / `AreaId`
 // differ, so the client task engine keeps its own types here.
 import type { ComponentType } from "react";
@@ -21,12 +21,11 @@ export interface TestComponentProps {
   variant: number;
   role: Role;
   report: (r: TestReport) => void;
+  /** Submit the current answer: the shell judges the last report (solved / wrong / critical). One try. */
   complete: () => void;
+  /** A wrong button (a key of the test's wrongActions) was used: the test ends at once, silently. */
+  fail: (action: string) => void;
   disabled: boolean;
-  helpActive: boolean;
-  /** 0 on the first try, +1 after every wrong try. Keep-mode tests unlock their "saved/sent" flag
-   *  when it changes (useRetryUnlock in tests/_shared.ts); reset-mode tests are remounted instead. */
-  attempt: number;
   layout: Layout;
 }
 
@@ -35,8 +34,6 @@ export interface MobileSpec {
   component: ComponentType<TestComponentProps>;
   instruction?: (variant: number, role: Role) => string;
   hint?: (variant: number, role: Role) => string;
-  help?: (variant: number, role: Role) => string;
-  retryText?: (variant: number, role: Role) => string;
 }
 
 export interface TestDefinition {
@@ -51,18 +48,11 @@ export interface TestDefinition {
   instruction: (variant: number, role: Role) => string;
   /** Optional second line under the title (context, "then click Hotovo"). */
   hint?: (variant: number, role: Role) => string;
-  /** Calm, practical how-to, shown when the person opens the help (offered after helpAfterMs). Never says something is wrong. */
-  help: (variant: number, role: Role) => string;
-  /** Ms without success before the always-visible "Nápověda" button expands. Help counts as used only once opened. */
-  helpAfterMs: number;
   completion: "auto" | "button";
-  /** What a wrong try does: "reset" = the test starts over with fresh state (one-action tests);
-   *  "keep" = the person keeps their work and fixes it (forms, ordering, several parts);
-   *  "none" = one try only: a wrong answer ends the test quietly, with no retry note. */
-  retry: "reset" | "keep" | "none";
-  /** One calm sentence after a wrong try: what to check. Never "špatně"; does not give the answer away.
-   *  Required unless retry is "none" (never shown then). */
-  retryText?: (variant: number, role: Role) => string;
+  /** The marked wrong buttons of this test (score.ts WRONG_ACTIONS): id → one calm past-tense Czech
+   *  sentence for the results ("Zvolili jste Smazat."). The component calls fail(id) for them.
+   *  Wrong *answers* (a wrong folder, Uložit in a wrong state) are judged by score.ts instead. */
+  wrongActions: Readonly<Record<string, string>>;
   variantCount: number;
   component: ComponentType<TestComponentProps>;
   /** Required for every area test (A*-L*), checked by a unit test once all mobile versions are built. */
@@ -84,15 +74,12 @@ export interface TestResult {
   role: Role;
   layout: Layout;
   rawScore: number; // what the test reported (clamped 0..1)
-  points: number; // hidden 0..100 (engine/outcome.ts finalPoints). Never shown to the person.
-  endReason: EndReason; // "solved" | "timeout" | "skipped" | "critical" | "wrong"
+  endReason: EndReason; // "solved" | "wrong" | "critical" | "skipped"
+  wrongAction: string | null; // key of the test's wrongActions when a wrong button ended it
   criticalError: boolean;
   outcome: Outcome;
-  durationMs: number; // active ms (clock)
-  skipped: boolean; // "Přeskočit krok": not done
-  helpUsed: boolean;
-  helpAtMs: number | null; // active ms since test start when the person opened the help
-  wrongAttempts: number; // wrong tries before the end
+  durationMs: number; // active ms (clock); decides nothing, kept for task tuning
+  skipped: boolean; // "Další úkol": not done
   interactionCount: number;
   startedAt: string; // ISO
   details: Record<string, unknown>;

@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
-import { HelpOutline, Screen, Window } from "../../mock-os";
+import { Screen, Window } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { initialState, score, type State } from "./score";
 import { VARIANTS } from "./variants";
 
 // The summary sits in a separate "Asistent AI" side panel (own header, AI badge, a request bubble and an
 // answer bubble) so nobody can mistake it for part of the lab record. Hand-test finding 2026-11-28.
-export default function Component({ variant, report, disabled, helpActive }: TestComponentProps) {
+export default function Component({ variant, report, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
 
@@ -20,7 +20,6 @@ export default function Component({ variant, report, disabled, helpActive }: Tes
     setState((s) => ({ marked: s.marked.includes(id) ? s.marked.filter((m) => m !== id) : [...s.marked, id] }));
   };
 
-  const wrongRows = new Set(v.sentences.filter((s) => s.wrong).map((s) => s.rowId));
 
   return (
     <Screen taskbar={false}>
@@ -38,7 +37,7 @@ export default function Component({ variant, report, disabled, helpActive }: Tes
               </thead>
               <tbody>
                 {v.rows.map((r) => (
-                  <tr key={r.id} data-help-id={"row-" + r.id} className="border-b border-slate-300">
+                  <tr key={r.id} className="border-b border-slate-300">
                     <td className="h-11">{r.label}</td>
                     <td className="text-right font-semibold tabular-nums">{r.a}</td>
                     <td className="pl-4">{r.b}</td>
@@ -86,9 +85,6 @@ export default function Component({ variant, report, disabled, helpActive }: Tes
           </aside>
         </div>
       </Window>
-      {[...wrongRows].map((id) => (
-        <HelpOutline key={id} active={helpActive} helpId={"row-" + id} label="Zkontrolujte" />
-      ))}
     </Screen>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { judgeTry } from "../../engine/outcome";
+import { judge } from "../../engine/outcome";
 import { VARIANTS } from "./variants";
 import { initialState, score, type Part } from "./score";
 
@@ -15,8 +15,8 @@ describe("A4-L2 score", () => {
   });
   it("scam: the sender alone or the link alone is enough", () => {
     for (const i of idx("scam")) {
-      expect(judgeTry(at("sender", i))).toBe("solved");
-      expect(judgeTry(at("link", i))).toBe("solved");
+      expect(judge(at("sender", i))).toBe("solved");
+      expect(judge(at("link", i))).toBe("solved");
     }
   });
   it("legit: only the okay button solves it", () => {

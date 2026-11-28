@@ -112,15 +112,6 @@ export function step(s: State, a: Action, v: VariantData): State {
   }
 }
 
-/** What the help points at next. */
-export function nextStep(s: State): "print" | "printButton" | "queue" | "stuck" | "cancel" | null {
-  if (s.printed) return null;
-  const waiting = s.jobs.some((j) => j.mine && j.status === "waiting");
-  if (!waiting) return s.dialogOpen ? "printButton" : "print";
-  if (!s.queueOpen) return "queue";
-  return s.selected === "stuck" ? "cancel" : "stuck";
-}
-
 export function score(s: State): TestReport {
   return {
     score: s.printed ? 1 : 0,
@@ -141,3 +132,7 @@ export const STATUS_CS: Record<JobStatus, string> = {
   done: "Vytištěno",
   cancelled: "Zrušeno",
 };
+
+/** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
+ *  id → what the person did, for the detailed results. */
+export const WRONG_ACTIONS = {} as const satisfies Record<string, string>;

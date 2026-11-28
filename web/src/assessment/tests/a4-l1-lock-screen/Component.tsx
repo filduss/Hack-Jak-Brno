@@ -15,10 +15,9 @@ const ITEMS: Partial<Record<ActionId, { id: ActionId; label: string; icon: React
   restart: { id: "restart", label: "Restartovat", icon: <RestartIcon className={ICON} /> },
 };
 
-export default function Component({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function Component({ variant, report, complete, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
-  const [menuIsOpen, setMenuIsOpen] = useState(false);
   const [shutdownPhase, setShutdownPhase] = useState(false);
 
   useEffect(() => {
@@ -55,10 +54,8 @@ export default function Component({ variant, report, complete, disabled, helpAct
       startMenu={v.menuOrder.flatMap((id) => ITEMS[id] ?? [])}
       onStartItem={(id) => act(id as ActionId)}
       onStartOpenChange={(open) => {
-        setMenuIsOpen(open);
         if (open) setState((s) => ({ ...s, menuOpened: true }));
       }}
-      helpTargets={helpActive ? (menuIsOpen ? { "item:lock": "Zamknout" } : { start: "1. Start" }) : undefined}
       taskbarItems={<span className="rounded-lg bg-slate-200 px-3 py-1 text-sm font-medium text-slate-800">Poznámky</span>}
     >
       <div className="absolute top-3 left-3 flex flex-col">

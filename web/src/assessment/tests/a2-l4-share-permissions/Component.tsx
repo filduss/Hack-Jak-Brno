@@ -1,9 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ChatMessage, Highlight, PcButton, Screen, Select, SuccessFlash, Toggle, Window } from "../../mock-os";
+import { ChatMessage, PcButton, Screen, Select, SuccessFlash, Toggle, Window } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
-import { useRetryUnlock } from "../_shared";
-import { initialState, mismatches, score, type Expiry, type Perm, type State } from "./score";
+import { initialState, score, type Expiry, type Perm, type State } from "./score";
 import { TODAY, VARIANTS } from "./variants";
 
 const PERMS: { value: Perm; label: string }[] = [
@@ -19,17 +18,14 @@ const EXPIRY: { value: Expiry; label: string }[] = [
   { value: "nextMonth", label: "Do konce příštího měsíce" },
 ];
 
-export default function Component({ variant, report, complete, disabled, helpActive, attempt }: TestComponentProps) {
+export default function Component({ variant, report, complete, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(() => initialState(v));
-
-  useRetryUnlock(attempt, () => setState((s) => ({ ...s, saved: false })));
 
   useEffect(() => {
     report(score(state, v));
   }, [state, v, report]);
 
-  const bad = mismatches(state, v);
   const edit = (fn: (s: State) => State) => !disabled && !state.saved && setState(fn);
 
   const save = () => {
@@ -40,7 +36,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
 
   return (
     <Screen>
-      <div className="absolute top-5 left-5 w-[300px]" data-help-id="brief">
+      <div className="absolute top-5 left-5 w-[300px]">
         <ChatMessage from="Mgr. Eva Králová – projekt NIS" time="10:31" text={v.brief} />
       </div>
       <Window title={`Sdílet ‚${v.folder}‘`} x={340} y={20} width={600} height={500}>
@@ -54,35 +50,27 @@ export default function Component({ variant, report, complete, disabled, helpAct
             {v.groups.map((g) => (
               <div key={g.id} className="grid grid-cols-[170px_190px_1fr] items-center gap-2 border-b border-slate-200 py-1">
                 <span className="text-sm">{g.label}</span>
-                <Highlight active={helpActive && bad.has("perm-" + g.id)} label="Zkontrolujte">
-                  <Select
-                    data-help-id={"perm-" + g.id}
-                    label=""
-                    value={state.perms[g.id]}
-                    disabled={disabled}
-                    options={PERMS}
-                    onChange={(p) => edit((s) => ({ ...s, perms: { ...s.perms, [g.id]: p as Perm } }))}
-                  />
-                </Highlight>
+                <Select
+                  label=""
+                  value={state.perms[g.id]}
+                  disabled={disabled}
+                  options={PERMS}
+                  onChange={(p) => edit((s) => ({ ...s, perms: { ...s.perms, [g.id]: p as Perm } }))}
+                />
                 {g.external ? (
-                  <Highlight active={helpActive && bad.has("exp-" + g.id)} label="Zkontrolujte">
-                    <Select
-                      data-help-id={"exp-" + g.id}
-                      label=""
-                      value={state.expiry[g.id]}
-                      disabled={disabled}
-                      options={EXPIRY}
-                      onChange={(e) => edit((s) => ({ ...s, expiry: { ...s.expiry, [g.id]: e as Expiry } }))}
-                    />
-                  </Highlight>
+                  <Select
+                    label=""
+                    value={state.expiry[g.id]}
+                    disabled={disabled}
+                    options={EXPIRY}
+                    onChange={(e) => edit((s) => ({ ...s, expiry: { ...s.expiry, [g.id]: e as Expiry } }))}
+                  />
                 ) : (
                   <span className="text-slate-500">—</span>
                 )}
               </div>
             ))}
-            <Highlight active={helpActive && bad.has("link")} label="Zkontrolujte">
-              <Toggle data-help-id="link" label="Odkaz pro kohokoli" checked={state.publicLink} disabled={disabled} onChange={(publicLink) => edit((s) => ({ ...s, publicLink }))} />
-            </Highlight>
+            <Toggle label="Odkaz pro kohokoli" checked={state.publicLink} disabled={disabled} onChange={(publicLink) => edit((s) => ({ ...s, publicLink }))} />
           </div>
           <div className="flex items-center justify-between border-t border-slate-300 pt-2">
             <span className="text-sm text-slate-600">Dnes: {TODAY}</span>

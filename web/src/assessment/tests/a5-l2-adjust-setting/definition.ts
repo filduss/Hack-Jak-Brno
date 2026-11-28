@@ -1,7 +1,7 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import { WRONG_ACTIONS } from "./score";
 import MobileComponent from "./MobileComponent";
-import { VARIANTS } from "./variants";
 
 export const definition: TestDefinition = {
   id: "A5-L2-adjust-setting",
@@ -13,17 +13,13 @@ export const definition: TestDefinition = {
   title: "Adjust the screen to a colleague's need",
   instruction: () => "Upravte počítač podle vzkazu kolegyně.",
   hint: () => "Pak klikněte Hotovo.",
-  help: (v) => `${VARIANTS[v].help} Ukazujeme vám, kam kliknout. Nakonec klikněte Hotovo.`,
-  helpAfterMs: 20_000,
   completion: "button",
-  retry: "keep",
-  retryText: () => "Ještě to není podle vzkazu. Změňte jen to, co je ve vzkazu potřeba.",
+  wrongActions: WRONG_ACTIONS,
   variantCount: 3,
   component: Component,
   mobile: {
     component: MobileComponent,
     instruction: () => "Upravte nastavení podle vzkazu kolegyně.",
     hint: () => "Pak klepněte na Hotovo.",
-    help: (v) => VARIANTS[v].helpMobile,
   },
 };

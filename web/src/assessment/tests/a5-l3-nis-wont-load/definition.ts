@@ -1,7 +1,7 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import { WRONG_ACTIONS } from "./score";
 import MobileComponent from "./MobileComponent";
-import { VARIANTS } from "./variants";
 
 export const definition: TestDefinition = {
   id: "A5-L3-nis-wont-load",
@@ -12,15 +12,11 @@ export const definition: TestDefinition = {
   aiLabel: "none",
   title: "Diagnose why the NIS won't load",
   instruction: () => "NIS se vám nenačte. Zjistěte proč a opravte to.",
-  help: (v) => VARIANTS[v].help,
-  helpAfterMs: 25_000,
   completion: "auto",
-  retry: "keep",
-  retryText: () => "Zkuste to ještě jednou.",
+  wrongActions: WRONG_ACTIONS,
   variantCount: 3,
   component: Component,
   mobile: {
     component: MobileComponent,
-    help: (v) => VARIANTS[v].helpMobile,
   },
 };

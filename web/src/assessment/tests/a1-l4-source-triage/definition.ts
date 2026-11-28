@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import { WRONG_ACTIONS } from "./score";
 import MobileComponent from "./MobileComponent";
 
 export const definition: TestDefinition = {
@@ -12,12 +13,8 @@ export const definition: TestDefinition = {
   title: "Rank four sources by reliability: authority, Wikipedia, AI answer, social media",
   instruction: () => "Seřaďte zdroje od nejspolehlivějšího po nejméně spolehlivý.",
   hint: () => "Všímejte si, kdo za zdrojem stojí a zda uvádí, odkud informace má. Pak klikněte Hotovo.",
-  help: () =>
-    "Nahoru patří stránka úřadu, který za informací ručí. Pod ni Wikipedie: uvádí zdroje, ale upravit ji může kdokoli. Pak odpověď AI bez zdrojů a úplně dolů příspěvek ze sociální sítě.",
-  helpAfterMs: 25_000,
   completion: "button",
-  retry: "keep",
-  retryText: () => "Pořadí ještě není úplně ono. Zvažte, kdo za kterým zdrojem stojí.",
+  wrongActions: WRONG_ACTIONS,
   variantCount: 3,
   component: Component,
   mobile: {

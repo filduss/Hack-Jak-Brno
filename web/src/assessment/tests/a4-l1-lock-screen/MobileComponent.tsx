@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 import { ActionSheet, AppBar, AppBody, BottomBar, IconButton, MobileApp, Section } from "../../mock-mobile";
-import { HelpOutline } from "../../mock-os";
 import { PATIENTS } from "../../mock-data/people";
 import type { TestComponentProps } from "../../test-types";
 import { initialState, score, type ActionId, type State } from "./score";
@@ -13,7 +12,7 @@ const MOBILE_ITEMS: Partial<Record<ActionId, { id: ActionId; label: string }>> =
   restart: { id: "restart", label: "Restartovat aplikaci" },
 };
 
-export default function MobileComponent({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function MobileComponent({ variant, report, complete, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -61,7 +60,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
     .map((item) => ({
       id: item.id,
       label: item.label,
-      helpId: item.id === "lock" ? "act-lock" : undefined,
     }));
 
   return (
@@ -87,7 +85,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
             <IconButton
               label="Můj profil"
               icon="Profil"
-              helpId="profile"
               disabled={disabled}
               onClick={() => {
                 setSheetOpen(true);
@@ -138,8 +135,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
         actions={sheetActions}
       />
 
-      <HelpOutline active={helpActive && !sheetOpen} helpId="profile" label="1. Profil" />
-      <HelpOutline active={helpActive && sheetOpen} helpId="act-lock" label="2. Zamknout" />
     </MobileApp>
   );
 }

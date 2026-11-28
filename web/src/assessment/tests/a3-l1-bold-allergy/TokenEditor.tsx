@@ -2,7 +2,6 @@
 // Minimal rich-text surface: tokens are words, selection is by mouse (native), double click or
 // keyboard (arrows, Shift+arrows). Bold is applied per token.
 import { useEffect, useRef, useState } from "react";
-import { Highlight } from "../../mock-os";
 import { tokenize } from "./score";
 
 interface Props {
@@ -12,10 +11,9 @@ interface Props {
   onSelect(ids: string[]): void;
   onBold(method: "button" | "shortcut"): void;
   disabled: boolean;
-  helpTargetId: string | null; // token to highlight when help is active
 }
 
-export function TokenEditor({ lines, bold, selection, onSelect, onBold, disabled, helpTargetId }: Props) {
+export function TokenEditor({ lines, bold, selection, onSelect, onBold, disabled }: Props) {
   const pageRef = useRef<HTMLDivElement>(null);
   const tokens = tokenize(lines);
   const [cursor, setCursor] = useState(0);
@@ -86,13 +84,7 @@ export function TokenEditor({ lines, bold, selection, onSelect, onBold, disabled
               );
               return (
                 <span key={t.id}>
-                  {helpTargetId === t.id ? (
-                    <Highlight active label="1. Označte" className="inline-block">
-                      {span}
-                    </Highlight>
-                  ) : (
-                    span
-                  )}{" "}
+                  {span}{" "}
                 </span>
               );
             })}

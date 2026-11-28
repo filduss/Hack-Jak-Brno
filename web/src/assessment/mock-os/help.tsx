@@ -1,5 +1,5 @@
 "use client";
-// Help visuals (plans/tests/shared/mock-os-kit.md §4). Shown once the person has opened a test's help (TestFrame: the "Nápověda" button is always there, it expands after helpAfterMs).
+// Help visuals (plans/tests/shared/mock-os-kit.md §4). Round tests have no help since 2026-11-28 (one try); Stage 1 and the kit pages may still use these.
 import { useContext, useEffect, useId, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { FrameScaleContext, toFramePoint } from "./frame-context";

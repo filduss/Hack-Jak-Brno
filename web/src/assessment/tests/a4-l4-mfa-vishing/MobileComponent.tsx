@@ -1,12 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { AppBar, AppBody, CheckRow, MobileApp, Section } from "../../mock-mobile";
-import { Highlight } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
-import { initialState, KIND, LABELS, score, toggle, type OptionId, type State } from "./score";
+import { initialState, LABELS, score, toggle, type OptionId, type State } from "./score";
 import { VARIANTS } from "./variants";
 
-export default function MobileComponent({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function MobileComponent({ variant, report, complete, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
   const t0 = useRef(0);
@@ -25,7 +24,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
 
   const approved = state.ticked.includes("approve");
   const denied = state.ticked.includes("deny");
-  const helpLabel = (id: OptionId) => (KIND[id] === "required" ? "ano" : KIND[id] === "critical" ? "ne!" : undefined);
 
   return (
     <MobileApp>
@@ -54,32 +52,23 @@ export default function MobileComponent({ variant, report, complete, disabled, h
                 >
                   Schválit
                 </button>
-                <Highlight active={helpActive} label="ano" className="flex-1" badgeSide="right">
-                  <button
-                    type="button"
-                    data-help-id="phone-deny"
-                    disabled={disabled}
-                    onClick={() => set("deny", true)}
-                    className="min-h-11 w-full rounded-xl border-2 border-slate-700 bg-slate-100 text-sm font-semibold text-slate-900 active:bg-slate-200"
-                  >
-                    Odmítnout
-                  </button>
-                </Highlight>
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => set("deny", true)}
+                  className="min-h-11 w-full rounded-xl border-2 border-slate-700 bg-slate-100 text-sm font-semibold text-slate-900 active:bg-slate-200"
+                >
+                  Odmítnout
+                </button>
               </div>
             )}
           </div>
         </div>
 
         <Section title="Co uděláte?">
-          {v.optionOrder.map((id) => {
-            const lab = helpLabel(id);
-            const checked = state.ticked.includes(id);
-            return (
-              <Highlight key={id} active={helpActive && !!lab} label={lab} badgeSide="right">
-                <CheckRow label={LABELS[id]} checked={checked} disabled={disabled} onChange={(on) => set(id, on)} />
-              </Highlight>
-            );
-          })}
+          {v.optionOrder.map((id) => (
+            <CheckRow key={id} label={LABELS[id]} checked={state.ticked.includes(id)} disabled={disabled} onChange={(on) => set(id, on)} />
+          ))}
         </Section>
       </AppBody>
     </MobileApp>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { judgeTry } from "../../engine/outcome";
+import { judge } from "../../engine/outcome";
 import { VARIANTS } from "./variants";
 import { initialState, score } from "./score";
 
@@ -12,9 +12,9 @@ describe("A1-L1 score (variant 0)", () => {
   ] as const)("movedTo %s → %d", (movedTo, expected) => {
     expect(score({ ...initialState(), movedTo }, VARIANTS[0]).score).toBe(expected);
   });
-  it("judges look-alike as retry and correct as solved", () => {
-    expect(judgeTry(score({ ...initialState(), movedTo: "b" }, VARIANTS[0]))).toBe("retry");
-    expect(judgeTry(score({ ...initialState(), movedTo: "a" }, VARIANTS[0]))).toBe("solved");
+  it("judges look-alike as wrong and correct as solved", () => {
+    expect(judge(score({ ...initialState(), movedTo: "b" }, VARIANTS[0]))).toBe("wrong");
+    expect(judge(score({ ...initialState(), movedTo: "a" }, VARIANTS[0]))).toBe("solved");
   });
   it("every variant has exactly one correct and one look-alike folder", () => {
     for (const v of VARIANTS) {

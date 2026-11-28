@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import { WRONG_ACTIONS } from "./score";
 import MobileComponent from "./MobileComponent";
 
 export const definition: TestDefinition = {
@@ -11,11 +12,8 @@ export const definition: TestDefinition = {
   aiLabel: "explicit",
   title: "Secure an online case meeting (AI note-taker, link, recording)",
   instruction: () => "Nastavte schůzku o pacientovi tak, aby byla bezpečná, a uložte ji.",
-  help: () => "Schůzka o pacientovi: přístup jen pro pozvané, bez nahrávání, AI zápis vypnout nebo jen se souhlasem a odebrat soukromé či cizí adresy.",
-  helpAfterMs: 25_000,
   completion: "auto",
-  retry: "keep",
-  retryText: () => "Schůzka ještě není úplně bezpečná. Projděte nastavení a účastníky znovu.",
+  wrongActions: WRONG_ACTIONS,
   variantCount: 3,
   component: Component,
   mobile: {

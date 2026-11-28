@@ -30,3 +30,7 @@ export const visibleFiles = (v: VariantData, s: State): FileItem[] => (s.picked 
 export function score(s: State, v: VariantData): TestReport {
   return { score: s.picked === v.target ? 1 : 0, details: { picked: s.picked } };
 }
+
+/** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
+ *  id → what the person did, for the detailed results. */
+export const WRONG_ACTIONS = {} as const satisfies Record<string, string>;

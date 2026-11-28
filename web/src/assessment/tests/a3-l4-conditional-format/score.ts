@@ -92,3 +92,7 @@ export function score(s: State, v: VariantData): TestReport {
 export const OP_CS: Record<Op, string> = { gt: "Větší než…", lt: "Menší než…", between: "Mezi…", eq: "Rovná se…" };
 export const OP_SIGN: Record<Op, string> = { gt: ">", lt: "<", between: "mezi", eq: "=" };
 export const fmt = (n: number) => String(n).replace(".", ",");
+
+/** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
+ *  id → what the person did, for the detailed results. */
+export const WRONG_ACTIONS = {} as const satisfies Record<string, string>;

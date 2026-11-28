@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ChatLayout, ChatMessage, Composer, FilePicker, HelpOutline, Screen, Window, type PickerFile } from "../../mock-os";
+import { ChatLayout, ChatMessage, Composer, FilePicker, Screen, Window, type PickerFile } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { initialState, score, type State } from "./score";
 import { VARIANTS } from "./variants";
 
-export default function Component({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function Component({ variant, report, complete, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
 
@@ -14,9 +14,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
   }, [state, v, report]);
 
   const attachedFiles = state.attached.map((id) => v.files.find((f) => f.id === id)!);
-  const pickerFiles: PickerFile[] = v.files.map((f) => ({ id: f.id, name: f.name, kind: f.kind, date: f.date, helpId: "file-" + f.role }));
-  const correct = v.files.find((f) => f.role === "correct")!;
-  const hasCorrect = state.attached[0] === correct.id;
+  const pickerFiles: PickerFile[] = v.files.map((f) => ({ id: f.id, name: f.name, kind: f.kind, date: f.date }));
   const canSend = state.text.trim() !== "" || state.attached.length > 0;
 
   const send = () => {
@@ -28,7 +26,6 @@ export default function Component({ variant, report, complete, disabled, helpAct
   const sentFile = state.sentAttached[0] ? v.files.find((f) => f.id === state.sentAttached[0]) : undefined;
 
   // Help shows the next step only.
-  const helpStep = !helpActive ? 0 : hasCorrect ? 3 : state.pickerOpen ? 2 : 1;
 
   return (
     <Screen>
@@ -53,8 +50,6 @@ export default function Component({ variant, report, complete, disabled, helpAct
           />
         </ChatLayout>
       </Window>
-      <HelpOutline active={helpStep === 1} helpId="attach" label="1." />
-      <HelpOutline active={helpStep === 3} helpId="send" label="3." />
       <FilePicker
         open={state.pickerOpen}
         files={pickerFiles}
@@ -62,7 +57,6 @@ export default function Component({ variant, report, complete, disabled, helpAct
         onPick={(id) => setState((s) => ({ ...s, attached: [id], pickerOpen: false }))}
         onCancel={() => setState((s) => ({ ...s, pickerOpen: false }))}
       />
-      <HelpOutline active={helpStep === 2} helpId="file-correct" label="2." />
     </Screen>
   );
 }

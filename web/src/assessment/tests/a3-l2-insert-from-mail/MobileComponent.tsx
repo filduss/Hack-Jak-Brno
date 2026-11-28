@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 import { AppBar, AppBody, MobileApp, Segmented, Toast } from "../../mock-mobile";
-import { HelpOutline } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { useAutoComplete } from "../_shared";
 import { canPaste, initialState, score, slotsOf, step, type Action, type State } from "./score";
@@ -9,11 +8,10 @@ import { getVariant } from "./variants";
 
 // Phone copy and paste as the phone itself does it: tap text → a small "Kopírovat" bubble; tap an empty
 // place → a "Vložit" bubble. No copy/paste buttons in the app bars.
-function Bubble({ label, helpId, onClick }: { label: string; helpId: string; onClick: () => void }) {
+function Bubble({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button
       type="button"
-      data-help-id={helpId}
       onClick={onClick}
       className="os-pop-in absolute -top-12 left-3 z-10 min-h-11 rounded-xl bg-slate-900 px-4 text-base font-semibold text-white shadow-lg active:bg-slate-700"
     >
@@ -22,7 +20,7 @@ function Bubble({ label, helpId, onClick }: { label: string; helpId: string; onC
   );
 }
 
-export default function MobileComponent({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function MobileComponent({ variant, report, complete, disabled }: TestComponentProps) {
   const v = getVariant(variant);
   const [state, setState] = useState<State>(() => initialState(v));
   const [tab, setTab] = useState<"mail" | "doc">("mail");
@@ -45,8 +43,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
   }, [toast]);
 
   const text = (pid: string | null) => v.paragraphs.find((p) => p.id === pid)?.text ?? "";
-  const todo = v.paragraphs.find((p) => p.slot && state.placement[p.slot] !== p.id);
-  const copiedTodo = !!todo && state.clipboard === todo.id;
 
   return (
     <MobileApp>
@@ -75,7 +71,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
                     <button
                       type="button"
                       aria-pressed={sel}
-                      data-help-id={"para-" + p.id}
                       disabled={disabled}
                       onClick={() => {
                         act({ type: "select", id: p.id });
@@ -90,7 +85,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
                     {bubble === p.id && sel && !disabled && (
                       <Bubble
                         label="Kopírovat"
-                        helpId="copy"
                         onClick={() => {
                           act({ type: "copy" });
                           setBubble(null);
@@ -113,7 +107,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
                     <div className="relative">
                       <button
                         type="button"
-                        data-help-id={"slot-" + sec.id}
                         disabled={disabled}
                         onClick={() => {
                           act({ type: "focus", slot: sec.id });
@@ -128,7 +121,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
                       {bubble === sec.id && state.cursor === sec.id && canPaste(state) && !disabled && (
                         <Bubble
                           label="Vložit"
-                          helpId="paste"
                           onClick={() => {
                             act({ type: "paste" });
                             setBubble(null);
@@ -143,10 +135,6 @@ export default function MobileComponent({ variant, report, complete, disabled, h
           )}
         </div>
       </AppBody>
-      <HelpOutline active={helpActive && tab === "mail" && !!todo && !copiedTodo && bubble === null} helpId={"para-" + (todo?.id ?? "")} label="Tento odstavec" />
-      <HelpOutline active={helpActive && tab === "mail" && bubble !== null} helpId="copy" label="Kopírovat" />
-      <HelpOutline active={helpActive && tab === "doc" && !!todo && bubble === null} helpId={"slot-" + (todo?.slot ?? "")} label="Sem" />
-      <HelpOutline active={helpActive && tab === "doc" && bubble !== null} helpId="paste" label="Vložit" />
       <Toast show={toast !== ""} text={toast} />
     </MobileApp>
   );
