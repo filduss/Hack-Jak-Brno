@@ -50,20 +50,27 @@ export function FocusSection({ focus }: { focus: Focus }) {
         ))}
       </ol>
       {focus.points.length > EXPANDED && (
-        <details className="mt-6">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center text-base font-medium text-accent">
-            Další oblasti ({focus.points.length - EXPANDED}):{" "}
-            {focus.points
-              .slice(EXPANDED)
-              .map((p) => p.nameCs)
-              .join(", ")}
-          </summary>
-          <ol start={EXPANDED + 1} className="mt-4 space-y-6">
+        <>
+          <details className="mt-6 print:hidden">
+            <summary className="inline-flex min-h-11 cursor-pointer items-center text-base font-medium text-accent">
+              Další oblasti ({focus.points.length - EXPANDED}):{" "}
+              {focus.points
+                .slice(EXPANDED)
+                .map((p) => p.nameCs)
+                .join(", ")}
+            </summary>
+            <ol start={EXPANDED + 1} className="mt-4 space-y-6">
+              {focus.points.slice(EXPANDED).map((p, i) => (
+                <FocusCard key={p.area} point={p} order={EXPANDED + i + 1} />
+              ))}
+            </ol>
+          </details>
+          <ol start={EXPANDED + 1} className="mt-6 hidden space-y-6 print:block">
             {focus.points.slice(EXPANDED).map((p, i) => (
               <FocusCard key={p.area} point={p} order={EXPANDED + i + 1} />
             ))}
           </ol>
-        </details>
+        </>
       )}
 
       {focus.strengths.length > 0 && (

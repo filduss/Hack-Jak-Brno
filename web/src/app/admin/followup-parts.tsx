@@ -112,13 +112,15 @@ export async function FollowupResults({ roundId }: { roundId: string }) {
                     </a>
                   )}
                 </span>
-                <ConfirmAction
-                  action={removeMentor}
-                  id={m.id}
-                  label="Odebrat"
-                  question={`Odebrat ${m.name} ze seznamu mentorů? Jméno i kontakt se smažou a nejde to vrátit.`}
-                  confirmLabel="Odebrat"
-                />
+                <div className="no-print">
+                  <ConfirmAction
+                    action={removeMentor}
+                    id={m.id}
+                    label="Odebrat"
+                    question={`Odebrat ${m.name} ze seznamu mentorů? Jméno i kontakt se smažou a nejde to vrátit.`}
+                    confirmLabel="Odebrat"
+                  />
+                </div>
               </li>
             ))}
           </ul>

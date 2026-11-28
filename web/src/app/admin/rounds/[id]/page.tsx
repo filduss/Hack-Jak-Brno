@@ -7,11 +7,13 @@ import { isAdmin } from "@/lib/admin";
 import { MIN_GROUP_SIZE } from "@/lib/config";
 import { buildFocus } from "@/lib/focus";
 import { completedCount, listRounds, roundResults, roundSummary, type RoundRow } from "@/lib/round-results";
+import { roundPdfFilenames } from "@/lib/pdf/filenames";
 import { formatDay, formatPeriod, lastDay, STATUS_LABEL_CS, type RoundStatus } from "@/lib/rounds";
 import { deleteRound, endRound } from "../../actions";
 import { ConfirmAction } from "../../forms";
 import { FocusSection } from "../../focus-parts";
 import { FollowupResults } from "../../followup-parts";
+import { RoundExportActions } from "./export-actions";
 import {
   AdminFrame,
   AdminLogin,
@@ -43,6 +45,17 @@ async function RoundTab({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <AdminFrame rounds={rounds} active={round.id}>
+      <div className="mb-6 hidden items-center gap-3 border-b border-line pb-4 print:flex">
+        {/* eslint-disable-next-line @next/next/no-img-element -- static print logo */}
+        <img src="/myska.svg" alt="" width={36} height={36} />
+        <div>
+          <p className="text-sm font-semibold tracking-wide text-accent uppercase">
+            Myška · Digitální připravenost na nový NIS · Fakultní nemocnice Brno
+          </p>
+          <p className="text-xs text-ink-muted">Pouze souhrnné výsledky (skupiny od {MIN_GROUP_SIZE} osob)</p>
+        </div>
+      </div>
+
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <Heading>{round.name}</Heading>
@@ -51,12 +64,15 @@ async function RoundTab({ params }: { params: Promise<{ id: string }> }) {
             {round.endedAt && ` · ukončen ručně ${formatDay(lastDay(round))}`}
           </Lead>
         </div>
-        <Link
-          href={`/admin/rounds/${round.id}/edit`}
-          className="inline-flex min-h-11 items-center rounded-xl px-3 text-base font-medium text-accent hover:bg-accent-soft print:hidden"
-        >
-          Upravit
-        </Link>
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
+          <RoundExportActions roundId={round.id} pdfFilename={roundPdfFilenames(round.name).utf8} />
+          <Link
+            href={`/admin/rounds/${round.id}/edit`}
+            className="inline-flex min-h-11 items-center rounded-xl px-3 text-base font-medium text-accent hover:bg-accent-soft"
+          >
+            Upravit
+          </Link>
+        </div>
       </div>
 
       {round.status !== "ended" ? (

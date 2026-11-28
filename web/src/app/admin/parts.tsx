@@ -183,9 +183,9 @@ export function areaRows(pct: NeedSupport, tinted = false): DataRow[] {
   });
 }
 
-/** List wrapper for DataCards: one column on phones, two on tablets, hidden from `lg` (the table shows). */
+/** List wrapper for DataCards: one column on phones, two on tablets, hidden from `lg` and in print (the table shows). */
 export function DataCards({ children }: { children: ReactNode }) {
-  return <ul className="mt-6 grid items-start gap-3 sm:grid-cols-2 lg:hidden">{children}</ul>;
+  return <ul className="mt-6 grid items-start gap-3 sm:grid-cols-2 lg:hidden print:hidden">{children}</ul>;
 }
 
 export function WorkplaceTable({ rows: all }: { rows: WorkplaceSummary[] }) {
@@ -208,7 +208,7 @@ export function WorkplaceTable({ rows: all }: { rows: WorkplaceSummary[] }) {
         )}
         {rows.length === 0 && <li className="text-base text-ink-muted">Žádné odpovědi.</li>}
       </DataCards>
-      <div className="mt-6 hidden overflow-x-auto rounded-3xl border border-line bg-surface lg:block">
+      <div className="mt-6 hidden overflow-x-auto rounded-3xl border border-line bg-surface lg:block print:block">
         <table className="w-full min-w-[46rem] text-left text-base">
           <thead>
             <tr className="border-b border-line text-sm text-ink-muted">
