@@ -6,8 +6,6 @@ export const VARIANTS: VariantData[] = [
   {
     colleague: "Jana Svobodová",
     subject: "Na počítači v sesterně nejde otevřít nemocniční systém",
-    urgency: "normal",
-    urgencyWhy: "Na vedlejším počítači systém funguje, dá se tedy pracovat jinde.",
     facts: [
       { id: "f1", kind: "needed", text: "Hláška na obrazovce: „Certifikát serveru vypršel (kód 401)“", why: "Přesné znění hlášky IT napoví, co se děje." },
       { id: "f2", kind: "needed", text: "Číslo počítače ze štítku: PC-INTA-07", why: "Podle čísla IT najde správný počítač." },
@@ -22,8 +20,6 @@ export const VARIANTS: VariantData[] = [
   {
     colleague: "Eva Králová",
     subject: "Tiskárna v kanceláři 2 tiskne prázdné stránky",
-    urgency: "normal",
-    urgencyWhy: "Tiskárna na chodbě funguje, dá se tedy tisknout jinde.",
     facts: [
       { id: "f1", kind: "needed", text: "Číslo tiskárny ze štítku: TIS-ADM-12", why: "Podle čísla IT najde správnou tiskárnu." },
       { id: "f2", kind: "needed", text: "Tiskárna vysune papír, ale stránky jsou prázdné", why: "Přesný popis toho, co se děje, šetří IT čas." },
@@ -38,8 +34,6 @@ export const VARIANTS: VariantData[] = [
   {
     colleague: "Petr Malý",
     subject: "Zablokovaný účet, nejde se přihlásit k počítači",
-    urgency: "high",
-    urgencyWhy: "K žádnému počítači se nejde přihlásit a začíná služba, nedá se tedy pracovat vůbec.",
     facts: [
       { id: "f1", kind: "needed", text: "Hláška: „Účet je zablokován po opakovaném zadání hesla“", why: "Přesné znění hlášky IT napoví, co se děje." },
       { id: "f2", kind: "needed", text: "Přihlašovací jméno: maly.p", why: "Podle jména IT najde správný účet. Jméno není tajné, heslo ano." },

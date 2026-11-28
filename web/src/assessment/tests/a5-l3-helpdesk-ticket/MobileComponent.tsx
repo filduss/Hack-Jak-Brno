@@ -2,10 +2,8 @@
 import { useEffect, useState } from "react";
 import { AppBar, AppBody, BottomBar, CheckRow, MobileApp, PrimaryButton, Section, Toast } from "../../mock-mobile";
 import type { TestComponentProps } from "../../test-types";
-import { initialState, score, send, setUrgency, togglePick, URGENCY_CS, type State, type Urgency } from "./score";
+import { initialState, score, send, togglePick, type State } from "./score";
 import { ORDER, VARIANTS } from "./variants";
-
-const URGENCIES: Urgency[] = ["high", "normal", "low"];
 
 export default function MobileComponent({ variant, report, complete, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
@@ -27,29 +25,10 @@ export default function MobileComponent({ variant, report, complete, disabled }:
             <CheckRow key={f.id} label={f.text} checked={state.picked.includes(f.id)} disabled={locked} onChange={() => setState((s) => togglePick(s, f.id))} />
           ))}
         </Section>
-        <Section title="Naléhavost">
-          {URGENCIES.map((u) => (
-            <button
-              key={u}
-              type="button"
-              role="radio"
-              aria-checked={state.urgency === u}
-              disabled={locked}
-              onClick={() => setState((s) => setUrgency(s, u))}
-              className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left active:bg-slate-50"
-            >
-              <span aria-hidden className={`size-5 shrink-0 rounded-full border-2 ${state.urgency === u ? "border-sky-600 bg-sky-600" : "border-slate-400"}`} />
-              <span className="min-w-0 flex-1">
-                <span className="block text-base font-medium text-slate-900">{URGENCY_CS[u].label}</span>
-                <span className="block text-sm text-slate-500">{URGENCY_CS[u].note}</span>
-              </span>
-            </button>
-          ))}
-        </Section>
       </AppBody>
       <BottomBar>
         <PrimaryButton
-          disabled={locked || state.picked.length === 0 || !state.urgency}
+          disabled={locked || state.picked.length === 0}
           onClick={() => {
             if (locked) return;
             setState(send);

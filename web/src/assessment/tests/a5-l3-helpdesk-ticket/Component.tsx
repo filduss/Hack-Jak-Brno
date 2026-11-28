@@ -2,10 +2,8 @@
 import { useEffect, useState } from "react";
 import { PcButton, Screen, SuccessFlash, Window } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
-import { initialState, score, send, setUrgency, togglePick, URGENCY_CS, type State, type Urgency } from "./score";
+import { initialState, score, send, togglePick, type State } from "./score";
 import { ORDER, VARIANTS } from "./variants";
-
-const URGENCIES: Urgency[] = ["high", "normal", "low"];
 
 export default function Component({ variant, report, complete, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
@@ -36,7 +34,8 @@ export default function Component({ variant, report, complete, disabled }: TestC
               {facts.map((f) => {
                 const on = state.picked.includes(f.id);
                 return (
-                  <button key={f.id}
+                  <button
+                    key={f.id}
                     type="button"
                     role="checkbox"
                     aria-checked={on}
@@ -65,34 +64,11 @@ export default function Component({ variant, report, complete, disabled }: TestC
             <p className="text-sm text-slate-600">Předmět</p>
             <p className="mb-2 rounded border border-slate-300 bg-slate-50 px-2 py-1 text-[15px]">{v.subject}</p>
             <p className="text-sm text-slate-600">Popis problému</p>
-            <ul className="mb-2 min-h-[118px] flex-1 list-disc space-y-0.5 overflow-auto rounded border border-slate-300 bg-white py-1.5 pr-2 pl-7 text-[14px]">
+            <ul className="mb-2 min-h-[160px] flex-1 list-disc space-y-0.5 overflow-auto rounded border border-slate-300 bg-white py-1.5 pr-2 pl-7 text-[14px]">
               {picked.length ? picked.map((f) => <li key={f.id}>{f.text}</li>) : <li className="list-none text-slate-500">(zatím nic)</li>}
             </ul>
-            <fieldset>
-              <legend className="text-sm text-slate-600">Naléhavost</legend>
-              <div className="space-y-1" role="radiogroup">
-                {URGENCIES.map((u) => (
-                  <button
-                    key={u}
-                    type="button"
-                    role="radio"
-                    aria-checked={state.urgency === u}
-                    disabled={locked}
-                    onClick={() => setState((s) => setUrgency(s, u))}
-                    className={`flex min-h-10 w-full items-center gap-2 rounded-lg border-2 px-2.5 text-left text-sm ${
-                      state.urgency === u ? "border-sky-600 bg-sky-50" : "border-slate-300 bg-white hover:bg-slate-50"
-                    }`}
-                  >
-                    <span aria-hidden className={`size-3.5 shrink-0 rounded-full border-2 ${state.urgency === u ? "border-sky-600 bg-sky-600" : "border-slate-400"}`} />
-                    <span>
-                      <strong>{URGENCY_CS[u].label}</strong> – {URGENCY_CS[u].note}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </fieldset>
             <div className="mt-2 flex justify-end">
-              <PcButton primary disabled={locked || picked.length === 0 || !state.urgency} onClick={doSend}>
+              <PcButton primary disabled={locked || picked.length === 0} onClick={doSend}>
                 Odeslat požadavek
               </PcButton>
             </div>

@@ -16,10 +16,10 @@ import { WRONG_ACTIONS as A4L1 } from "./a4-l1-lock-screen/score";
 import { WRONG_ACTIONS as A4L2 } from "./a4-l2-phishing/score";
 import { WRONG_ACTIONS as A4L3 } from "./a4-l3-review-mail/score";
 import { WRONG_ACTIONS as A4L4 } from "./a4-l4-mfa-vishing/score";
-import { WRONG_ACTIONS as A5L1 } from "./a5-l1-print-queue/score";
+import { WRONG_ACTIONS as A5L1 } from "./a5-l1-power-on/score";
 import { WRONG_ACTIONS as A5L2 } from "./a5-l2-adjust-setting/score";
-import { WRONG_ACTIONS as A5L3 } from "./a5-l3-nis-wont-load/score";
-import { WRONG_ACTIONS as A5L4 } from "./a5-l4-helpdesk-ticket/score";
+import { WRONG_ACTIONS as A5L3 } from "./a5-l3-helpdesk-ticket/score";
+import { WRONG_ACTIONS as A5L4 } from "./a5-l4-printer-trouble/score";
 
 export const WRONG_ACTIONS_BY_TEST: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "A1-L1-move-file": A1L1,
@@ -38,10 +38,10 @@ export const WRONG_ACTIONS_BY_TEST: Readonly<Record<string, Readonly<Record<stri
   "A4-L2-phishing": A4L2,
   "A4-L3-review-mail": A4L3,
   "A4-L4-mfa-vishing": A4L4,
-  "A5-L1-print-queue": A5L1,
+  "A5-L1-power-on": A5L1,
   "A5-L2-adjust-setting": A5L2,
-  "A5-L3-nis-wont-load": A5L3,
-  "A5-L4-helpdesk-ticket": A5L4,
+  "A5-L3-helpdesk-ticket": A5L3,
+  "A5-L4-printer-trouble": A5L4,
 };
 
 /** The sentence for a wrong button that ended a test, or null when unknown. */

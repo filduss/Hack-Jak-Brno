@@ -34,11 +34,9 @@ import { VARIANTS as A3L3 } from "./tests/a3-l3-mail-rule/variants";
 import { getVariant as a3l4Variant } from "./tests/a3-l4-conditional-format/variants";
 import { VARIANTS as A4L2 } from "./tests/a4-l2-phishing/variants";
 import { VARIANTS as A4L3 } from "./tests/a4-l3-review-mail/variants";
-import { getVariant as a5l1Variant } from "./tests/a5-l1-print-queue/variants";
 import { VARIANTS as A5L2 } from "./tests/a5-l2-adjust-setting/variants";
-import { VARIANTS as A5L3 } from "./tests/a5-l3-nis-wont-load/variants";
-import { VARIANTS as A5L4 } from "./tests/a5-l4-helpdesk-ticket/variants";
-import { URGENCY_CS, type Urgency } from "./tests/a5-l4-helpdesk-ticket/score";
+import { VARIANTS as A5L3 } from "./tests/a5-l3-helpdesk-ticket/variants";
+import { getVariant as a5l4Variant } from "./tests/a5-l4-printer-trouble/variants";
 import { KIND as MFA_KIND, LABELS as MFA_LABELS, type OptionId } from "./tests/a4-l4-mfa-vishing/score";
 import type { Choice as ReplyChoice } from "./tests/a2-l2-reply-all/score";
 import type { Perm, Expiry } from "./tests/a2-l4-share-permissions/score";
@@ -74,7 +72,6 @@ const partly = (textCs: string): Check => ({ mark: "partly", textCs });
 const todo = (textCs: string): Check => ({ mark: "todo", textCs });
 const info = (textCs: string): Check => ({ mark: "info", textCs });
 const q = (s: string) => `„${s}“`;
-const list = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} a ${xs[xs.length - 1]}`);
 
 type D = Record<string, unknown>;
 type Explainer = (r: DetailRecord, d: D) => Check[];
@@ -370,14 +367,15 @@ const EXPLAIN: Record<string, Explainer> = {
     return out;
   },
 
-  "A5-L1-print-queue": (r, d) => {
-    const v = a5l1Variant(r.variant, r.role);
-    const out: Check[] = [];
-    if (d.printed) out.push(ok(`Zrušili jste zaseknutou úlohu ${q(v.stuck.name)} a dokument se vytiskl.`));
-    else if (Number(d.prints) > 0)
-      out.push(todo(`Dokument zůstal ve frontě. Tisk blokovala zaseknutá úloha ${q(v.stuck.name)}, stačilo ji ve frontě tisku zrušit.`));
-    else out.push(todo("Dokument jste do tisku neposlali. Tisk najdete v menu Soubor, na tlačítku Tisk nebo pod klávesami Ctrl+P."));
-    return out;
+  "A5-L1-power-on": (_r, d) => {
+    const CAUSE: Record<string, string> = {
+      monitorOff: "Vypnutý byl monitor: počítač běžel, ale kontrolka monitoru nesvítila.",
+      pcOff: "Vypnutý byl počítač: monitor ukazoval „Žádný signál“ a kontrolka počítače nesvítila.",
+      bothOff: "Vypnutý byl monitor i počítač: nesvítila ani jedna kontrolka.",
+    };
+    const cause = CAUSE[String(d.cause)] ?? "";
+    if (d.working) return [ok(`Zapnuli jste, co bylo potřeba, a počítač je připravený. ${cause}`)];
+    return [todo(`Obrazovka zůstala černá. ${cause} Pomůže tlačítko napájení ⏻ u toho, co nesvítí.`)];
   },
 
   "A5-L2-adjust-setting": (r, d) => {
@@ -402,26 +400,8 @@ const EXPLAIN: Record<string, Explainer> = {
     return out;
   },
 
-  "A5-L3-nis-wont-load": (r, d) => {
+  "A5-L3-helpdesk-ticket": (r, d) => {
     const v = A5L3[r.variant];
-    const mobile = r.layout === "mobile";
-    const CAUSE: Record<string, string> = {
-      clock: `${mobile ? "zařízení" : "počítač"} mělo nesprávné datum a čas`,
-      airplane: "byl zapnutý režim Letadlo",
-      guestWifi: `${mobile ? "telefon byl připojený" : "počítač byl připojený"} k síti pro hosty (FN-HOST)`,
-    };
-    const CLUE: Record<string, string> = { network: "síť", clock: mobile ? "datum a čas" : "hodiny", intranet: "intranet" };
-    const cause = CAUSE[v.cause];
-    const clues = (Array.isArray(d.cluesChecked) ? (d.cluesChecked as string[]) : []).map((c) => CLUE[c] ?? c);
-    if (d.nisLoaded) return [ok(`Příčinu jste našli a NIS se načetl. Příčina: ${cause}.`)];
-    const checked = clues.length ? ` Zkontrolovali jste ${list(clues)}.` : "";
-    if (d.helpdeskCalled || d.wrongAction === "helpdesk")
-      return [partly(`Zavolali jste podporu.${checked} To je rozumné, jen tady šlo potíž vyřešit hned. Příčina: ${cause}.`)];
-    return [todo(`NIS se zatím nenačetl.${checked} Příčina: ${cause}.`)];
-  },
-
-  "A5-L4-helpdesk-ticket": (r, d) => {
-    const v = A5L4[r.variant];
     const picked = Array.isArray(d.picked) ? (d.picked as string[]) : [];
     const out: Check[] = [];
     for (const f of v.facts) {
@@ -430,10 +410,20 @@ const EXPLAIN: Record<string, Explainer> = {
       else if (on && f.kind === "secret") out.push(todo(`Do požadavku jste dali ${q(f.text)}. ${f.why}`));
       else if (on) out.push(partly(`${q(f.text)} do požadavku nepatří. ${f.why}`));
     }
-    const u = d.urgency as Urgency | null | undefined;
-    const want = URGENCY_CS[v.urgency].label;
-    if (u === v.urgency) out.push(ok(`Naléhavost ${want}. ${v.urgencyWhy}`));
-    else out.push(todo(`Naléhavost ${u ? URGENCY_CS[u].label : "nebyla vybrána"}. Hodila se ${want}: ${v.urgencyWhy}`));
+    return out;
+  },
+
+  "A5-L4-printer-trouble": (r, d) => {
+    const v = a5l4Variant(r.variant, r.role);
+    const CAUSE: Record<string, string> = {
+      stuck: `Tisk blokovala úloha ${q(v.stuck.name)} s chybou. Pomůže ji zrušit, restart ne.`,
+      paused: `Tiskárna ${v.printer} byla pozastavená. Pomůže tlačítko Pokračovat v tisku.`,
+      wrongPrinter: `Dokument odešel na tiskárnu ${v.otherPrinter} jiného oddělení, která je offline. Pomůže vytisknout ho znovu a vybrat ${v.printer}.`,
+    };
+    const cause = CAUSE[String(d.cause)] ?? "";
+    const out: Check[] = [d.printed ? ok(`Příčinu jste našli a dokument se vytiskl. ${cause}`) : todo(`Dokument se zatím nevytiskl. ${cause}`)];
+    if (d.leftoverOther)
+      out.push(info(`Původní úloha dál čeká na tiskárně ${v.otherPrinter}. Až se zapne, dokument se vytiskne na jiném oddělení. Příště ji ve frontě zrušte.`));
     return out;
   },
 };

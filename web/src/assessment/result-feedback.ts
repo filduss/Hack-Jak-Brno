@@ -207,10 +207,10 @@ export const TASK_INFO: Record<string, TaskInfo> = {
       "Přihlášení, které jste nezačali, odmítněte. Nahlaste to IT bezpečnosti a změňte heslo. Kód nikomu nedávejte.",
     ),
   },
-  "A5-L1-print-queue": {
-    situationCs: same("Vytisknout dokument, když se zasekne fronta tisku"),
+  "A5-L1-power-on": {
+    situationCs: same("Zapnout monitor nebo počítač, když je obrazovka černá"),
     tipCs: same(
-      "Když se po Tisknout nic nevytiskne, otevřete frontu tisku. Úlohu, která hlásí chybu, vyberte a zrušte, váš dokument pak projde.",
+      "Podívejte se na kontrolky u tlačítek napájení (značka ⏻). Zapněte to, u čeho kontrolka nesvítí. Hláška „Žádný signál“ znamená, že je vypnutý počítač.",
     ),
   },
   "A5-L2-adjust-setting": {
@@ -219,16 +219,16 @@ export const TASK_INFO: Record<string, TaskInfo> = {
       "Velikost písma, tmavý režim i diktování najdete v nastavení (⚙). Písmo zvětšíte i klávesami Ctrl a +.",
     ),
   },
-  "A5-L3-nis-wont-load": {
-    situationCs: same("Zjistit, proč se nenačte NIS"),
-    tipCs: same(
-      "Podívejte se vpravo dole: ikona sítě (letadlo, síť pro hosty?) a hodiny (sedí datum?). Tam bývá příčina.",
-    ),
-  },
-  "A5-L4-helpdesk-ticket": {
+  "A5-L3-helpdesk-ticket": {
     situationCs: same("Nahlásit problém z pracoviště na IT"),
     tipCs: same(
       "IT potřebuje přesné znění hlášky, číslo počítače nebo přihlašovací jméno, co už jste zkusili a zda to jinde funguje. Heslo ani údaje o pacientech či kolezích nikdy neposílejte.",
+    ),
+  },
+  "A5-L4-printer-trouble": {
+    situationCs: same("Zjistit, proč se dokument nevytiskl, a opravit to"),
+    tipCs: same(
+      "Otevřete Tiskárny a podívejte se na stav: pozastavenou tiskárnu spusťte, úlohu s chybou zrušte, a když dokument odešel na jinou tiskárnu, vytiskněte ho znovu na správné.",
     ),
   },
 };
