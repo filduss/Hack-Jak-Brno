@@ -58,11 +58,11 @@ Legend. **Mode**: `reset` (one action; the test restarts after a wrong try) or `
 - retryText: "Kolega potřebuje jiný soubor. Přečtěte si znovu jeho zprávu."
 - **Mobile** ("Zprávy"): `AppBar` with the requester's name and back arrow; `ChatThread` (earlier message + request); `ChatComposer` with 📎 attach `IconButton` → `BottomSheet` "Připojit soubor" listing files (`FileRowMobile`) → tap selects (check mark) → "Připojit" → chip in composer → send `IconButton` → sent bubble with the file → `complete()` after 400 ms. Help highlights attach button, the correct file, send button. Mobile help: "Klepněte na sponku, vyberte ‚{file}‘ a pak na šipku Odeslat."
 
-#### A2-L2-choose-channel · 2.1 · L2 · auto (all placed)
-- Phase 2: Mode `keep`. **Drop critical** (urgent → e-mail is a reversible placement); keep `urgentByEmail` in `details`. Solved: all placements correct.
-- retryText: "U některé zprávy by se hodil jiný způsob. Co je naléhavé a co formální?"
-- Tests: urgent by e-mail → score < 1, no `criticalError`, `details.urgentByEmail`.
-- **Mobile**: a list of the situations as cards; under each, three toggle buttons in a row with icon + word: "Telefon", "Chat", "E-mail" (`role="radiogroup"`, selected = filled sky + ✓ text). Auto-complete when all are chosen (existing `useAutoComplete`). Help highlights the right button per card. Mobile hint: "U každé zprávy vyberte telefon, chat, nebo e-mail."
+#### A2-L2-reply-all · 2.1 · L2 · auto (one click)
+- Replaces A2-L2-choose-channel (2026-11-28, see `docs/notes/2026-11-28-2010-jakub-a2-l2-reply-all.md`). Spec: `plans/tests/area-2-communication/A2-L2-reply-all.md`.
+- One variant. Phase 2: Mode `reset`. Critical: none. Solved: open the unread training mail (the canteen mail is open at the start) and click Odpovědět.
+- retryText: "Zkuste to znovu. Odpovídáte na e-mail o školení a jen odesílateli?"
+- **Mobile** ("Pošta"): starts in the canteen mail; „Zpět“ → `MailListMobile` → training mail → `MailRead` with the three buttons in the `BottomBar`; a `Toast` shows who the new message goes to. Help outlines Zpět, the mail, then Odpovědět.
 
 #### A2-L3-meeting-settings · 2.4 · L3 · auto (Uložit/Zrušit)
 - Phase 2: Mode `keep`. Unlock: `saved: false, cancelled: false`. Critical: none. Solved: all items safe and saved (cancel = score 0 → retry).

@@ -146,11 +146,15 @@ export function MailListMobile({
           <li key={m.id} role="option" aria-selected={hl}>
             <button
               type="button"
+              data-help-id={`mail-${m.id}`}
               onClick={() => onSelect?.(m.id)}
               className={`flex min-h-14 w-full items-center gap-3 border-l-4 px-4 py-2.5 text-left transition-colors active:bg-slate-50 ${
                 hl ? "border-sky-600 bg-sky-50/70" : "border-transparent"
               }`}
             >
+              <span className={`size-2.5 shrink-0 rounded-full ${m.unread ? "bg-sky-600" : "bg-transparent"}`}>
+                {m.unread && <span className="sr-only">Nepřečtené</span>}
+              </span>
               <span className="min-w-0 flex-1">
                 <span className={`block truncate text-base ${m.unread ? "font-bold" : "font-medium"} text-slate-900`}>
                   {m.fromName}

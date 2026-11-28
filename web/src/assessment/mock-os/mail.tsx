@@ -36,12 +36,15 @@ export function MailList({
           <li key={m.id} role="option" aria-selected={selectedId === m.id}>
             <button
               type="button"
+              data-help-id={`mail-${m.id}`}
               onClick={() => onSelect?.(m.id)}
               className={`flex ${compact ? "min-h-9" : "min-h-14"} w-full items-center gap-2 border-l-4 px-3 py-1 text-left transition-colors ${
                 hl ? "border-emerald-600 bg-emerald-50/90" : "border-transparent"
               } ${selectedId === m.id ? "bg-sky-50" : "hover:bg-slate-50"}`}
             >
-              <span className="w-4 text-sm font-bold text-emerald-700">{hl ? "✓" : ""}</span>
+              <span className="flex w-4 justify-center text-sm font-bold text-emerald-700">
+                {hl ? "✓" : m.unread ? <span className="size-2.5 rounded-full bg-sky-600"><span className="sr-only">Nepřečtené</span></span> : ""}
+              </span>
               {compact ? (
                 <span className="min-w-0 flex-1 truncate text-sm">
                   <span className={m.unread ? "font-bold text-slate-900" : "font-medium text-slate-800"}>{m.fromName}</span> ·{" "}

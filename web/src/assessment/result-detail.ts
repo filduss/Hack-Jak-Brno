@@ -24,7 +24,7 @@ import { VARIANTS as A1L2 } from "./tests/a1-l2-search-guideline/variants";
 import { VARIANTS as A1L3 } from "./tests/a1-l3-check-ai-summary/variants";
 import { VARIANTS as A1L4 } from "./tests/a1-l4-source-triage/variants";
 import { VARIANTS as A2L1 } from "./tests/a2-l1-send-file-chat/variants";
-import { VARIANTS as A2L2 } from "./tests/a2-l2-choose-channel/variants";
+import { CHOICES as A2L2_CHOICES } from "./tests/a2-l2-reply-all/variants";
 import { VARIANTS as A2L3 } from "./tests/a2-l3-meeting-settings/variants";
 import { VARIANTS as A2L4 } from "./tests/a2-l4-share-permissions/variants";
 import { VARIANTS as A3L1 } from "./tests/a3-l1-bold-allergy/variants";
@@ -38,7 +38,7 @@ import { VARIANTS as A5L2 } from "./tests/a5-l2-adjust-setting/variants";
 import { VARIANTS as A5L3 } from "./tests/a5-l3-nis-wont-load/variants";
 import { VARIANTS as A5L4 } from "./tests/a5-l4-assistive-match/variants";
 import { KIND as MFA_KIND, LABELS as MFA_LABELS, type OptionId } from "./tests/a4-l4-mfa-vishing/score";
-import type { Channel } from "./tests/a2-l2-choose-channel/score";
+import type { Choice as ReplyChoice } from "./tests/a2-l2-reply-all/score";
 import type { Perm, Expiry } from "./tests/a2-l4-share-permissions/score";
 import type { Condition, Actions } from "./tests/a3-l3-mail-rule/score";
 import type { Problem as ChartProblem, Settings as ChartSettings } from "./tests/a3-l4-fix-chart/score";
@@ -78,7 +78,6 @@ const list = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, 
 type D = Record<string, unknown>;
 type Explainer = (r: DetailRecord, d: D) => Check[];
 
-const CHANNEL_CS: Record<Channel, string> = { phone: "telefon", chat: "týmový chat", email: "e-mail" };
 const PERM_CS: Record<Perm, string> = { none: "bez přístupu", view: "jen číst", comment: "číst a komentovat", edit: "upravovat" };
 const EXPIRY_CS: Record<Expiry, string> = {
   none: "bez omezení",
@@ -187,16 +186,14 @@ const EXPLAIN: Record<string, Explainer> = {
     return [todo(`Zpráva odešla bez přílohy. Kolega čekal soubor ${target}.`)];
   },
 
-  "A2-L2-choose-channel": (r, d) => {
-    const v = A2L2[r.variant];
-    const placement = (d.placement ?? {}) as Record<string, Channel | null>;
-    return v.situations.map((s) => {
-      const got = placement[s.id];
-      if (got === s.correct) return ok(`${q(s.text)} → ${CHANNEL_CS[s.correct]}.`);
-      const where = got ? CHANNEL_CS[got] : "nezařazeno";
-      const why = s.urgent && got === "email" ? " Naléhavá věc e-mailem může přijít pozdě." : "";
-      return todo(`${q(s.text)} → ${where}. Sem patří ${CHANNEL_CS[s.correct]}.${why}`);
-    });
+  "A2-L2-reply-all": (_r, d) => {
+    const label = (c: ReplyChoice) => q(A2L2_CHOICES.find((x) => x.id === c)?.label ?? c);
+    const got = d.choice as ReplyChoice | null;
+    if (!got) return [todo("Na e-mail o školení jste neodpověděli. Pomůže ho otevřít v seznamu a kliknout na Odpovědět.")];
+    if (!d.onTarget) return [todo(`Zvolili jste ${label(got)}, ale u jiného e-mailu. Nejdřív otevřete e-mail o školení.`)];
+    if (got === "reply") return [ok(`Zvolili jste ${label(got)}. Odpověď dostal jen odesílatel.`)];
+    if (got === "replyAll") return [todo(`Zvolili jste ${label(got)}, takže odpověď by dostalo i 47 dalších lidí. Sem patří ${label("reply")}.`)];
+    return [todo(`Zvolili jste ${label(got)}, takže by zpráva šla někomu novému. Sem patří ${label("reply")}.`)];
   },
 
   "A2-L3-meeting-settings": (r, d) => {
