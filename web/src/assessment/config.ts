@@ -11,3 +11,9 @@ export const SOFT_BUDGET_MS = 270_000;
 export const TRANSITION_MS = 600;
 export const FRAME_WIDTH = 960;
 export const FRAME_HEIGHT = 600;
+
+// Questionnaire after the test (src/assessment/followup.ts): which follow-up questions someone gets.
+/** "support" band: at least this share of the measured areas is Začínáte or Základní. */
+export const FOLLOWUP_SUPPORT_MIN_SHARE = 0.5;
+/** "share" band: every measured area is at least Středně pokročilá and this many are Pokročilá or higher. */
+export const FOLLOWUP_SHARE_MIN_ADVANCED = 2;
