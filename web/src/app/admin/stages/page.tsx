@@ -12,7 +12,7 @@ import { AdminFrame, AdminLogin } from "../parts";
 // Readiness stages of one ENDED round. A running round never shows results (live numbers would let a
 // manager match an answer to the person who just gave it), so only ended rounds can be picked.
 
-export const metadata: Metadata = { title: "Stupně připravenosti · Správa · Myška" };
+export const metadata: Metadata = { title: "Stupně připravenosti (odhad EMRAM) · Správa · Myška" };
 
 async function Stages({ searchParams }: { searchParams: Promise<{ round?: string | string[] }> }) {
   if (!(await isAdmin())) return <AdminLogin />;
@@ -23,7 +23,7 @@ async function Stages({ searchParams }: { searchParams: Promise<{ round?: string
 
   return (
     <AdminFrame rounds={rounds} active="stages">
-      <Heading>Stupně připravenosti</Heading>
+      <Heading>Stupně připravenosti (odhad EMRAM)</Heading>
       {!round ? (
         <Card className="mt-8">
           <p className="text-lg">Stupně se tu ukážou, až skončí první průzkum.</p>
