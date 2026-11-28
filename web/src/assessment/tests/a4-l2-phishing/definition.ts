@@ -15,7 +15,7 @@ export const definition: TestDefinition = {
     VARIANTS[v].type === "phishing"
       ? "Najeďte myší na odesílatele a na odkaz: ukáže se skutečná adresa. Když nevede do nemocnice (fnbrno.cz), e-mail nahlaste tlačítkem ‚Nahlásit phishing‘."
       : "Najeďte myší na odesílatele a na odkaz: ukáže se skutečná adresa. Když vše vede do nemocnice (fnbrno.cz), můžete odkaz bezpečně otevřít.",
-  timeLimitMs: 30_000,
+  helpAfterMs: 20_000,
   completion: "auto",
   variantCount: 4,
   component: Component,

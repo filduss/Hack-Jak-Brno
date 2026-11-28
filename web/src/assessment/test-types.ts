@@ -32,9 +32,14 @@ export interface TestDefinition {
   ksa: Ksa[];
   aiLabel: "explicit" | "implicit" | "none";
   title: string;
+  /** The assignment: one clear action, shown as the "Úkol" title. */
   instruction: (variant: number, role: Role) => string;
+  /** Optional second line under the title (context, "then click Hotovo"). */
+  hint?: (variant: number, role: Role) => string;
+  /** Calm, practical how-to, shown when the person opens the help (offered after helpAfterMs). Never says something is wrong. */
   help: (variant: number, role: Role) => string;
-  timeLimitMs: number;
+  /** Ms without success before the always-visible "Nápověda" button expands. Help counts as used only once opened. No time limit. */
+  helpAfterMs: number;
   passTimeMs?: number;
   completion: "auto" | "button";
   variantCount: number;
@@ -59,9 +64,9 @@ export interface TestResult {
   criticalError: boolean;
   outcome: Outcome;
   durationMs: number;
-  timedOut: boolean;
+  skipped: boolean; // "Přeskočit krok": not done
   helpUsed: boolean;
-  helpAtMs: number | null; // ms since test start when help was pressed
+  helpAtMs: number | null; // ms since test start when the person opened the help
   interactionCount: number;
   startedAt: string; // ISO
   details: Record<string, unknown>;

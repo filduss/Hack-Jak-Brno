@@ -6,8 +6,9 @@ export const metadata: Metadata = { title: "Full run · Myška" };
 
 export default function RunPage() {
   return (
-    <main className="mx-auto w-full flex-1 px-5 py-8">
+    // A flex column, so the Stage layout of each test gets the full height (and its own <main>).
+    <div className="flex w-full flex-1 flex-col">
       <RunDev />
-    </main>
+    </div>
   );
 }

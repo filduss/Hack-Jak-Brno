@@ -6,8 +6,9 @@ export const metadata: Metadata = { title: "Test sandbox · Myška" };
 
 export default function DevPage() {
   return (
-    <main className="mx-auto w-full flex-1 px-5 py-8">
+    // Not <main>: TestFrame renders the Stage layout, which brings its own <main>.
+    <div className="mx-auto w-full flex-1 px-5 py-8">
       <DevSandbox />
-    </main>
+    </div>
   );
 }

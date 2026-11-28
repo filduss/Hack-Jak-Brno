@@ -53,6 +53,19 @@
     outline: 3px solid var(--color-accent);
     outline-offset: 3px;
   }
+
+  /* Tailwind v4 dropped the hand cursor on buttons; everything clickable shows it again. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  summary,
+  label:has(input:is([type="checkbox"], [type="radio"]):not(:disabled)),
+  input:is([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="reset"], [type="file"], [type="range"]):not(:disabled) {
+    cursor: pointer;
+  }
+  :disabled {
+    cursor: not-allowed;
+  }
 }
 
 /*
@@ -111,8 +124,15 @@
 }
 
 @media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
   body {
     background: white;
+    font-size: 13px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .no-print {
     display: none !important;

@@ -1,11 +1,18 @@
 "use client";
-// Hosts exactly one test: timer, help button, Hotovo button, scaling, interaction counting and the
+// Hosts exactly one test in the Stage UI (StageLayout, see src/assessment/stages): the instruction
+// in the "Úkol" bar, the mock PC scaled into the task frame, interaction counting and the
 // conversion of the last TestReport into a TestResult (plans/tests/shared/shell.md §1).
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { DEFAULT_PASS_TIME_MS, FRAME_HEIGHT, FRAME_WIDTH } from "../config";
+// Nothing ends a test by itself (no time limit). The "Nápověda" button is always there and
+// expands after definition.helpAfterMs; only when the person clicks it does the help text show, with the test's in-frame
+// highlights (helpActive), and only then does help count as used. "Přeskočit krok" finishes the
+// test as skipped (= fail) and moves on at once. A finished test stays on screen, locked, for
+// RESULT_PAUSE_MS with a neutral "Hotovo".
+import { useCallback, useEffect, useRef, useState } from "react";
+import { DEFAULT_PASS_TIME_MS, FRAME_HEIGHT, FRAME_WIDTH, RESULT_PAUSE_MS } from "../config";
 import { classifyOutcome, effectiveScore } from "../engine/outcome";
 import { clamp01 } from "../engine/random";
 import { FrameScaleContext } from "../mock-os/frame-context";
+import { StageLayout } from "../stages/StageLayout";
 import type { Role, TestDefinition, TestReport, TestResult } from "../test-types";
 
 interface TestFrameProps {
@@ -13,10 +20,11 @@ interface TestFrameProps {
   variant: number;
   role: Role;
   onFinish: (result: TestResult) => void;
-  header?: ReactNode;
+  /** Position in the current Stage, for the progress bar (step = tests finished before this one). */
+  progress?: { step: number; total: number };
 }
 
-export function TestFrame({ definition, variant, role, onFinish, header }: TestFrameProps) {
+export function TestFrame({ definition, variant, role, onFinish, progress = { step: 0, total: 1 } }: TestFrameProps) {
   const startedAtIso = useRef("");
   const t0 = useRef(0);
   const lastReport = useRef<TestReport>({ score: 0, details: {} });
@@ -25,11 +33,9 @@ export function TestFrame({ definition, variant, role, onFinish, header }: TestF
   const helpAtMs = useRef<number | null>(null);
   const finishTimer = useRef<number | null>(null);
   const onFinishRef = useRef(onFinish);
-  const [disabled, setDisabled] = useState(false);
-  const [timedOutOverlay, setTimedOutOverlay] = useState(false);
+  const [done, setDone] = useState(false);
+  const [helpOffered, setHelpOffered] = useState(false);
   const [helpActive, setHelpActive] = useState(false);
-  const [scale, setScale] = useState(1);
-  const wrapperRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [frameEl, setFrameEl] = useState<HTMLDivElement | null>(null);
   const setFrame = useCallback((el: HTMLDivElement | null) => {
@@ -42,11 +48,9 @@ export function TestFrame({ definition, variant, role, onFinish, header }: TestF
   });
 
   const finish = useCallback(
-    (timedOut: boolean, endAt: number = performance.now()) => {
+    (skipped: boolean, endAt: number = performance.now()) => {
       if (finished.current) return;
       finished.current = true;
-      setDisabled(true);
-      if (timedOut) setTimedOutOverlay(true);
       const durationMs = Math.round(endAt - t0.current);
       const r = lastReport.current;
       const helpUsed = helpAtMs.current !== null;
@@ -56,7 +60,7 @@ export function TestFrame({ definition, variant, role, onFinish, header }: TestF
         score,
         criticalError: !!r.criticalError,
         durationMs,
-        timedOut,
+        skipped,
         passTimeMs: definition.passTimeMs ?? DEFAULT_PASS_TIME_MS,
         helpUsed,
       });
@@ -72,30 +76,34 @@ export function TestFrame({ definition, variant, role, onFinish, header }: TestF
         criticalError: !!r.criticalError,
         outcome,
         durationMs,
-        timedOut,
+        skipped,
         helpUsed,
         helpAtMs: helpAtMs.current,
         interactionCount: interactions.current,
         startedAt: startedAtIso.current,
         details: r.details,
       };
-      // let the test's own end animation show briefly
-      finishTimer.current = window.setTimeout(() => onFinishRef.current(result), timedOut ? 800 : 400);
+      if (skipped) {
+        onFinishRef.current(result); // straight on, like a skipped Stage 1 Step
+        return;
+      }
+      setDone(true); // the user sees the result of what they did for a moment
+      finishTimer.current = window.setTimeout(() => onFinishRef.current(result), RESULT_PAUSE_MS);
     },
     [definition, variant, role],
   );
 
-  // Timer. Strict Mode runs effects twice: reset the guard + clock on every (re)mount.
+  // Clock and help timer. Strict Mode runs effects twice: reset the guard + clock on every (re)mount.
   useEffect(() => {
     finished.current = false;
     t0.current = performance.now();
     startedAtIso.current = new Date().toISOString();
-    const t = window.setTimeout(() => finish(true), definition.timeLimitMs);
+    const t = window.setTimeout(() => !finished.current && setHelpOffered(true), definition.helpAfterMs);
     return () => {
       window.clearTimeout(t);
-      if (finishTimer.current !== null && !finished.current) window.clearTimeout(finishTimer.current);
+      if (finishTimer.current !== null) window.clearTimeout(finishTimer.current);
     };
-  }, [definition.timeLimitMs, finish]);
+  }, [definition.helpAfterMs]);
 
   const report = useCallback((r: TestReport) => {
     if (finished.current) return;
@@ -108,15 +116,11 @@ export function TestFrame({ definition, variant, role, onFinish, header }: TestF
     window.setTimeout(() => finish(false, at), 60);
   }, [finish]);
 
-  // Scaling
-  useLayoutEffect(() => {
-    const el = wrapperRef.current;
-    if (!el) return;
-    const measure = () => setScale(Math.min(1.25, el.clientWidth / FRAME_WIDTH) || 1);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
+  // The person asked for help: from now on it counts as used.
+  const openHelp = useCallback(() => {
+    if (finished.current || helpAtMs.current !== null) return;
+    helpAtMs.current = Math.round(performance.now() - t0.current);
+    setHelpActive(true);
   }, []);
 
   // Keyboard users start inside the frame.
@@ -124,42 +128,31 @@ export function TestFrame({ definition, variant, role, onFinish, header }: TestF
     frameRef.current?.focus({ preventScroll: true });
   }, []);
 
-  const onHelp = () => {
-    if (finished.current || helpActive) return;
-    helpAtMs.current = Math.round(performance.now() - t0.current);
-    setHelpActive(true);
-  };
-
   const Test = definition.component;
-  const noteId = `help-note-${definition.id}`;
 
   return (
-    <div>
-      {header}
-      <div className="flex items-start justify-between gap-4">
-        <h2 className="text-xl leading-snug font-semibold">{definition.instruction(variant, role)}</h2>
-        <div className="shrink-0 text-right">
+    <StageLayout
+      step={done ? progress.step + 1 : progress.step}
+      total={progress.total}
+      title={definition.instruction(variant, role)}
+      hint={definition.hint?.(variant, role)}
+      feedback={done ? "Hotovo" : undefined}
+      help={{ text: definition.help(variant, role), offered: helpOffered, open: helpActive, onOpen: openHelp, onSkip: () => finish(true) }}
+      locked={done}
+      actions={
+        definition.completion === "button" && (
           <button
             type="button"
-            onClick={onHelp}
-            disabled={disabled || helpActive}
-            aria-describedby={noteId}
-            className="inline-flex min-h-11 items-center rounded-xl border border-line-strong bg-surface px-4 text-base font-semibold hover:bg-canvas disabled:opacity-60"
+            onClick={complete}
+            disabled={done}
+            className="inline-flex min-h-14 items-center rounded-2xl bg-accent px-10 text-lg font-semibold text-white hover:bg-accent-strong disabled:opacity-40"
           >
-            {helpActive ? "💡 Nápověda zobrazena" : "💡 Pomoc"}
+            Hotovo
           </button>
-          <p id={noteId} className="mt-1 text-sm text-ink-muted">
-            Nápověda sníží hodnocení této úlohy.
-          </p>
-        </div>
-      </div>
-      {helpActive && (
-        <div role="status" className="mt-3 rounded-xl border-2 border-amber-500 bg-amber-50 px-4 py-3 text-base">
-          <span aria-hidden>💡 </span>
-          {definition.help(variant, role)}
-        </div>
-      )}
-      <div ref={wrapperRef} style={{ height: FRAME_HEIGHT * scale }} className="relative mt-4 w-full">
+        )
+      }
+    >
+      {(scale) => (
         <FrameScaleContext.Provider value={{ scale, frameRef, frame: frameEl }}>
           <div
             ref={setFrame}
@@ -168,29 +161,12 @@ export function TestFrame({ definition, variant, role, onFinish, header }: TestF
             onPointerDownCapture={() => !finished.current && interactions.current++}
             onKeyDownCapture={() => !finished.current && interactions.current++}
             style={{ width: FRAME_WIDTH, height: FRAME_HEIGHT, transform: `scale(${scale})`, transformOrigin: "top left" }}
-            className="absolute top-0 left-0 overflow-hidden rounded-lg border border-line-strong bg-white text-slate-900 outline-none select-none"
+            className="absolute top-0 left-0 overflow-hidden bg-white text-slate-900 outline-none select-none"
           >
-            <Test variant={variant} role={role} report={report} complete={complete} disabled={disabled} helpActive={helpActive} />
-            {timedOutOverlay && (
-              <div role="status" className="absolute inset-0 z-[60] flex items-center justify-center bg-black/50 text-3xl font-semibold text-white">
-                Čas vypršel, jdeme dál.
-              </div>
-            )}
+            <Test variant={variant} role={role} report={report} complete={complete} disabled={done} helpActive={helpActive} />
           </div>
         </FrameScaleContext.Provider>
-      </div>
-      {definition.completion === "button" && (
-        <div className="mt-4 flex justify-end">
-          <button
-            type="button"
-            onClick={complete}
-            disabled={disabled}
-            className="inline-flex min-h-12 items-center rounded-2xl bg-accent px-8 text-lg font-semibold text-white hover:bg-accent-strong disabled:opacity-40"
-          >
-            Hotovo
-          </button>
-        </div>
       )}
-    </div>
+    </StageLayout>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 // Dev sandbox: run any test in any variant and role in a real TestFrame (plans/tests/shared/shell.md §4).
+// Reference for all 21 tests; the real flow runs only the 10 of src/assessment/stages/stage2/list.ts.
 import Link from "next/link";
 import { useState } from "react";
 import { ALL_TESTS } from "../tests/registry";
@@ -69,7 +70,8 @@ export function DevSandbox() {
           Run full assessment →
         </Link>
       </div>
-      <div className="mt-6">
+      {/* The Stage layout fills its parent's height: give it one. */}
+      <div className="mt-6 flex h-[85dvh] flex-col rounded-3xl border border-line">
         <TestFrame key={runKey} definition={def} variant={variant} role={role} onFinish={setResult} />
       </div>
       {result && (
