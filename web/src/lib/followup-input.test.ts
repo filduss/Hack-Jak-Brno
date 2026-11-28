@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { COMMENT_MAX_LENGTH, hasFeedback, isValidContact, NAME_MAX_LENGTH, parseFollowupInput } from "./followup-input";
+import {
+  COMMENT_MAX_LENGTH,
+  hasFeedback,
+  isValidContact,
+  mentorFromAccount,
+  NAME_MAX_LENGTH,
+  parseFollowupInput,
+} from "./followup-input";
 
 describe("parseFollowupInput", () => {
   it("turns anything unexpected into null", () => {
@@ -80,5 +87,25 @@ describe("mentor contact", () => {
     expect(parseFollowupInput({ mentorContact: "  jmeno@fnbrno.cz " }).mentorContact).toBe("jmeno@fnbrno.cz");
     expect(parseFollowupInput({ mentorContact: "kdykoli po obědě" }).mentorContact).toBeNull();
     expect(parseFollowupInput({ mentorContact: 777123456 }).mentorContact).toBeNull();
+  });
+});
+
+describe("mentorFromAccount", () => {
+  it("keeps the account name and a lower-cased work e-mail", () => {
+    expect(mentorFromAccount("  Jana   Testová ", "Jana.Testova@Example.cz")).toEqual({
+      name: "Jana Testová",
+      contact: "jana.testova@example.cz",
+    });
+  });
+
+  it("drops a sign-in name that is not an e-mail, and refuses a missing name", () => {
+    expect(mentorFromAccount("Jana Testová", "jtestova")).toEqual({ name: "Jana Testová", contact: null });
+    expect(mentorFromAccount("Jana Testová", undefined)).toEqual({ name: "Jana Testová", contact: null });
+    expect(mentorFromAccount("   ", "a@b.cz")).toBeNull();
+    expect(mentorFromAccount(42, "a@b.cz")).toBeNull();
+  });
+
+  it("caps the name length like typed input", () => {
+    expect(mentorFromAccount("x".repeat(200), null)?.name).toHaveLength(NAME_MAX_LENGTH);
   });
 });

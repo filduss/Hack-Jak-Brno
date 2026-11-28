@@ -8,7 +8,8 @@
 
 // Format YYYY-MM-DD, with ".N" for a further change on the same day (/privacy shows only the date).
 // 2026-11-28.2: optional contact on the IT mentor sign-up.
-export const CONSENT_VERSION = "2026-11-28.2";
+// 2026-11-28.3: IT mentor sign-up also by signing in with the Microsoft work account (name + work e-mail from it).
+export const CONSENT_VERSION = "2026-11-28.3";
 
 /** Form value of the unticked checkbox on the start screen. Anything else means "no consent". */
 export const CONSENT_FIELD = "consent";

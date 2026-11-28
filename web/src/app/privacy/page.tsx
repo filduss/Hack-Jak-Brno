@@ -48,7 +48,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
   },
   {
     title: "Přihláška IT mentora",
-    body: "Když se sami přihlásíte jako IT mentor pro kolegy a zaškrtnete souhlas, uložíme vaše jméno, pracoviště a pracovní e-mail nebo telefon, pokud ho vyplníte (je nepovinný), aby se vám projektový tým mohl ozvat. Ukládáme je odděleně od vašich výsledků a tým je uvidí až po skončení průzkumu. Souhlas můžete kdykoli odvolat u projektového týmu nebo u pověřence a jméno i kontakt smažeme.",
+    body: "Když se sami přihlásíte jako IT mentor pro kolegy a zaškrtnete souhlas, uložíme vaše jméno, pracoviště a pracovní e-mail nebo telefon, pokud ho vyplníte (je nepovinný), aby se vám projektový tým mohl ozvat. Místo psaní se můžete přihlásit pracovním účtem Microsoft: z účtu převezmeme jen jméno a pracovní e-mail a poznamenáme si, že pocházejí z účtu. Hned potom vás z účtu odhlásíme a nic dalšího z něj neukládáme. Ukládáme je odděleně od vašich výsledků a tým je uvidí až po skončení průzkumu. Souhlas můžete kdykoli odvolat u projektového týmu nebo u pověřence a jméno i kontakt smažeme.",
   },
   {
     title: "Kdo co vidí",
@@ -103,7 +103,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
   },
   {
     title: "Cookies",
-    body: "Jen jednu nutnou, aby aplikace věděla, kde v posouzení jste. Zmizí, když zavřete prohlížeč.",
+    body: "Jen jednu nutnou, aby aplikace věděla, kde v posouzení jste. Zmizí, když zavřete prohlížeč. Když se jako IT mentor přihlásíte účtem Microsoft, nastavíme na 10 minut ještě jednu technickou cookie, která přihlášení zabezpečí; po návratu ji smažeme.",
   },
 ];
 
@@ -136,7 +136,7 @@ const DATA_MAP: { what: string; why: string; howLong: string }[] = [
     howLong: "Do smazání průzkumu",
   },
   {
-    what: "Jméno, pracoviště a nepovinný kontakt IT mentora",
+    what: "Jméno, pracoviště a nepovinný kontakt IT mentora (u přihlášení účtem Microsoft jméno a pracovní e-mail z účtu a údaj, že jsou z účtu)",
     why: "Kontakt kvůli mentorství",
     howLong: "Do odvolání souhlasu, nejdéle do smazání průzkumu",
   },

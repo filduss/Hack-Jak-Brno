@@ -68,9 +68,16 @@ The client is generated into `src/generated/prisma` (git-ignored). Import the sh
 - Keep the schema provider-neutral: no `@db.*` native types, no `mode: "insensitive"`, no `$queryRaw`. Anything else must work on both.
 - To try Postgres locally: put the Neon URLs in `.env` (see `.env.example`), run `npx prisma generate`. Switch back the same way.
 
-## Admin sign-in with Microsoft Entra ID
+## Sign-in with Microsoft Entra ID
 
-Without the `ENTRA_*` variables, `/admin` uses the shared `ADMIN_PASSWORD` (prototype, demo). With them, it uses the hospital's Microsoft work accounts and the password is switched off. Who may enter is managed **in Entra by the hospital's IT**, not in the app: there is no user list in Myška. Code: `src/lib/entra.ts`, `src/app/admin/login/`, `src/app/admin/callback/`.
+Two uses of one app registration, each gated by an Entra **app role** that the hospital's IT assigns:
+
+| Role (value) | Who | What it unlocks | Scopes asked |
+|---|---|---|---|
+| `Admin` (`ENTRA_ADMIN_ROLE`) | managers, NIS project team | `/admin` | `openid` (no name or e-mail) |
+| `User` (`ENTRA_USER_ROLE`) | all staff | the optional IT mentor sign-up after the test (only offered to the "share" band): name and work e-mail are taken from the account instead of typed | `openid profile email` |
+
+Without the `ENTRA_*` variables, `/admin` uses the shared `ADMIN_PASSWORD` (prototype, demo) and the mentor step shows only the typed sign-up. With them, `/admin` uses the hospital's Microsoft work accounts (the password is switched off) and the mentor step also offers "Přihlásit se účtem Microsoft". Who may do what is managed **in Entra by the hospital's IT**, not in the app: there is no user list in Myška. Code: `src/lib/entra.ts`, `src/app/admin/login/`, `src/app/admin/callback/`, `src/app/mentor/`.
 
 **Just show the button (no tenant):** put these placeholders in `web/.env` and restart `npm run dev`. `/admin` then shows "Přihlásit pracovním účtem"; clicking it ends on "Přihlášení se nedokončilo", because Microsoft does not know this app. While they are set the admin password is off, so delete the three lines to get back into admin with `digitalready`. Never set placeholders in Vercel: production admin would be locked.
 
@@ -86,18 +93,19 @@ ENTRA_CLIENT_SECRET="placeholder-not-a-real-secret"
 |---|---|---|
 | `demo@filipkolar92seznam.onmicrosoft.com` | `TotoNeniReal1` | gets into admin |
 
-Use a private browser window, otherwise Microsoft reuses the previous sign-in. To show the jury the refusal, sign in with an account that has no role in Enterprise applications → Myška → Users and groups: it lands on "Do správy zatím nemáte přístup".
+To try the mentor sign-in, the test account also needs the `User` role (or keeps `Admin`, which counts too); reach the questionnaire with a strong result ("share" band) and choose "Přihlásit se účtem Microsoft". Use a private browser window, otherwise Microsoft reuses the previous sign-in. To show the jury the refusal, sign in with an account that has no role in Enterprise applications → Myška → Users and groups: it lands on "Do správy zatím nemáte přístup".
 
 What IT does once in the Microsoft Entra admin center (entra.microsoft.com):
 
-1. **App registrations → New registration.** Name `Myška`, "Accounts in this organizational directory only", redirect URI type **Web**: `https://<host>/admin/callback` (add `http://localhost:3000/admin/callback` for development).
+1. **App registrations → New registration.** Name `Myška`, "Accounts in this organizational directory only", redirect URI type **Web**: `https://<host>/admin/callback`. Then under **Authentication** add the Web redirect URIs `https://<host>/mentor/callback` and `https://<host>/mentor/done` (the second is where Microsoft returns after signing the mentor out again). For development add the same three paths on `http://localhost:3000`.
 2. **Certificates & secrets → New client secret.** The value goes to `ENTRA_CLIENT_SECRET`. Set a reminder: it expires.
-3. **App roles → Create app role.** Display name `Admin`, allowed member types *Users/Groups*, value `Admin` (or another value, then set `ENTRA_ADMIN_ROLE`).
+3. **App roles → Create app role** twice, allowed member types *Users/Groups*: display name `Admin`, value `Admin` (or another value, then set `ENTRA_ADMIN_ROLE`); and display name `User`, value `User` (or set `ENTRA_USER_ROLE`).
+3b. **API permissions:** Microsoft Graph → Delegated → `openid`, `profile`, `email` (usually there by default), then **Grant admin consent**, so staff are not asked to consent themselves. Only the mentor sign-in uses `profile` and `email`.
 4. **Enterprise applications → Myška → Properties → Assignment required = Yes.** Then people without an assignment cannot even sign in to the app.
-5. **Enterprise applications → Myška → Users and groups → Add.** Choose the people (or better, one group such as "Myška správci") and the role `Admin`. Adding or removing access later is only this step. Assigning a *group* needs Entra ID P1 (part of Microsoft 365 E3/E5); on the free plan, assign people one by one.
+5. **Enterprise applications → Myška → Users and groups → Add.** Choose the people (or better, one group such as "Myška správci") and the role `Admin`. Add a second assignment: a group of all staff (e.g. a dynamic "Všichni zaměstnanci" group) with the role `User`. Adding or removing access later is only this step. Assigning a *group* needs Entra ID P1 (part of Microsoft 365 E3/E5); on the free plan, assign people one by one.
 6. Hand over `ENTRA_TENANT_ID` (Directory (tenant) ID, the GUID, not the domain name), `ENTRA_CLIENT_ID` (Application (client) ID) and the secret.
 
-No API permissions or admin consent are needed: the app asks only for the `openid` scope, so the token carries no name or e-mail, only the role. Nothing about the signed-in person is stored; the admin cookie holds only an expiry time (8 h, and it dies when the browser closes). Sign-in always asks for the password again (`prompt=login`), because hospital computers are shared. Decision note: `../docs/notes/2026-11-28-1410-filip-entra-admin-sign-in.md`.
+Admin sign-in asks only for the `openid` scope, so the token carries no name or e-mail, only the role. Nothing about the signed-in admin is stored; the admin cookie holds only an expiry time (8 h, and it dies when the browser closes). The mentor sign-in reads only `name` and `email` (or `preferred_username`) and stores them in `MentorVolunteer` with `viaMicrosoft = true`, unlinked from results like a typed sign-up; then it signs the person out of Microsoft (`/mentor/done`). Every sign-in asks for the password again (`prompt=login`), because hospital computers are shared. Decision notes: `../docs/notes/2026-11-28-1410-filip-entra-admin-sign-in.md`, `../docs/notes/2026-11-28-1646-filip-mentor-microsoft-sign-in.md`.
 
 ## Deploy (Vercel project `myska`, Neon Postgres in Frankfurt)
 

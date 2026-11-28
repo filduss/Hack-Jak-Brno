@@ -140,8 +140,9 @@ export async function FollowupResults({ roundId }: { roundId: string }) {
         </p>
         <More>
           <p>
-            Jméno a případně kontakt zadali dobrovolně se souhlasem a není propojené s jejich výsledky. Když někdo
-            souhlas odvolá, odeberte ho.
+            Jméno a případně kontakt zadali dobrovolně se souhlasem a není propojené s jejich výsledky. U „Ověřeno
+            účtem Microsoft“ se přihlásili pracovním účtem, takže jméno a e-mail jsou z účtu, ne napsané ručně. Když
+            někdo souhlas odvolá, odeberte ho.
           </p>
         </More>
         {mentors.length > 0 ? (
@@ -150,7 +151,10 @@ export async function FollowupResults({ roundId }: { roundId: string }) {
               <li key={m.id} className="flex flex-col gap-3 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <span>
                   <span className="block text-lg font-medium">{m.name}</span>
-                  <span className="block text-base text-ink-muted">{m.workplace}</span>
+                  <span className="block text-base text-ink-muted">
+                    {m.workplace}
+                    {m.viaMicrosoft && " · Ověřeno účtem Microsoft"}
+                  </span>
                   {m.contact && (
                     <a
                       href={m.contact.includes("@") ? `mailto:${m.contact}` : `tel:${m.contact.replace(/[^\d+]/g, "")}`}

@@ -126,6 +126,10 @@ model MentorVolunteer {
   // Optional e-mail or phone the volunteer typed so the project team can reach them (max 120).
   // Same consent box as the name. Decision: docs/notes/2026-11-28-1330-honza-mentor-contact-and-support-contacts.md
   contact     String?
+  // true = name and e-mail came from the person's Microsoft work account (signed in at the mentor step), so the
+  // project team knows they are the real account's. false = typed by hand. Decision:
+  // docs/notes/2026-11-28-1646-filip-mentor-microsoft-sign-in.md
+  viaMicrosoft Boolean  @default(false)
   workplaceId String
   workplace   Workplace @relation(fields: [workplaceId], references: [id])
 

@@ -2,7 +2,7 @@
 // then sets the admin cookie, which holds only an expiry time (src/lib/admin.ts). Nothing about the person is stored.
 import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_COOKIE, ADMIN_COOKIE_OPTIONS, newAdminSession } from "@/lib/admin";
-import { FLOW_COOKIE, FLOW_COOKIE_OPTIONS, finishLogin } from "@/lib/entra";
+import { FLOW_COOKIE, FLOW_COOKIE_OPTIONS, finishAdminLogin } from "@/lib/entra";
 
 export async function GET(request: NextRequest) {
   const flow = request.cookies.get(FLOW_COOKIE)?.value;
@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   let outcome: "admin" | "no-role" | "failed" = "failed";
   if (flow) {
     try {
-      outcome = await finishLogin(callbackUrl, flow);
+      outcome = await finishAdminLogin(callbackUrl, flow);
     } catch (error) {
       // Log only the reason; never tokens or claims.
       console.error("Entra sign-in failed:", error instanceof Error ? error.message : error);

@@ -669,7 +669,7 @@
             [#text(size: 7.6pt, weight: "bold", fill: c-muted)[Kontakt]],
           ),
           ..d.mentors.map(m => (
-            [#text(size: 8.3pt, weight: "bold")[#m.name]],
+            [#text(size: 8.3pt, weight: "bold")[#m.name]#if m.verified [ \ #text(size: 7pt, fill: c-muted)[Ověřeno účtem Microsoft]]],
             [#text(size: 8.3pt)[#m.workplace]],
             [#text(size: 8.3pt, fill: if m.contact != none { c-accent } else { c-muted })[
               #if m.contact != none { m.contact } else { "neuveden" }
