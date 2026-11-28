@@ -224,7 +224,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
                       <span className="flex-1">
                         <strong>{n.ssid}</strong>
                         <br />
-                        <span className="text-xs text-slate-600">
+                        <span className="text-[13px] text-slate-600">
                           {n.note}
                           {env.wifi === n.ssid && " · Připojeno"}
                         </span>
