@@ -32,7 +32,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
         <div className="flex h-full">
           <div className="w-[600px] shrink-0 p-2">
             <MiniChart data={v.data} type={s.type} yMin={s.yMin === "zero" ? 0 : "auto"} sortByValue={s.sort === "value"} title={s.title} showValues={s.showValues} width={584} height={330} unit={v.unit} />
-            <table className="mt-2 w-full text-xs">
+            <table className="mt-2 w-full text-[13px]">
               <thead>
                 <tr>
                   {v.data.map((d) => (

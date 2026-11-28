@@ -89,7 +89,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
               <Highlight active={helpActive && !!req.flagColor && !(state.actions.flag && state.actions.flagColor === req.flagColor)} label="zaškrtnout">
                 <span className="flex items-center gap-2" data-help-id="act-flag">
                   <Checkbox label="Označit barvou" checked={state.actions.flag} disabled={disabled} onChange={(flag) => setAct({ flag })} />
-                  <select aria-label="Barva" value={state.actions.flagColor} disabled={disabled} onChange={(e) => setAct({ flagColor: e.target.value as Actions["flagColor"] })} className="h-9 rounded border-2 border-slate-600 text-sm">
+                  <select aria-label="Barva" value={state.actions.flagColor} disabled={disabled} onChange={(e) => setAct({ flagColor: e.target.value as Actions["flagColor"] })} className="h-10 rounded border-2 border-slate-600 px-1.5 text-sm">
                     {COLORS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
                   </select>
                 </span>
@@ -102,7 +102,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
               <Highlight active={helpActive && !!req.moveFolder && !(state.actions.move && state.actions.moveFolder === req.moveFolder)} label="zaškrtnout">
                 <span className="flex items-center gap-2" data-help-id="act-move">
                   <Checkbox label="Přesunout do složky" checked={state.actions.move} disabled={disabled} onChange={(move) => setAct({ move })} />
-                  <select aria-label="Složka" value={state.actions.moveFolder} disabled={disabled} onChange={(e) => setAct({ moveFolder: e.target.value as Actions["moveFolder"] })} className="h-9 rounded border-2 border-slate-600 text-sm">
+                  <select aria-label="Složka" value={state.actions.moveFolder} disabled={disabled} onChange={(e) => setAct({ moveFolder: e.target.value as Actions["moveFolder"] })} className="h-10 rounded border-2 border-slate-600 px-1.5 text-sm">
                     {FOLDERS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
                   </select>
                 </span>
