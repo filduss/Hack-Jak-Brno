@@ -37,10 +37,10 @@ export default function Component({ variant, report, complete, disabled }: TestC
   // End states
   if (state.action === "lock") {
     return (
-      <div className="os-pop-in absolute inset-0 flex flex-col items-center justify-center gap-4 bg-slate-900 text-white">
+      <div className="os-pop-in absolute inset-0 flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-[#163836] via-[#1c4b47] to-[#102927] text-white">
         <p className="text-7xl font-light tabular-nums">10:42</p>
         <p className="text-2xl font-medium">Zamčeno</p>
-        <p className="flex size-16 items-center justify-center rounded-full bg-slate-700 text-xl font-bold">JN</p>
+        <p className="flex size-16 items-center justify-center rounded-full bg-white/15 text-xl font-bold">JN</p>
       </div>
     );
   }
@@ -56,7 +56,11 @@ export default function Component({ variant, report, complete, disabled }: TestC
       onStartOpenChange={(open) => {
         if (open) setState((s) => ({ ...s, menuOpened: true }));
       }}
-      taskbarItems={<span className="rounded-lg bg-slate-200 px-3 py-1 text-sm font-medium text-slate-800">Poznámky</span>}
+      taskbarItems={
+        <span className="inline-flex h-9 items-center rounded-sm border-b-2 border-b-accent bg-surface/90 px-3 text-sm font-medium text-ink shadow-2xs">
+          Poznámky
+        </span>
+      }
     >
       <div className="absolute top-3 left-3 flex flex-col">
         <FolderTile name="Dokumenty" />

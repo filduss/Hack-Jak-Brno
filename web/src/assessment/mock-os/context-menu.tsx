@@ -74,7 +74,7 @@ export function ContextMenu({
         ref={ref}
         role="menu"
         style={{ left: x, top: y, width: MENU_W }}
-        className="os-pop-in absolute rounded-xl border border-slate-900/12 bg-white/97 p-1 shadow-xl backdrop-blur-lg"
+        className="os-pop-in absolute rounded-md border border-line bg-[#faf9f6] p-1 shadow-[0_8px_24px_rgba(29,29,31,0.14)]"
         onKeyDown={(e) => {
           if (e.key === "Escape") {
             e.stopPropagation();
@@ -99,10 +99,10 @@ export function ContextMenu({
               onClose();
               onSelect(it.id);
             }}
-            className="flex h-10 w-full items-center justify-between rounded-lg px-3 text-left text-sm font-medium text-slate-900 hover:bg-sky-50 focus:bg-sky-50 focus:outline-none disabled:text-slate-400 disabled:hover:bg-transparent"
+            className="flex h-10 w-full items-center justify-between rounded-sm px-3 text-left text-sm font-medium text-ink hover:bg-accent-soft/75 focus:bg-accent-soft focus:outline-none disabled:text-ink-muted/50 disabled:hover:bg-transparent"
           >
             <span>{it.label}</span>
-            {it.shortcut && <span className="text-xs text-slate-500">{it.shortcut}</span>}
+            {it.shortcut && <span className="text-xs text-ink-muted">{it.shortcut}</span>}
           </button>
         ))}
       </div>

@@ -1,5 +1,5 @@
 "use client";
-// Form controls of the fake PC: sleek modern OS native controls with smooth motion.
+// Form controls of the fake PC: clean Windows-style controls with smooth motion.
 import { useId, type HTMLAttributes, type ReactNode } from "react";
 
 type HelpProp = { "data-help-id"?: string };
@@ -16,23 +16,23 @@ export function Toggle({
   return (
     <div className="flex min-h-11 items-center justify-between gap-4 py-1" {...rest}>
       <div>
-        <label htmlFor={id} className="text-base font-medium text-slate-900">
+        <label htmlFor={id} className="text-base font-medium text-ink">
           {label}
         </label>
-        {description && <p className="text-sm text-slate-600">{description}</p>}
+        {description && <p className="text-sm text-ink-muted">{description}</p>}
       </div>
       <label className="flex min-h-11 cursor-pointer items-center gap-2.5">
-        <span className="w-16 text-right text-sm text-slate-600">{checked ? "zapnuto" : "vypnuto"}</span>
+        <span className="w-16 text-right text-sm text-ink-muted">{checked ? "zapnuto" : "vypnuto"}</span>
         <input id={id} type="checkbox" role="switch" className="peer sr-only" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
         <span
           aria-hidden
-          className={`relative h-6 w-11 rounded-full transition-colors duration-200 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-600 ${
-            checked ? "bg-sky-600" : "bg-slate-300"
+          className={`relative h-6 w-11 rounded-full border transition-colors duration-200 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent ${
+            checked ? "border-accent bg-accent" : "border-line-strong bg-surface"
           } ${disabled ? "opacity-40" : ""}`}
         >
           <span
-            className={`absolute top-0.5 size-5 rounded-full bg-white shadow-xs transition-transform duration-200 ease-out ${
-              checked ? "translate-x-5.5" : "translate-x-0.5"
+            className={`absolute top-1 size-3.5 rounded-full transition-transform duration-200 ease-out ${
+              checked ? "translate-x-6 bg-white" : "translate-x-1 bg-ink-muted"
             }`}
           />
         </span>
@@ -53,7 +53,7 @@ export function Select({
   return (
     <div className="flex min-h-11 items-center justify-between gap-4 py-1" {...rest}>
       {label ? (
-        <label htmlFor={id} className="text-base font-medium text-slate-900">
+        <label htmlFor={id} className="text-base font-medium text-ink">
           {label}
         </label>
       ) : (
@@ -64,7 +64,7 @@ export function Select({
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 min-w-44 rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-medium text-slate-900 shadow-2xs transition-colors focus:border-sky-600 focus:outline-none"
+        className="h-10 min-w-44 rounded-md border border-line-strong/60 border-b-line-strong bg-surface px-2.5 text-sm font-medium text-ink shadow-2xs transition-colors focus:border-accent focus:outline-none"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -90,7 +90,7 @@ export function Slider({
   const id = useId();
   return (
     <div className="flex min-h-11 items-center justify-between gap-4 py-1" {...rest}>
-      <label htmlFor={id} className="text-base font-medium text-slate-900">
+      <label htmlFor={id} className="text-base font-medium text-ink">
         {label}
       </label>
       <div className="flex items-center gap-3">
@@ -103,9 +103,9 @@ export function Slider({
           value={value}
           disabled={disabled}
           onChange={(e) => onChange(Number(e.target.value))}
-          className="h-11 w-44 accent-sky-600"
+          className="h-11 w-44 accent-accent"
         />
-        <span className="w-14 text-right text-sm font-medium tabular-nums text-slate-700">
+        <span className="w-14 text-right text-sm font-medium text-ink-muted tabular-nums">
           {value}
           {unit ?? ""}
         </span>
@@ -122,8 +122,8 @@ export function Checkbox({
   ...rest
 }: { label: string; checked: boolean; onChange(v: boolean): void; disabled?: boolean } & HelpProp) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base text-slate-900" {...rest}>
-      <input type="checkbox" className="size-4.5 rounded border-slate-400 accent-sky-600" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base text-ink" {...rest}>
+      <input type="checkbox" className="size-4.5 rounded border-line-strong accent-accent" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <span>{label}</span>
     </label>
   );
@@ -155,7 +155,7 @@ export function TextInput({
   return (
     <div className="flex flex-col gap-1" {...rest}>
       {label && (
-        <label htmlFor={id} className="text-sm font-medium text-slate-700">
+        <label htmlFor={id} className="text-sm font-medium text-ink-muted">
           {label}
         </label>
       )}
@@ -169,7 +169,7 @@ export function TextInput({
         autoFocus={autoFocus}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && onEnter?.()}
-        className={`h-11 rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-900 shadow-2xs transition-colors focus:border-sky-600 focus:outline-none ${className}`}
+        className={`h-11 rounded-md border border-line-strong/60 border-b-line-strong bg-surface px-3 text-base text-ink shadow-2xs transition-colors focus:border-accent focus:outline-none ${className}`}
       />
     </div>
   );
@@ -178,14 +178,14 @@ export function TextInput({
 /** Styled vertical list with hairline row dividers. */
 export function SettingsPanel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section aria-label={title} className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-2xs">
-      <h3 className="border-b border-slate-200 bg-slate-50/90 px-4 py-2 text-xs font-semibold tracking-wide text-slate-600 uppercase">{title}</h3>
-      <div className="divide-y divide-slate-200/70 px-4">{children}</div>
+    <section aria-label={title} className="overflow-hidden rounded-md border border-line bg-surface shadow-2xs">
+      <h3 className="border-b border-line bg-canvas px-4 py-2 text-xs font-semibold tracking-wide text-ink-muted uppercase">{title}</h3>
+      <div className="divide-y divide-line px-4">{children}</div>
     </section>
   );
 }
 
-/** Crisp modern OS action button with subtle tactile press. */
+/** Crisp Windows-style action button with subtle tactile press. */
 export function PcButton({
   children,
   primary,
@@ -195,10 +195,10 @@ export function PcButton({
   return (
     <button
       type="button"
-      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border px-4 text-sm font-semibold transition-all duration-150 active:scale-[0.98] disabled:opacity-40 ${
+      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md border px-4 text-sm font-semibold transition-all duration-150 active:scale-[0.98] disabled:opacity-40 ${
         primary
-          ? "border-sky-700 bg-sky-600 text-white shadow-xs hover:bg-sky-700"
-          : "border-slate-300 bg-white text-slate-800 shadow-2xs hover:bg-slate-50"
+          ? "border-accent-strong bg-accent text-white shadow-xs hover:bg-accent-strong"
+          : "border-line-strong/60 border-b-line-strong bg-surface text-ink shadow-2xs hover:bg-canvas"
       } ${className}`}
       {...rest}
     >
