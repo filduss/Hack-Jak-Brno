@@ -2,6 +2,7 @@
 import { connection } from "next/server";
 import { scoreAreas } from "@/assessment/scoring";
 import { latestPerParticipant, summarizeRound, summarizeWorkplaces, type LatestResult } from "./aggregate";
+import { summarizeFeedback } from "./feedback-summary";
 import { prisma } from "./prisma";
 import { roundStatus, type RoundStatus } from "./rounds";
 
@@ -60,4 +61,25 @@ export async function roundResults(roundId: string) {
       results,
     ),
   };
+}
+
+/** Questionnaire answers of a round, aggregated. Ordered by random id: no order to link back. */
+export async function roundFeedback(roundId: string) {
+  const rows = await prisma.feedback.findMany({
+    where: { roundId },
+    orderBy: { id: "asc" },
+    select: { band: true, changeFeeling: true, rating: true, comment: true },
+  });
+  return summarizeFeedback(rows);
+}
+
+/** People who signed up as IT mentors themselves (name typed on purpose). By workplace, then name. */
+export async function roundMentors(roundId: string) {
+  const rows = await prisma.mentorVolunteer.findMany({
+    where: { roundId },
+    select: { id: true, name: true, workplace: { select: { name: true } } },
+  });
+  return rows
+    .map((r) => ({ id: r.id, name: r.name, workplace: r.workplace.name }))
+    .sort((a, b) => a.workplace.localeCompare(b.workplace, "cs") || a.name.localeCompare(b.name, "cs"));
 }
