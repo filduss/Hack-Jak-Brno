@@ -10,22 +10,9 @@ import { followupBand } from "../src/assessment/followup";
 import { scoreAreas } from "../src/assessment/scoring";
 import { createAdapter } from "../src/lib/db-adapter";
 import type { Device } from "../src/lib/devices";
+import { DEFAULT_WORKPLACES } from "../src/lib/workplaces";
 
 const prisma = new PrismaClient({ adapter: createAdapter() });
-
-// Workplaces employees can pick (pracoviště), as given by the organisers. Codes are stable ids.
-const WORKPLACES = [
-  { code: "AMB", name: "Ambulance" },
-  { code: "KLIN", name: "Klinické pracoviště (obecně)" },
-  { code: "LUZ", name: "Lůžkové oddělení" },
-  { code: "LAB", name: "Laboratoř / patologie" },
-  { code: "URG", name: "Urgentní / centrální příjem" },
-  { code: "SAL", name: "Operační sály" },
-  { code: "POJ", name: "Zdravotní pojišťovny / účtování" },
-  { code: "RAD", name: "Radiologie / zobrazovací metody" },
-  { code: "TRF", name: "Transfuzní a tkáňové oddělení" },
-  { code: "BO", name: "Back-office (ekonomika, personalistika, sklad)" },
-];
 
 // Position group per workplace for the synthetic people: [medical, nonmedical] shares, the rest administrative.
 const ROLE_MIX: Record<string, [number, number]> = {
@@ -176,21 +163,26 @@ async function seedFollowup(
 }
 
 async function main() {
-  for (const w of WORKPLACES) {
-    await prisma.workplace.upsert({ where: { code: w.code }, update: { name: w.name }, create: w });
+  for (const w of DEFAULT_WORKPLACES) {
+    await prisma.workplace.upsert({
+      where: { code: w.code },
+      update: { name: w.name, isDefault: true },
+      create: { ...w, isDefault: true },
+    });
   }
 
   await prisma.round.deleteMany({ where: { code: { in: ROUNDS.map((r) => r.code) } } });
 
-  // Drop workplaces that are no longer in the list (e.g. the earlier placeholders), unless real
-  // answers still point at them: those stay so no result loses its workplace.
+  // Drop old default workplaces that are no longer in the list (e.g. earlier placeholders), unless
+  // anything still points at them. Custom admin-created workplaces are never touched.
   const stale = await prisma.workplace.findMany({
-    where: { code: { notIn: WORKPLACES.map((w) => w.code) } },
-    include: { _count: { select: { attempts: true } } },
+    where: { isDefault: true, code: { notIn: DEFAULT_WORKPLACES.map((w) => w.code) } },
+    include: { _count: { select: { attempts: true, attemptWorkplaces: true, rounds: true, mentors: true } } },
   });
   for (const w of stale) {
-    if (w._count.attempts === 0) await prisma.workplace.delete({ where: { id: w.id } });
-    else console.warn(`Kept old workplace "${w.name}": ${w._count.attempts} attempt(s) still use it.`);
+    const refs = w._count.attempts + w._count.attemptWorkplaces + w._count.rounds + w._count.mentors;
+    if (refs === 0) await prisma.workplace.delete({ where: { id: w.id } });
+    else console.warn(`Kept old workplace "${w.name}": ${refs} reference(s) still use it.`);
   }
   const workplaceId = Object.fromEntries((await prisma.workplace.findMany()).map((w) => [w.code, w.id]));
 
@@ -201,7 +193,16 @@ async function main() {
   let people = 0;
   for (const r of ROUNDS) {
     const round = await prisma.round.create({
-      data: { name: r.name, code: r.code, startDate: r.startDate, endDate: r.endDate, endedAt: r.endedAt },
+      data: {
+        name: r.name,
+        code: r.code,
+        startDate: r.startDate,
+        endDate: r.endDate,
+        endedAt: r.endedAt,
+        workplaces: {
+          create: DEFAULT_WORKPLACES.map((w) => ({ workplaceId: workplaceId[w.code] })),
+        },
+      },
     });
     let i = 0;
     for (const group of r.groups) {
@@ -252,7 +253,7 @@ async function main() {
   }
 
   console.log(
-    `Seeded ${WORKPLACES.length} workplaces, ${ROUNDS.length} rounds (try code DEMO), ${people} synthetic people.`,
+    `Seeded ${DEFAULT_WORKPLACES.length} workplaces, ${ROUNDS.length} rounds (try code DEMO), ${people} synthetic people.`,
   );
 }
 

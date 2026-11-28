@@ -11,6 +11,7 @@ import {
   type RoundFormState,
 } from "./actions";
 import { Button, FormError, INPUT_CLASS } from "@/components/ui";
+import { WorkplacePicker } from "./workplace-picker";
 
 const INPUT = `${INPUT_CLASS} h-14`;
 
@@ -56,11 +57,19 @@ function Field({ id, label, hint, children }: { id: string; label: string; hint?
 export function RoundForm({
   id,
   initial,
+  catalog,
+  initialWorkplaceIds,
+  workplacesLocked = false,
+  workplacesLockedReason,
   onlyName = false,
   cancelHref,
 }: {
   id?: string;
   initial: RoundValues;
+  catalog: { defaults: { id: string; name: string }[]; custom: { id: string; name: string }[] };
+  initialWorkplaceIds: string[];
+  workplacesLocked?: boolean;
+  workplacesLockedReason?: string;
   onlyName?: boolean;
   cancelHref: string;
 }) {
@@ -70,7 +79,7 @@ export function RoundForm({
     setV((old) => ({ ...old, [k]: e.target.value }));
 
   return (
-    <form action={action} className="mt-10 max-w-xl space-y-7">
+    <form action={action} className="mt-10 max-w-2xl space-y-7">
       {id && <input type="hidden" name="id" value={id} />}
       <Field id="name" label="Název průzkumu">
         <input id="name" name="name" value={v.name} onChange={set("name")} placeholder="Zima 2026" className={INPUT} />
@@ -122,6 +131,14 @@ export function RoundForm({
           className={`${INPUT} font-semibold tracking-[0.15em] uppercase disabled:opacity-60`}
         />
       </Field>
+
+      <WorkplacePicker
+        defaults={catalog.defaults}
+        existingCustom={catalog.custom}
+        initialSelectedIds={initialWorkplaceIds}
+        locked={workplacesLocked}
+        lockedReason={workplacesLockedReason}
+      />
 
       <FormError>{state.error}</FormError>
 

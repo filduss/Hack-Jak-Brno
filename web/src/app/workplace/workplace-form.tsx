@@ -8,10 +8,11 @@ import { useActionState, useId, useState } from "react";
 import { chooseWorkplace, type FormState } from "@/app/actions";
 import { grantRunStep } from "@/app/run-gate";
 import { Button, FormError } from "@/components/ui";
+import type { WorkplaceScreenMode } from "@/lib/workplaces";
 
-type Option = { id: string; phrase: string };
+type Option = { id: string; label: string };
 
-export function WorkplaceForm({ workplaces }: { workplaces: Option[] }) {
+export function WorkplaceForm({ workplaces, mode }: { workplaces: Option[]; mode: WorkplaceScreenMode }) {
   const [state, action, pending] = useActionState<FormState, FormData>(chooseWorkplace, {});
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [clientError, setClientError] = useState<string>();
@@ -31,9 +32,13 @@ export function WorkplaceForm({ workplaces }: { workplaces: Option[] }) {
     >
       {/* One fixed size, so the longest ending still fits on one line on desktop and nothing jumps. */}
       <h1 id={headingId} className="text-[2rem] leading-tight font-semibold tracking-tight">
-        Pracuji{" "}
+        {mode === "sentence" ? "Pracuji " : "Moje pracoviště: "}
         {selected.length > 0 ? (
-          <span className="text-accent">{selected[0].phrase}{selected.length > 1 && " a další"}.</span>
+          <span className="text-accent">
+            {selected[0].label}
+            {selected.length > 1 && " a další"}
+            {mode === "sentence" ? "." : ""}
+          </span>
         ) : (
           <>
             <span
@@ -68,7 +73,7 @@ export function WorkplaceForm({ workplaces }: { workplaces: Option[] }) {
                   setClientError(undefined);
                 }}
               />
-              {w.phrase}
+              {w.label}
             </label>
           );
         })}

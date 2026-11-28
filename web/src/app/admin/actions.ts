@@ -8,6 +8,8 @@ import { normalizeCode } from "@/lib/codes";
 import { CODE_MAX_LENGTH, CODE_MIN_LENGTH } from "@/lib/config";
 import { prisma } from "@/lib/prisma";
 import { isDay, roundStatus, today } from "@/lib/rounds";
+import { parseWorkplaceSelection } from "@/lib/workplaces";
+import { resolveAndCreateWorkplaces } from "@/lib/workplaces-server";
 
 export type LoginState = { error?: string };
 
@@ -54,7 +56,18 @@ export async function createRound(_prev: RoundFormState, formData: FormData): Pr
   if (!(await isAdmin())) redirect("/admin");
   const result = await readRound(formData);
   if (!result.data) return { error: result.error };
-  const round = await prisma.round.create({ data: result.data, select: { id: true } });
+  const wp = parseWorkplaceSelection(formData);
+  if (wp.error || !wp.selectedIds || !wp.customNames) return { error: wp.error };
+  const workplaceIds = await resolveAndCreateWorkplaces(wp.selectedIds, wp.customNames);
+  if (workplaceIds.length === 0) return { error: "Vyberte nebo přidejte alespoň jedno pracoviště." };
+
+  const round = await prisma.round.create({
+    data: {
+      ...result.data,
+      workplaces: { create: workplaceIds.map((workplaceId) => ({ workplaceId })) },
+    },
+    select: { id: true },
+  });
   redirect(`/admin/rounds/${round.id}`);
 }
 
@@ -64,15 +77,32 @@ export async function updateRound(_prev: RoundFormState, formData: FormData): Pr
   const round = await prisma.round.findUnique({ where: { id } });
   if (!round) redirect("/admin");
 
+  const status = roundStatus(round);
   // An ended round's results are final, so only its name can change.
-  if (roundStatus(round) === "ended") {
+  if (status === "ended") {
     const name = String(formData.get("name") ?? "").trim();
     if (!name || name.length > NAME_MAX) return { error: `Napište název, nejvýš ${NAME_MAX} znaků.` };
     await prisma.round.update({ where: { id }, data: { name } });
-  } else {
+  } else if (status === "running") {
+    // Workplaces are locked once the round has started so respondents see a stable list.
     const result = await readRound(formData, id);
     if (!result.data) return { error: result.error };
     await prisma.round.update({ where: { id }, data: result.data });
+  } else {
+    const result = await readRound(formData, id);
+    if (!result.data) return { error: result.error };
+    const wp = parseWorkplaceSelection(formData);
+    if (wp.error || !wp.selectedIds || !wp.customNames) return { error: wp.error };
+    const workplaceIds = await resolveAndCreateWorkplaces(wp.selectedIds, wp.customNames);
+    if (workplaceIds.length === 0) return { error: "Vyberte nebo přidejte alespoň jedno pracoviště." };
+
+    await prisma.$transaction([
+      prisma.round.update({ where: { id }, data: result.data }),
+      prisma.roundWorkplace.deleteMany({ where: { roundId: id } }),
+      prisma.roundWorkplace.createMany({
+        data: workplaceIds.map((workplaceId) => ({ roundId: id, workplaceId })),
+      }),
+    ]);
   }
   redirect(`/admin/rounds/${id}`);
 }

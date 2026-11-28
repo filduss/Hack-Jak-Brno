@@ -23,6 +23,7 @@ import { catalogueEntry, LEVEL_KEY } from "@/assessment/tests/catalogue";
 import { bandOfAttempt } from "@/lib/followup";
 import { hasFeedback, parseFollowupInput, type FollowupInput } from "@/lib/followup-input";
 import { CONSENT_VERSION, hasConsent } from "@/lib/consent";
+import { workplacesForRoundSelection } from "@/lib/workplaces-server";
 
 export type FormState = { error?: string; field?: "code" | "consent" };
 
@@ -91,11 +92,10 @@ export async function chooseWorkplace(_prev: FormState, formData: FormData): Pro
   if (!p) redirect("/");
   if (!p.roundOpen || p.openAttempt || !level0PassedForRun(p)) redirect(STEP_PATH[currentStep(p)]);
 
-  // Several workplaces may be ticked; keep the order of the form, drop unknown ids and repeats.
+  // Several workplaces may be ticked; keep the order of the form, drop unknown ids, repeats, and choices outside this round.
   const wanted = [...new Set(formData.getAll("workplaceId").map(String))];
-  const known = new Set(
-    (await prisma.workplace.findMany({ where: { id: { in: wanted } }, select: { id: true } })).map((w) => w.id),
-  );
+  const allowed = await workplacesForRoundSelection(p.roundId);
+  const known = new Set(allowed.map((w) => w.id));
   const ids = wanted.filter((id) => known.has(id));
   if (ids.length === 0) return { error: "Vyberte prosím své pracoviště ze seznamu." };
 

@@ -14,6 +14,7 @@ import { summarizeTasks } from "./focus";
 import { summarizeReadiness } from "./emram/evaluate";
 import { prisma } from "./prisma";
 import { roundStatus, type RoundStatus } from "./rounds";
+import { workplacesForRoundReport } from "./workplaces-server";
 
 export const ROUND_SELECT = {
   id: true,
@@ -84,12 +85,15 @@ export async function partSizes(roundId: string): Promise<Record<Device, number 
 
 /** Everything the round tab shows for one device part once the round has ended. */
 export async function roundResults(roundId: string, device: Device) {
-  const [attempts, level0NotPassed, workplaces] = await Promise.all([
+  const [attempts, level0NotPassed] = await Promise.all([
     latestAttempts(roundId, device),
     prisma.participant.count({ where: { roundId, level0Status: "not_passed" } }),
-    prisma.workplace.findMany({ select: { id: true, name: true } }),
   ]);
   const results = attempts.map((a) => ({ workplaceIds: workplaceIdsOf(a), scores: scoreAreas(a.answers) }));
+  const workplaces = await workplacesForRoundReport(
+    roundId,
+    results.flatMap((r) => r.workplaceIds),
+  );
   const summary = summarizeRound(results);
   return {
     summary,
@@ -97,10 +101,7 @@ export async function roundResults(roundId: string, device: Device) {
     // Per-task counts over the whole part (never per workplace), each hidden below MIN_GROUP_SIZE.
     tasks: summarizeTasks(attempts.map((a) => a.answers)),
     level0NotPassed,
-    workplaces: summarizeWorkplaces(
-      workplaces.sort((a, b) => a.name.localeCompare(b.name, "cs")),
-      results,
-    ),
+    workplaces: summarizeWorkplaces(workplaces, results),
   };
 }
 
@@ -139,12 +140,13 @@ export async function roundMentors(roundId: string) {
  * no head counts. Callers must not use it for a round that still runs.
  */
 export async function roundReadiness(roundId: string, device: Device) {
-  const [results, workplaces] = await Promise.all([
-    latestResults(roundId, device),
-    prisma.workplace.findMany({ select: { id: true, name: true } }),
-  ]);
+  const results = await latestResults(roundId, device);
+  const workplaces = await workplacesForRoundReport(
+    roundId,
+    results.flatMap((r) => r.workplaceIds),
+  );
   return {
     suppressed: summarizeRound(results).suppressed,
-    ...summarizeReadiness(workplaces.sort((a, b) => a.name.localeCompare(b.name, "cs")), results),
+    ...summarizeReadiness(workplaces, results),
   };
 }

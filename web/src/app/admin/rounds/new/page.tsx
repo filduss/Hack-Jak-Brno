@@ -7,6 +7,7 @@ import { ROUND_DEFAULT_DAYS } from "@/lib/config";
 import { prisma } from "@/lib/prisma";
 import { listRounds } from "@/lib/round-results";
 import { addDays, today } from "@/lib/rounds";
+import { listCatalogWorkplaces } from "@/lib/workplaces-server";
 import { RoundForm } from "../../forms";
 import { AdminFrame, AdminLogin } from "../../parts";
 
@@ -22,7 +23,7 @@ async function freshCode() {
 
 async function NewRound() {
   if (!(await isAdmin())) return <AdminLogin />;
-  const rounds = await listRounds(); // first: it waits for the request, so the random code is per request
+  const [rounds, catalog] = await Promise.all([listRounds(), listCatalogWorkplaces()]); // first: waits for request so random code is per request
   const code = await freshCode();
   const start = today();
 
@@ -32,6 +33,8 @@ async function NewRound() {
       <Lead>Všichni zaměstnanci se přihlásí jedním společným kódem. Výsledky uvidíte po skončení průzkumu.</Lead>
       <RoundForm
         initial={{ name: "", startDate: start, endDate: addDays(start, ROUND_DEFAULT_DAYS - 1), code }}
+        catalog={catalog}
+        initialWorkplaceIds={catalog.defaults.map((w) => w.id)}
         cancelHref="/admin"
       />
     </AdminFrame>

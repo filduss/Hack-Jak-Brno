@@ -19,6 +19,11 @@ const PHRASES: [code: string, phrase: string][] = [
 const BY_CODE = new Map(PHRASES);
 const ORDER = new Map(PHRASES.map(([code], i) => [code, i]));
 
+/** Whether the workplace code has a Czech "Pracuji …" sentence ending. */
+export function hasPhrase(code: string): boolean {
+  return BY_CODE.has(code);
+}
+
 /** Sentence ending for a workplace; an unknown code falls back to its plain name. */
 export function phraseFor(w: { code: string; name: string }): string {
   return BY_CODE.get(w.code) ?? w.name;

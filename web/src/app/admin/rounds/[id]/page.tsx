@@ -13,6 +13,7 @@ import { buildFocus } from "@/lib/focus";
 import { completedCount, listRounds, partSizes, roundResults, roundSummary, type RoundRow } from "@/lib/round-results";
 import { roundPdfFilenames } from "@/lib/pdf/filenames";
 import { formatDay, formatPeriod, lastDay, STATUS_LABEL_CS, type RoundStatus } from "@/lib/rounds";
+import { workplacesForRoundSelection } from "@/lib/workplaces-server";
 import { deleteRound, endRound } from "../../actions";
 import { AreaDistributionChart } from "../../area-distribution-chart";
 import { ConfirmAction } from "../../forms";
@@ -59,6 +60,7 @@ async function RoundTab({
   const older = rounds.filter((r) => r.status === "ended" && r.startDate < round.startDate);
   const done = await completedCount(round.id);
   const reportDevice = round.status === "ended" ? device : undefined;
+  const activeWorkplaces = round.status !== "ended" ? await workplacesForRoundSelection(round.id) : [];
 
   return (
     <AdminFrame rounds={rounds} active={round.id}>
@@ -110,6 +112,10 @@ async function RoundTab({
                 ? `Začne fungovat ${formatDay(round.startDate)}.`
                 : `Funguje do ${formatDay(round.endDate)} včetně. Je stejný pro všechny.`}
             </p>
+          </Card>
+          <Card className="mt-6">
+            <p className="text-base text-ink-muted">Pracoviště v průzkumu ({activeWorkplaces.length})</p>
+            <p className="mt-1 text-base">{activeWorkplaces.map((w) => w.name).join(", ")}</p>
           </Card>
           {round.status === "running" && (
             <>
