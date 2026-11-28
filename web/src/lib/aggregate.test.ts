@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { latestPerParticipant, summarizeRound, summarizeWorkplaces, type LatestResult } from "./aggregate";
 
 const person = (workplaceId: string, digital: "below_basic" | "intermediate"): LatestResult => ({
-  workplaceId,
+  workplaceIds: [workplaceId],
   scores: { 1: digital },
 });
 

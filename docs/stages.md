@@ -1,14 +1,14 @@
 
-## Level 1 Design: 60-Second "Warm-Up" Sequence
+## Level 1 Design: "Warm-Up" Sequence (Stage 1)
 
-- Present 5 sequential, single-focus cards on a clean, full-screen canvas with large targets and zero distractions:
+*Replaced 2026-11-28 16:08: the form widgets (radio, checkbox, dropdown) and the circle trace are already covered by Level 0 and the workplace/position forms. See `docs/notes/2026-11-28-1608-jakub-stage1-desktop-basics.md`.*
 
-- Move & Hover (5s): Move the cursor over a highlighted "Patient Card" to reveal a hidden ID number (tests basic cursor tracking).
+Seven single-focus Steps with the everyday basics of modern desktop apps, drawn big and simple (code: `web/src/assessment/stages/stage1/steps.tsx`). Every mouse action also works by keyboard, and drags also work by tap:
 
-- Single Click & Radio Button (10s): Select one option ("Outpatient") from a 3-choice radio group (tests target acquisition and single-choice affordance).
-
-- Checkboxes & Dropdown / Combobox (15s): Check two symptoms ("Fever", "Cough") and pick "Cardiology" from a simple dropdown list (tests multi-select vs. collapsible list interaction).
-
-- Click-to-Focus Textbox & Typing (15s): Click inside an empty text field (critical for console users used to auto-focused cursors) and type a 4-digit ward code.
-
-- Drag-and-Drop & Scroll (15s): Scroll down a short box to find a "Sign" badge, then drag it onto a target slot (completes the baseline motor-skill spectrum before introducing OS windows in Level 2).
+1. **Icon toolbar + tooltip:** click "Tisk" among four icon-only buttons; hovering shows each name.
+2. **Switch:** turn "Oznámení" on (the state is also written out).
+3. **"⋯" menu:** open the overflow menu and pick "Sdílet".
+4. **Double-click:** open the folder "Dokumenty" on a small desktop (a single click only selects it).
+5. **Window buttons:** close the "Poznámky" window (minimise and maximise work too).
+6. **Search box:** click into it (no autofocus), type "Kalkulačka", press Enter.
+7. **Scroll + drag:** scroll a file list to "Zpráva.pdf" and drag it onto the folder "Dokumenty".
