@@ -1,5 +1,5 @@
 "use server";
-// Server actions for the employee flow: code -> Level 0 -> workplace -> assessment -> results.
+// Server actions for the employee flow: code -> Level 0 -> workplace -> assessment -> feedback -> results.
 // Every action re-reads the session; nothing from the client is trusted beyond its own answer.
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -12,11 +12,14 @@ import {
   getParticipant,
   level0PassedForRun,
   loadParticipant,
+  needsFollowup,
   setSession,
   STEP_PATH,
 } from "@/lib/session";
 import { MAX_TESTS_PER_AREA } from "@/assessment/config";
 import { catalogueEntry, LEVEL_KEY } from "@/assessment/tests/catalogue";
+import { bandOfAttempt } from "@/lib/followup";
+import { hasFeedback, parseFollowupInput, type FollowupInput } from "@/lib/followup-input";
 
 export type FormState = { error?: string };
 
@@ -127,6 +130,44 @@ export async function submitAssessment(
     prisma.answer.deleteMany({ where: { attemptId } }),
     prisma.answer.createMany({ data: rows.map((r, seq) => ({ attemptId, seq, ...r })) }),
     prisma.attempt.update({ where: { id: attemptId }, data: { finishedAt: new Date() } }),
+  ]);
+  return { next: "/feedback" };
+}
+
+/**
+ * Stores the questionnaire after the test (also when everything was skipped: then only the
+ * "done" flag is set). Answers go into rows with no link to the participant or attempt and no
+ * timestamp, so they cannot be joined back to anyone's results. The SPIS answer is never sent.
+ * The band is recomputed here; the mentor sign-up is accepted only for the "share" band.
+ */
+export async function submitFollowup(raw: FollowupInput): Promise<{ next: string } | { error: string }> {
+  const p = await getParticipant();
+  if (!p) return { next: "/" };
+  if (!needsFollowup(p)) return { next: STEP_PATH[currentStep(p)] };
+  const attempt = p.finishedAttempts[0];
+
+  const input = parseFollowupInput(raw);
+  const band = await bandOfAttempt(attempt.id);
+  const roundId = p.roundId;
+
+  await prisma.$transaction([
+    ...(hasFeedback(input)
+      ? [
+          prisma.feedback.create({
+            data: {
+              roundId,
+              band,
+              changeFeeling: band === "support" ? input.changeFeeling : null,
+              rating: input.rating,
+              comment: input.comment,
+            },
+          }),
+        ]
+      : []),
+    ...(band === "share" && input.mentorName
+      ? [prisma.mentorVolunteer.create({ data: { roundId, workplaceId: attempt.workplaceId, name: input.mentorName } })]
+      : []),
+    prisma.attempt.update({ where: { id: attempt.id }, data: { followupDone: true } }),
   ]);
   return { next: "/results" };
 }

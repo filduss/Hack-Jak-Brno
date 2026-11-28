@@ -14,7 +14,15 @@ const SECTIONS: { title: string; body: string }[] = [
   },
   {
     title: "Co neukládáme",
-    body: "Jméno, e-mail, rodné číslo ani adresu vašeho počítače. Ani konkrétní profesi: skupina pozic jen upraví znění úloh. Kód je pro všechny stejný, takže z něj nikdo nepozná, kdo jste.",
+    body: "Jméno (jedinou výjimkou je přihláška mentora níže, kterou vyplníte sami), e-mail, rodné číslo ani adresu vašeho počítače. Ani konkrétní profesi: skupina pozic jen upraví znění úloh. Kód je pro všechny stejný, takže z něj nikdo nepozná, kdo jste.",
+  },
+  {
+    title: "Dotazník na konci",
+    body: "Všechny otázky jsou nepovinné. Hvězdičky, váš vzkaz a odpověď, jak se díváte na nový systém, ukládáme zvlášť: bez vazby na vaše výsledky, pracoviště i čas vyplnění. Vedení je vidí jen jako souhrn, až od pěti odpovědí a až po skončení průzkumu. Zda vás zajímá SPIS, neukládáme vůbec.",
+  },
+  {
+    title: "Přihláška IT mentora",
+    body: "Když se sami přihlásíte jako IT mentor pro kolegy, uložíme vaše jméno a pracoviště, aby se vám projektový tým mohl ozvat. Ukládáme je odděleně od vašich výsledků a tým je uvidí až po skončení průzkumu. Přihlášku můžete kdykoli zrušit u projektového týmu.",
   },
   {
     title: "Kdo co vidí",

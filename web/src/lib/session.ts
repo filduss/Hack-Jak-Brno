@@ -10,12 +10,13 @@ import { roundStatus } from "@/lib/rounds";
 
 export const SESSION_COOKIE = "dr_session";
 
-export type Step = "check" | "workplace" | "assessment" | "results" | "closed";
+export type Step = "check" | "workplace" | "assessment" | "feedback" | "results" | "closed";
 
 export const STEP_PATH: Record<Step, string> = {
   check: "/check",
   workplace: "/workplace",
   assessment: "/assessment",
+  feedback: "/feedback",
   results: "/results",
   closed: "/closed",
 };
@@ -47,7 +48,7 @@ export async function loadParticipant(id: string) {
       round: { select: { id: true, startDate: true, endDate: true, endedAt: true } },
       attempts: {
         orderBy: { startedAt: "desc" },
-        select: { id: true, finishedAt: true, startedAt: true, workplaceId: true, role: true },
+        select: { id: true, finishedAt: true, startedAt: true, workplaceId: true, role: true, followupDone: true },
       },
     },
   });
@@ -70,21 +71,32 @@ export function level0PassedForRun(p: Participant): boolean {
   return !lastFinished || p.level0At > lastFinished;
 }
 
+/**
+ * The short questionnaire after the test is still open for the latest finished run. Only while
+ * the round runs: once it ends nothing more is recorded and results are shown straight away.
+ */
+export function needsFollowup(p: Participant): boolean {
+  const latest = p.finishedAttempts[0]; // newest first
+  return p.roundOpen && !p.openAttempt && !!latest && !latest.followupDone;
+}
+
 /** Where this participant belongs in the flow right now. */
 export function currentStep(p: Participant): Step {
   // Once the round has ended the code stops working: only your own finished result stays visible.
   if (!p.roundOpen) return p.finishedAttempts.length > 0 ? "results" : "closed";
   if (p.openAttempt) return "assessment";
+  if (needsFollowup(p)) return "feedback";
   if (level0PassedForRun(p)) return "workplace";
   if (p.finishedAttempts.length > 0) return "results"; // returning: see results, retake from there
   return "check";
 }
 
 const ALLOWED: Record<Step, (p: Participant) => boolean> = {
-  check: (p) => p.roundOpen && !p.openAttempt && !level0PassedForRun(p),
+  check: (p) => p.roundOpen && !p.openAttempt && !needsFollowup(p) && !level0PassedForRun(p),
   workplace: (p) => p.roundOpen && !p.openAttempt && level0PassedForRun(p),
   assessment: (p) => p.roundOpen && !!p.openAttempt,
-  results: (p) => p.finishedAttempts.length > 0 && (!p.openAttempt || !p.roundOpen),
+  feedback: needsFollowup,
+  results: (p) => p.finishedAttempts.length > 0 && (!p.openAttempt || !p.roundOpen) && !needsFollowup(p),
   closed: (p) => !p.roundOpen && p.finishedAttempts.length === 0,
 };
 

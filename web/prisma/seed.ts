@@ -10,6 +10,8 @@ import type { StepResult } from "../src/assessment/engine/estimate";
 import type { Level, Outcome } from "../src/assessment/test-types";
 import { CATALOGUE, LEVEL_KEY } from "../src/assessment/tests/catalogue";
 import { addDays, today } from "../src/lib/rounds";
+import { followupBand } from "../src/assessment/followup";
+import { scoreAreas } from "../src/assessment/scoring";
 
 const prisma = new PrismaClient({
   adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL ?? "file:./dev.db" }),
@@ -168,6 +170,42 @@ function momentIn(r: SeedRound, i: number): Date {
   return new Date(start + ((stop - start) * (i + 1)) / 60);
 }
 
+// Synthetic questionnaire answers (Feedback / MentorVolunteer). Invented names and texts only.
+const COMMENTS = [
+  "Bylo to rychlejší, než jsem čekala.",
+  "Úloha s grafem mi dala zabrat, ale dávala smysl.",
+  "Uvítal bych kratší školení přímo na oddělení.",
+  "Nevím, kdy přesně nový systém přijde. Rád bych to věděl dřív.",
+  "Pěkně vysvětlené, díky.",
+  "Na dotykové obrazovce se mi lépe pracovalo než s myší.",
+  "Chtěla bych školení v malé skupině s kolegy.",
+];
+const MENTOR_NAMES = ["Alena Vymyšlená", "Tomáš Ukázkový", "Iveta Testová", "Marek Příkladný", "Lenka Smyšlená"];
+const FEELINGS = ["looking_forward", "calm", "some_worries", "some_worries", "big_worries", "unsure"];
+
+async function seedFollowup(
+  random: () => number,
+  roundId: string,
+  workplaceId: string,
+  answers: ReturnType<typeof simulateRun>,
+) {
+  if (random() > 0.7) return; // some people skip the questionnaire
+  const band = followupBand(scoreAreas(answers));
+  const pick = <T,>(list: T[]) => list[Math.floor(random() * list.length)];
+  await prisma.feedback.create({
+    data: {
+      roundId,
+      band,
+      changeFeeling: band === "support" && random() < 0.8 ? pick(FEELINGS) : null,
+      rating: random() < 0.9 ? 3 + Math.floor(random() * 3) - (random() < 0.15 ? 1 : 0) : null,
+      comment: random() < 0.25 ? pick(COMMENTS) : null,
+    },
+  });
+  if (band === "share" && random() < 0.6) {
+    await prisma.mentorVolunteer.create({ data: { roundId, workplaceId, name: pick(MENTOR_NAMES) } });
+  }
+}
+
 async function main() {
   for (const w of WORKPLACES) {
     await prisma.workplace.upsert({ where: { code: w.code }, update: { name: w.name }, create: w });
@@ -188,6 +226,7 @@ async function main() {
   const workplaceId = Object.fromEntries((await prisma.workplace.findMany()).map((w) => [w.code, w.id]));
 
   const random = rng(42);
+  const followupRandom = rng(7); // separate stream, so the assessment data stays as before
   let people = 0;
   for (const r of ROUNDS) {
     const round = await prisma.round.create({
@@ -197,6 +236,8 @@ async function main() {
     for (const group of r.groups) {
       for (let k = 0; k < group.people; k++, i++, people++) {
         const finishedAt = momentIn(r, i);
+        const role = pickRole(random, group.workplace);
+        const answers = simulateRun(random, group.pCorrect + (random() - 0.5) * 0.3);
         await prisma.participant.create({
           data: {
             roundId: round.id,
@@ -206,14 +247,16 @@ async function main() {
             attempts: {
               create: {
                 workplaceId: workplaceId[group.workplace],
-                role: pickRole(random, group.workplace),
+                role,
                 startedAt: new Date(finishedAt.getTime() - 6 * 60_000),
                 finishedAt,
-                answers: { create: simulateRun(random, group.pCorrect + (random() - 0.5) * 0.3) },
+                followupDone: true,
+                answers: { create: answers },
               },
             },
           },
         });
+        await seedFollowup(followupRandom, round.id, workplaceId[group.workplace], answers);
       }
     }
     for (let k = 0; k < r.level0NotPassed; k++, i++, people++) {
