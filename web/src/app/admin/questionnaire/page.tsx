@@ -5,6 +5,7 @@ import { FOLLOWUP_SHARE_MIN_ADVANCED, FOLLOWUP_SUPPORT_MIN_SHARE } from "@/asses
 import { Heading, Lead } from "@/components/ui";
 import { isAdmin } from "@/lib/admin";
 import { listRounds } from "@/lib/round-results";
+import { More } from "../fold";
 import { AdminFrame, AdminLogin } from "../parts";
 import { QuestionnaireSimulator, type BandInfo } from "./simulator";
 
@@ -44,10 +45,13 @@ async function Questionnaire() {
   return (
     <AdminFrame rounds={rounds} active="questionnaire">
       <Heading>Dotazník po testu</Heading>
-      <Lead>
-        Pár nepovinných otázek hned po úkolech, než se zaměstnanec dozví výsledek. Které dostane, určuje jednoduché
-        pravidlo podle jeho úrovní. Skupinu nikdo nevidí a o ničem nerozhoduje, jen vybírá otázky.
-      </Lead>
+      <Lead>Pár nepovinných otázek hned po úkolech, než se zaměstnanec dozví výsledek.</Lead>
+      <More label="Jak se otázky vybírají">
+        <p>
+          Které dostane, určuje jednoduché pravidlo podle jeho úrovní. Skupinu nikdo nevidí a o ničem nerozhoduje, jen
+          vybírá otázky.
+        </p>
+      </More>
       <QuestionnaireSimulator bands={BANDS} />
     </AdminFrame>
   );

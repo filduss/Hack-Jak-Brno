@@ -5,10 +5,28 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatDay, formatPeriod, type RoundStatus } from "@/lib/rounds";
 
+const RECENT_ENDED = 3; // newer ended rounds stay in the list, older ones fold away
+
 export type NavRound = { id: string; name: string; status: RoundStatus; startDate: string; endDate: string };
 
 /** `active` is "overview", "stages", "questionnaire", "new" or a round id. */
 export function AdminNav({ rounds, active }: { rounds: NavRound[]; active: string }) {
+  // `rounds` is newest first: keep planned, running and the newest ended rounds; fold the rest.
+  const ended = rounds.filter((r) => r.status === "ended");
+  const olderIds = new Set(ended.slice(RECENT_ENDED).map((r) => r.id));
+  const shown = rounds.filter((r) => !olderIds.has(r.id));
+  const older = rounds.filter((r) => olderIds.has(r.id));
+  const roundItem = (r: NavRound) => (
+    <Item
+      key={r.id}
+      href={`/admin/rounds/${r.id}`}
+      current={active === r.id}
+      icon={<StatusDot status={r.status} />}
+      meta={<RoundMeta round={r} />}
+    >
+      {r.name}
+    </Item>
+  );
   return (
     <div className="flex flex-col gap-6">
       <Group id="nav-results" label="Výsledky">
@@ -30,17 +48,29 @@ export function AdminNav({ rounds, active }: { rounds: NavRound[]; active: strin
         <Item href="/admin/rounds/new" current={active === "new"} icon={ICONS.plus} accent>
           Nový průzkum
         </Item>
-        {rounds.map((r) => (
-          <Item
-            key={r.id}
-            href={`/admin/rounds/${r.id}`}
-            current={active === r.id}
-            icon={<StatusDot status={r.status} />}
-            meta={<RoundMeta round={r} />}
-          >
-            {r.name}
-          </Item>
-        ))}
+        {shown.map(roundItem)}
+        {older.length > 0 && (
+          <li>
+            <details open={older.some((r) => r.id === active)} className="group/nav">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-xl px-3 text-base text-ink-muted hover:bg-canvas [&::-webkit-details-marker]:hidden">
+                <svg
+                  aria-hidden
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="size-5 shrink-0 transition-transform group-open/nav:rotate-180"
+                >
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+                Starší průzkumy ({older.length})
+              </summary>
+              <ul className="flex flex-col gap-0.5">{older.map(roundItem)}</ul>
+            </details>
+          </li>
+        )}
         {rounds.length === 0 && <li className="px-3 py-2 text-base text-ink-muted">Zatím žádný průzkum.</li>}
       </Group>
     </div>

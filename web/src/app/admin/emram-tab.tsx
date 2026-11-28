@@ -11,45 +11,26 @@ import { gapCs, stageRuleCs } from "@/lib/emram/describe";
 import type { StageGap, summarizeReadiness, WorkplaceReadiness } from "@/lib/emram/evaluate";
 import { DIGCOMP_CITATION, DIGCOMP_URL, plansByArea, type PlanLevel, SKILLS, STEPS } from "@/lib/emram/improve";
 import { STAGES, type StageId } from "@/lib/emram/stages";
-import { DataCard, DataCards } from "./parts";
+import { FoldCard, FoldSection, More } from "./fold";
+import { countCs, DataCard, DataCards } from "./parts";
 
 type Readiness = ReturnType<typeof summarizeReadiness>;
 
 const PLAN_LEVELS: PlanLevel[] = ["basic", "intermediate", "advanced"];
-
-const SECTIONS = [
-  { id: "vysledek", label: "Výsledek" },
-  { id: "jak-vys", label: "Jak postoupit výš" },
-  { id: "pracoviste", label: "Pracoviště" },
-  { id: "zpresnit", label: "Jak zpřesnit odhad" },
-  { id: "vypocet", label: "Jak se počítá" },
-  { id: "zdroje", label: "Zdroje" },
-] as const;
 
 export function EmramTab({ readiness }: { readiness: Readiness }) {
   const { workplaces, hospital } = readiness;
   const evaluation = hospital.evaluation;
   const visible = hospital.distribution.reduce((a, b) => a + b, 0);
   const noData = workplaces.filter((w) => w.status === "no_data");
+  const okRows = workplaces.filter((w) => w.status === "ok");
+  const okCount = okRows.length;
+  const lowest = Math.min(...okRows.map((w) => w.stage));
+  const hiddenCount = hospital.hiddenWorkplaces;
 
   return (
     <>
       <GuessNotice />
-
-      <nav aria-label="Obsah stránky" className="no-print mt-6">
-        <ul className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-          {SECTIONS.map((s) => (
-            <li key={s.id} className="flex">
-              <a
-                href={`#${s.id}`}
-                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-line px-3 text-center text-base leading-tight text-ink-muted hover:border-accent hover:text-ink sm:w-auto sm:px-4"
-              >
-                {s.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
 
       <Part id="vysledek" title="Výsledek">
         {evaluation === null ? (
@@ -91,7 +72,14 @@ export function EmramTab({ readiness }: { readiness: Readiness }) {
       </Part>
 
       {evaluation !== null && (
-        <Part id="pracoviste" title="Pracoviště" intro="Nejdřív ta, kde se podpora vyplatí nejvíc.">
+        <FoldSection
+          id="pracoviste"
+          title="Pracoviště"
+          teaser={`${countCs(okCount, ["pracoviště s odhadem", "pracoviště s odhadem", "pracovišť s odhadem"])}${
+            okCount > 0 ? ` · nejnižší stupeň ${lowest}` : ""
+          }${hiddenCount > 0 ? `, ${hiddenCount} ${hiddenCount === 1 ? "skryté" : hiddenCount <= 4 ? "skrytá" : "skrytých"}` : ""}`}
+        >
+          <p className="mt-2 text-base text-ink-muted">Nejdřív ta, kde se podpora vyplatí nejvíc.</p>
           <WorkplaceStages rows={workplaces} />
           {noData.length > 0 && (
             <p className="mt-4 text-base text-ink-muted">Zatím bez odpovědí: {noData.map((w) => w.name).join(", ")}.</p>
@@ -118,79 +106,89 @@ export function EmramTab({ readiness }: { readiness: Readiness }) {
               Skrytá pracoviště (méně než {MIN_GROUP_SIZE} odpovědí): {hospital.hiddenWorkplaces}.
             </p>
           )}
-        </Part>
+        </FoldSection>
       )}
 
-      <Part
-        id="zpresnit"
-        title="Jak zpřesnit odhad"
-        intro="Čím víc a čím různorodějších odpovědí, tím blíž je odhad skutečnosti."
-      >
-        <ul className="mt-4 space-y-3 text-base">
-          <Tip title="Pozvěte všechny, nejen ty, kdo si věří.">
-            Když se zapojí hlavně zdatní, vyjde stupeň vyšší, než je skutečnost. Dejte na průzkum čas v pracovní době.
-          </Tip>
-          <Tip title="Ať z každého pracoviště odpoví aspoň 5 lidí, ideálně víc.">
-            Pod {MIN_GROUP_SIZE} odpovědí pracoviště kvůli soukromí skrýváme; s 5 lidmi posune jeden člověk výsledek o
-            20 procentních bodů.
-          </Tip>
-          <Tip title="Opakujte průzkum, třeba jednou za čtvrt roku.">
-            Jedno měření je snímek. Teprve vývoj mezi průzkumy ukáže, jestli podpora funguje.
-          </Tip>
-          <Tip title="Ověřte odhad s lidmi z provozu.">
-            Test měří jen to, co jde změřit krátkými úlohami. DigComp 3.0 upozorňuje, že hůře měřitelné dovednosti
-            nejsou méně důležité (Příloha 2, A2.2, bod 6).
-          </Tip>
-        </ul>
-      </Part>
-
-      <Part id="vypocet" title="Jak se stupeň počítá">
-        <p className="mt-4 text-base">
-          Každý odpověděl na úlohy z pěti oblastí rámce DigComp 3.0. Pro každou oblast spočítáme podíl lidí na dané
-          úrovni nebo výš. <strong>Platí vždy nejslabší oblast</strong> a stupeň se získá jen po splnění všech nižších,
-          stejně jako v modelu EMRAM.
-        </p>
-        <ol className="mt-4 divide-y divide-line rounded-3xl border border-line bg-surface">
-          {STAGES.map((s) => (
-            <li key={s.id} className="grid gap-1 px-5 py-3 text-base sm:grid-cols-[13rem_1fr] sm:gap-4">
-              <span className="font-semibold">
-                {s.id} · {s.nameCs}
-              </span>
-              <span>{stageRuleCs(s)}</span>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-3 text-sm text-ink-muted">
-          Úroveň „{AREA_LEVEL_LABEL_CS.basic}“ odpovídá úrovni Basic v DigComp 3.0, „{AREA_LEVEL_LABEL_CS.intermediate}“
-          úrovni Intermediate a „{AREA_LEVEL_LABEL_CS.advanced}“ úrovni Advanced.
-        </p>
-      </Part>
-
-      <Part id="zdroje" title="Zdroje">
-        <ul className="mt-4 space-y-3 text-base">
-          <li>
-            <p>{DIGCOMP_CITATION}</p>
-            <p className="mt-1">
-              <a href={DIGCOMP_URL} className="break-all text-accent underline underline-offset-4">
-                {DIGCOMP_URL}
-              </a>{" "}
-              <span className="text-ink-muted">· licence CC BY 4.0</span>
+      <h2 className="mt-10 text-2xl font-semibold tracking-tight">O odhadu</h2>
+      <ul className="mt-4 space-y-3">
+        <li>
+          <FoldCard id="zpresnit" title="Jak zpřesnit odhad" teaser="4 tipy pro přesnější výsledek">
+            <p className="text-base text-ink-muted">
+              Čím víc a čím různorodějších odpovědí, tím blíž je odhad skutečnosti.
             </p>
-            <p className="mt-1 text-sm text-ink-muted">
-              Úrovně (Tab. 3), předpoklady základní úrovně (kap. 2.4.2) a dovednosti v části „Jak postoupit výš“ (výroky
-              o kompetencích, kap. 3; kód CS uvádí přesný výrok). Texty jsou naše zkrácené převyprávění v češtině.
+            <ul className="mt-4 space-y-3 text-base">
+              <Tip title="Pozvěte všechny, nejen ty, kdo si věří.">
+                Když se zapojí hlavně zdatní, vyjde stupeň vyšší, než je skutečnost. Dejte na průzkum čas v pracovní
+                době.
+              </Tip>
+              <Tip title="Ať z každého pracoviště odpoví aspoň 5 lidí, ideálně víc.">
+                Pod {MIN_GROUP_SIZE} odpovědí pracoviště kvůli soukromí skrýváme; s 5 lidmi posune jeden člověk výsledek
+                o 20 procentních bodů.
+              </Tip>
+              <Tip title="Opakujte průzkum, třeba jednou za čtvrt roku.">
+                Jedno měření je snímek. Teprve vývoj mezi průzkumy ukáže, jestli podpora funguje.
+              </Tip>
+              <Tip title="Ověřte odhad s lidmi z provozu.">
+                Test měří jen to, co jde změřit krátkými úlohami. DigComp 3.0 upozorňuje, že hůře měřitelné dovednosti
+                nejsou méně důležité (Příloha 2, A2.2, bod 6).
+              </Tip>
+            </ul>
+          </FoldCard>
+        </li>
+        <li>
+          <FoldCard id="vypocet" title="Jak se stupeň počítá" teaser="Platí nejslabší oblast, stupně 0 až 7">
+            <p className="text-base">
+              Každý odpověděl na úlohy z pěti oblastí rámce DigComp 3.0. Pro každou oblast spočítáme podíl lidí na dané
+              úrovni nebo výš. <strong>Platí vždy nejslabší oblast</strong> a stupeň se získá jen po splnění všech
+              nižších, stejně jako v modelu EMRAM.
             </p>
-          </li>
-          <li>
-            <p>
-              HIMSS EMRAM (Electronic Medical Record Adoption Model): stupně 0–7, každý vyšší vyžaduje všechny nižší.
+            <ol className="mt-4 divide-y divide-line rounded-3xl border border-line bg-canvas">
+              {STAGES.map((s) => (
+                <li key={s.id} className="grid gap-1 px-5 py-3 text-base sm:grid-cols-[13rem_1fr] sm:gap-4">
+                  <span className="font-semibold">
+                    {s.id} · {s.nameCs}
+                  </span>
+                  <span>{stageRuleCs(s)}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-3 text-sm text-ink-muted">
+              Úroveň „{AREA_LEVEL_LABEL_CS.basic}“ odpovídá úrovni Basic v DigComp 3.0, „
+              {AREA_LEVEL_LABEL_CS.intermediate}“ úrovni Intermediate a „{AREA_LEVEL_LABEL_CS.advanced}“ úrovni
+              Advanced.
             </p>
-            <p className="mt-1 text-sm text-ink-muted">
-              Použito jen jako inspirace pro tvar žebříčku. EMRAM je ochranná známka HIMSS; nejde o jeho hodnocení.
-            </p>
-          </li>
-        </ul>
-      </Part>
+          </FoldCard>
+        </li>
+        <li>
+          <FoldCard id="zdroje" title="Zdroje" teaser="DigComp 3.0 a HIMSS EMRAM">
+            <ul className="space-y-3 text-base">
+              <li>
+                <p>{DIGCOMP_CITATION}</p>
+                <p className="mt-1">
+                  <a href={DIGCOMP_URL} className="break-all text-accent underline underline-offset-4">
+                    {DIGCOMP_URL}
+                  </a>{" "}
+                  <span className="text-ink-muted">· licence CC BY 4.0</span>
+                </p>
+                <p className="mt-1 text-sm text-ink-muted">
+                  Úrovně (Tab. 3), předpoklady základní úrovně (kap. 2.4.2) a dovednosti v části „Jak postoupit výš“
+                  (výroky o kompetencích, kap. 3; kód CS uvádí přesný výrok). Texty jsou naše zkrácené převyprávění v
+                  češtině.
+                </p>
+              </li>
+              <li>
+                <p>
+                  HIMSS EMRAM (Electronic Medical Record Adoption Model): stupně 0–7, každý vyšší vyžaduje všechny
+                  nižší.
+                </p>
+                <p className="mt-1 text-sm text-ink-muted">
+                  Použito jen jako inspirace pro tvar žebříčku. EMRAM je ochranná známka HIMSS; nejde o jeho hodnocení.
+                </p>
+              </li>
+            </ul>
+          </FoldCard>
+        </li>
+      </ul>
     </>
   );
 }
@@ -198,10 +196,17 @@ export function EmramTab({ readiness }: { readiness: Readiness }) {
 /** The first thing on the page: one short line saying the stage is an educated guess. */
 function GuessNotice() {
   return (
-    <p className="mt-6 rounded-2xl bg-attention-soft px-4 py-3 text-base">
-      <strong className="text-attention">Kvalifikovaný odhad, ne přesné měření.</strong> Vychází z krátkého testu a
-      hranice stupňů jsou náš návrh podle modelu EMRAM, ne hodnocení HIMSS. Slouží jen k plánování podpory.
-    </p>
+    <div className="mt-6 rounded-2xl bg-attention-soft px-4 py-3 text-base">
+      <p>
+        <strong className="text-attention">Kvalifikovaný odhad, ne přesné měření.</strong>
+      </p>
+      <More label="Proč jen odhad" className="mt-0" bodyClassName="text-ink">
+        <p>
+          Vychází z krátkého testu a hranice stupňů jsou náš návrh podle modelu EMRAM, ne hodnocení HIMSS. Slouží jen k
+          plánování podpory.
+        </p>
+      </More>
+    </div>
   );
 }
 
@@ -247,27 +252,46 @@ function ImprovePlan({ gaps }: { gaps: StageGap[] }) {
             {levels.length > 1 && <p className="text-base font-medium">Pro úroveň „{AREA_LEVEL_LABEL_CS[level]}“</p>}
             <ol className="mt-2 list-decimal space-y-2 pl-5 text-base">
               {STEPS[level].map((s) => (
-                <li key={s.textCs}>
-                  {s.textCs}
-                  <span className="block text-sm text-ink-muted">{s.sourceCs}</span>
-                </li>
+                <li key={s.textCs}>{s.textCs}</li>
               ))}
             </ol>
           </div>
         ))}
         <p className="mt-4 text-base">Kde začít a co přesně procvičit, ukazují oblasti níže, od největšího rozdílu.</p>
+        <More label="Odkud kroky pocházejí" bodyClassName="text-ink-muted">
+          {levels.map((level) => (
+            <div key={level}>
+              {levels.length > 1 && <p className="font-medium text-ink">Pro úroveň „{AREA_LEVEL_LABEL_CS[level]}“</p>}
+              <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm">
+                {STEPS[level].map((s) => (
+                  <li key={s.textCs}>{s.sourceCs}</li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </More>
       </Card>
-      <ol className="mt-4 space-y-4">
+      <ol className="mt-4 space-y-3">
         {plans.map(({ area, gaps: areaGaps, level }, i) => {
           const course = COURSES.find((c) => c.area === area);
+          const firstWithNumber = areaGaps.find((g) => g.currentPct !== null);
           return (
             <li key={area}>
-              <Card>
-                <p className="text-sm text-ink-muted">
-                  {i === 0 && plans.length > 1 ? "Začněte tady · " : ""}Oblast {area} z 5
-                </p>
-                <h3 className="mt-1 text-xl font-semibold">{areaName(area)}</h3>
-                <ul className="mt-2 space-y-1 text-base">
+              <FoldCard
+                open={i === 0}
+                title={areaName(area)}
+                teaser={`Oblast ${area} z 5${
+                  firstWithNumber ? ` · dnes ${firstWithNumber.currentPct} %, cíl ${firstWithNumber.targetPct} %` : ""
+                }`}
+                aside={
+                  i === 0 && plans.length > 1 ? (
+                    <span className="rounded-full border border-accent bg-accent-soft px-3 py-0.5 text-sm font-semibold text-accent">
+                      Začněte tady
+                    </span>
+                  ) : undefined
+                }
+              >
+                <ul className="space-y-1 text-base">
                   {areaGaps.map((g, j) => (
                     <li key={j}>
                       {g.currentPct === null ? (
@@ -283,20 +307,8 @@ function ImprovePlan({ gaps }: { gaps: StageGap[] }) {
                   ))}
                 </ul>
 
-                <h4 className="mt-5 text-base font-semibold">
-                  Co mají lidé zvládnout (DigComp 3.0, úroveň „{AREA_LEVEL_LABEL_CS[level]}“)
-                </h4>
-                <ul className="mt-2 space-y-1.5 text-base">
-                  {SKILLS[area][level].map((s) => (
-                    <li key={s.cs} className="flex gap-3">
-                      <span className="mt-0.5 shrink-0 font-mono text-sm text-ink-muted">{s.cs}</span>
-                      <span>{s.textCs}</span>
-                    </li>
-                  ))}
-                </ul>
-
                 {course && (
-                  <p className="mt-5 text-base">
+                  <p className="mt-4 text-base">
                     Kurz pro tuto oblast:{" "}
                     <Link href={`/courses/${course.slug}`} className="text-accent underline underline-offset-4">
                       {course.titleCs}
@@ -304,7 +316,22 @@ function ImprovePlan({ gaps }: { gaps: StageGap[] }) {
                     <span className="text-ink-muted">({course.minutes} minut)</span>
                   </p>
                 )}
-              </Card>
+
+                <More
+                  label={`Co mají lidé zvládnout (DigComp 3.0, úroveň „${AREA_LEVEL_LABEL_CS[level]}“)`}
+                  className="mt-3"
+                  bodyClassName="text-ink"
+                >
+                  <ul className="space-y-1.5">
+                    {SKILLS[area][level].map((s) => (
+                      <li key={s.cs} className="flex gap-3">
+                        <span className="mt-0.5 shrink-0 font-mono text-sm text-ink-muted">{s.cs}</span>
+                        <span>{s.textCs}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </More>
+              </FoldCard>
             </li>
           );
         })}

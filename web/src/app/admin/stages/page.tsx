@@ -7,6 +7,7 @@ import { MIN_GROUP_SIZE } from "@/lib/config";
 import { listRounds, roundReadiness } from "@/lib/round-results";
 import { formatPeriod } from "@/lib/rounds";
 import { EmramTab } from "../emram-tab";
+import { FoldAll } from "../fold-controls";
 import { AdminFrame, AdminLogin } from "../parts";
 
 // Readiness stages of one ENDED round. A running round never shows results (live numbers would let a
@@ -23,7 +24,17 @@ async function Stages({ searchParams }: { searchParams: Promise<{ round?: string
 
   return (
     <AdminFrame rounds={rounds} active="stages">
-      <Heading>Stupně připravenosti (odhad EMRAM)</Heading>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <Heading>Stupně připravenosti (odhad EMRAM)</Heading>
+          {round && (
+            <Lead>
+              Průzkum {round.name} · {formatPeriod(round.startDate, round.endDate)}
+            </Lead>
+          )}
+        </div>
+        {round && <FoldAll />}
+      </div>
       {!round ? (
         <Card className="mt-8">
           <p className="text-lg">Stupně se tu ukážou, až skončí první průzkum.</p>
@@ -31,9 +42,6 @@ async function Stages({ searchParams }: { searchParams: Promise<{ round?: string
         </Card>
       ) : (
         <>
-          <Lead>
-            Průzkum {round.name} · {formatPeriod(round.startDate, round.endDate)}
-          </Lead>
           {ended.length > 1 && (
             <nav aria-label="Průzkum" className="no-print mt-4 flex flex-wrap gap-2">
               {ended.map((r) => (

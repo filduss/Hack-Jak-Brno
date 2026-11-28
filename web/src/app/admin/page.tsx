@@ -10,6 +10,7 @@ import { formatDay, formatPeriod } from "@/lib/rounds";
 import {
   AdminFrame,
   AdminLogin,
+  AreaMeters,
   areaRows,
   DataCard,
   DataCards,
@@ -18,6 +19,7 @@ import {
   Stat,
   StatRow,
 } from "./parts";
+import { More } from "./fold";
 import { TrendChart } from "./trend-chart";
 
 // Admin overview: how results change across ended survey rounds. Aggregates only, never a person (P9).
@@ -45,7 +47,8 @@ async function Overview() {
   return (
     <AdminFrame rounds={rounds} active="overview">
       <Heading>Přehled</Heading>
-      <Lead>Jak se mění digitální dovednosti mezi průzkumy. Jen souhrny, nikdy výsledky jednotlivců.</Lead>
+      <Lead>Vývoj digitálních dovedností mezi průzkumy.</Lead>
+      <p className="mt-2 text-base text-ink-muted">Jen souhrny, nikdy výsledky jednotlivců.</p>
 
       {rounds.length === 0 ? (
         <Card className="mt-10">
@@ -96,41 +99,34 @@ async function Overview() {
               </p>
             </Card>
           ) : (
-            <Section
-              title="Kolik lidí potřebuje podporu"
-              intro={`${NEED_SUPPORT_EXPLAINED} Nejnovější průzkum je zvýrazněný.`}
-            >
-              <ul className="mt-6 grid gap-4 md:grid-cols-2">
-                {AREAS.map((a) => {
-                  const latest = trend.at(-1)!.summary.needSupportPct[a.id];
-                  const before = trend.at(-2)?.summary.needSupportPct[a.id];
-                  return (
+            <>
+              <Section
+                title="Kolik lidí potřebuje podporu"
+                intro={`Nejnovější průzkum: ${trend.at(-1)!.name}.`}
+                help={NEED_SUPPORT_EXPLAINED}
+              >
+                <AreaMeters now={trend.at(-1)!.summary.needSupportPct} before={trend.at(-2)?.summary.needSupportPct} />
+              </Section>
+
+              <More label="Vývoj v grafech" className="mt-6" bodyClassName="text-ink">
+                <p className="text-ink-muted">Nejnovější průzkum je zvýrazněný.</p>
+                <ul className="grid gap-4 md:grid-cols-2">
+                  {AREAS.map((a) => (
                     <li key={a.id} className="rounded-3xl border border-line bg-surface px-6 pt-5 pb-6">
-                      <h3 className="text-lg font-semibold">{a.nameCs}</h3>
-                      <p className="mt-1">
-                        <span className="text-3xl font-semibold tracking-tight">
-                          {latest === undefined ? "–" : `${latest} %`}
-                        </span>
-                        {before !== undefined && (
-                          <span className="ml-2 text-base text-ink-muted">minule {before} %</span>
-                        )}
-                      </p>
+                      <h3 className="text-lg font-semibold text-ink">{a.nameCs}</h3>
                       <TrendChart
                         area={a.nameCs}
                         points={trend.map((r) => ({ label: r.name, value: r.summary.needSupportPct[a.id] }))}
                       />
                     </li>
-                  );
-                })}
-              </ul>
+                  ))}
+                </ul>
+              </More>
 
-              <details className="mt-6">
-                <summary className="inline-flex min-h-11 cursor-pointer items-center text-base font-medium text-accent">
-                  Zobrazit čísla v tabulce
-                </summary>
+              <More label="Čísla v tabulce" className="mt-2" bodyClassName="text-ink">
                 <TrendTable rows={endedRows} />
-              </details>
-            </Section>
+              </More>
+            </>
           )}
         </>
       )}

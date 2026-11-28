@@ -18,6 +18,8 @@ export function QuestionnaireSimulator({ bands }: { bands: BandInfo[] }) {
   const [run, setRun] = useState(0); // bumping it restarts the form from the first question
   const [done, setDone] = useState<SimulatedAnswers | null>(null);
 
+  const selectedBand = bands.find((b) => b.band === band) ?? bands[0];
+
   function start(b: FollowupBand) {
     setBand(b);
     setDone(null);
@@ -53,17 +55,18 @@ export function QuestionnaireSimulator({ bands }: { bands: BandInfo[] }) {
                   {b.name}
                 </span>
                 <span className="mt-2 text-base text-ink-muted">{b.rule}</span>
-                <ol className="mt-3 grid gap-1 text-base">
-                  {b.questions.map((q, i) => (
-                    <li key={q}>
-                      {i + 1}. {q}
-                    </li>
-                  ))}
-                </ol>
               </label>
             );
           })}
         </div>
+        <h3 className="mt-6 text-lg font-semibold">Otázky pro skupinu „{selectedBand.name}“</h3>
+        <ol className="mt-2 grid gap-1 text-base">
+          {selectedBand.questions.map((q, i) => (
+            <li key={q}>
+              {i + 1}. {q}
+            </li>
+          ))}
+        </ol>
       </fieldset>
 
       <section aria-labelledby="sim-heading" className="mt-10">
@@ -98,7 +101,15 @@ export function QuestionnaireSimulator({ bands }: { bands: BandInfo[] }) {
 }
 
 /** What the live form would have stored for these answers, mirroring submitFollowup. */
-function Summary({ band, answers, onRestart }: { band: FollowupBand; answers: SimulatedAnswers; onRestart: () => void }) {
+function Summary({
+  band,
+  answers,
+  onRestart,
+}: {
+  band: FollowupBand;
+  answers: SimulatedAnswers;
+  onRestart: () => void;
+}) {
   const input = parseFollowupInput(answers);
   const feedback = hasFeedback(input);
   const mentor = band === "share" && input.mentorConsent ? input.mentorName : null;
@@ -108,15 +119,19 @@ function Summary({ band, answers, onRestart }: { band: FollowupBand; answers: Si
   return (
     <div role="status">
       <h2 className="text-[2rem] leading-tight font-semibold tracking-tight">Konec dotazníku</h2>
-      <p className="mt-3 text-lg text-ink-muted">
-        Teď by následovaly výsledky. V ostrém provozu by se uložilo tohle:
-      </p>
+      <p className="mt-3 text-lg text-ink-muted">Teď by následovaly výsledky. V ostrém provozu by se uložilo tohle:</p>
 
       <SummaryBlock title="Zpětná vazba" note="Bez vazby na osobu, její výsledky, pracoviště i čas.">
         {feedback ? (
           <dl className="grid gap-2">
-            <Row label="Postoj k novému systému" value={band === "support" ? (feeling ?? "bez odpovědi") : "neptali jsme se"} />
-            <Row label="Hodnocení" value={input.rating ? `${input.rating} z 5 · ${RATING_LABEL[input.rating]}` : "přeskočeno"} />
+            <Row
+              label="Postoj k novému systému"
+              value={band === "support" ? (feeling ?? "bez odpovědi") : "neptali jsme se"}
+            />
+            <Row
+              label="Hodnocení"
+              value={input.rating ? `${input.rating} z 5 · ${RATING_LABEL[input.rating]}` : "přeskočeno"}
+            />
             <Row label="Vzkaz" value={input.comment ?? "bez vzkazu"} />
           </dl>
         ) : (

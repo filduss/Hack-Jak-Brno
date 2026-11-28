@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { AREAS } from "@/assessment/areas";
 import { Card, Heading, Lead } from "@/components/ui";
 import { isAdmin } from "@/lib/admin";
 import { MIN_GROUP_SIZE } from "@/lib/config";
@@ -10,14 +11,16 @@ import { completedCount, listRounds, roundResults, roundSummary, type RoundRow }
 import { formatDay, formatPeriod, lastDay, STATUS_LABEL_CS, type RoundStatus } from "@/lib/rounds";
 import { deleteRound, endRound } from "../../actions";
 import { ConfirmAction } from "../../forms";
+import { FoldAll } from "../../fold-controls";
+import { FoldSection, More } from "../../fold";
 import { FocusSection } from "../../focus-parts";
 import { FollowupResults } from "../../followup-parts";
 import {
   AdminFrame,
   AdminLogin,
   AreaMeters,
+  countCs,
   NEED_SUPPORT_EXPLAINED,
-  Section,
   Stat,
   StatRow,
   WorkplaceTable,
@@ -51,12 +54,15 @@ async function RoundTab({ params }: { params: Promise<{ id: string }> }) {
             {round.endedAt && ` · ukončen ručně ${formatDay(lastDay(round))}`}
           </Lead>
         </div>
-        <Link
-          href={`/admin/rounds/${round.id}/edit`}
-          className="inline-flex min-h-11 items-center rounded-xl px-3 text-base font-medium text-accent hover:bg-accent-soft print:hidden"
-        >
-          Upravit
-        </Link>
+        <div className="flex items-center gap-1">
+          <Link
+            href={`/admin/rounds/${round.id}/edit`}
+            className="inline-flex min-h-11 items-center rounded-xl px-3 text-base font-medium text-accent hover:bg-accent-soft print:hidden"
+          >
+            Upravit
+          </Link>
+          {round.status === "ended" && <FoldAll />}
+        </div>
       </div>
 
       {round.status !== "ended" ? (
@@ -132,6 +138,20 @@ async function EndedResults({ round, older }: { round: Round; older: Round[] }) 
     }
   }
 
+  // Teaser of "Oblasti": the area that needs the most support (ties: the first in AREAS).
+  let top = AREAS[0].id;
+  for (const a of AREAS) {
+    if ((results.summary.needSupportPct[a.id] ?? -1) > (results.summary.needSupportPct[top] ?? -1)) top = a.id;
+  }
+  const topPct = results.summary.needSupportPct[top];
+  const strongest =
+    topPct === undefined
+      ? undefined
+      : `Nejvíc podpory potřebuje ${AREAS.find((a) => a.id === top)!.nameCs} (${topPct} %)`;
+  // Teaser of "Pracoviště": counts of workplaces, never of people.
+  const shown = results.workplaces.filter((w) => w.respondents !== 0 && !w.suppressed).length;
+  const hidden = results.workplaces.filter((w) => w.suppressed).length;
+
   return (
     <>
       <StatRow>
@@ -153,19 +173,31 @@ async function EndedResults({ round, older }: { round: Round; older: Round[] }) 
         })}
       />
 
-      <Section
-        title="Oblasti"
-        intro={`${NEED_SUPPORT_EXPLAINED}${before ? ` „Minule“ je průzkum ${before.name}.` : ""}`}
-      >
+      <FoldSection id="oblasti" title="Oblasti" teaser={strongest}>
+        <More bodyClassName="text-ink-muted">
+          <p>
+            {NEED_SUPPORT_EXPLAINED}
+            {before ? ` „Minule“ je průzkum ${before.name}.` : ""}
+          </p>
+        </More>
         <AreaMeters now={results.summary.needSupportPct} before={before?.summary.needSupportPct} />
-      </Section>
+      </FoldSection>
 
-      <Section
+      <FoldSection
+        id="pracoviste"
         title="Pracoviště"
-        intro={`Stejný podíl po pracovištích. Pracoviště s méně než ${MIN_GROUP_SIZE} odpověďmi skrýváme kvůli ochraně soukromí.`}
+        teaser={`${countCs(shown, ["pracoviště s výsledky", "pracoviště s výsledky", "pracovišť s výsledky"])}${
+          hidden > 0 ? `, ${hidden} ${hidden === 1 ? "skryté" : hidden <= 4 ? "skrytá" : "skrytých"}` : ""
+        }`}
       >
+        <More>
+          <p>
+            Stejný podíl po pracovištích. Pracoviště s méně než {MIN_GROUP_SIZE} odpověďmi skrýváme kvůli ochraně
+            soukromí.
+          </p>
+        </More>
         <WorkplaceTable rows={results.workplaces} />
-      </Section>
+      </FoldSection>
 
       <Link
         href={`/admin/stages?round=${round.id}`}

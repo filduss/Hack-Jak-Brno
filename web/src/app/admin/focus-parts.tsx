@@ -11,7 +11,8 @@ import {
   type Focus,
   type FocusPoint,
 } from "@/lib/focus";
-import { Section } from "./parts";
+import { FoldCard, More } from "./fold";
+import { countCs, Section } from "./parts";
 
 /** Management sees all position groups at once, so the one role-worded task gets a neutral label. */
 function taskLabel(taskId: string): string {
@@ -20,13 +21,24 @@ function taskLabel(taskId: string): string {
   return TASK_INFO[taskId]?.situationCs("nonmedical") ?? taskId;
 }
 
-/** Detailed cards shown open; the rest are one click away, so the order stays the message. */
-const EXPANDED = 3;
-
 export function FocusSection({ focus }: { focus: Focus }) {
   const high = focus.points.filter((p) => p.priority === "high").map((p) => p.nameCs);
   return (
-    <Section title="Na co se zaměřit" intro={TARGET_LEVEL_CS}>
+    <Section
+      title="Na co se zaměřit"
+      intro="Cíl pro běžnou práci v novém NIS je úroveň Středně pokročilá."
+      help={
+        <>
+          <p>{TARGET_LEVEL_CS}</p>
+          <p>
+            Jak vznikají: oblast je hlavní prioritou, když podporu potřebuje aspoň {FOCUS_HIGH_PCT} % lidí, doporučená
+            od {FOCUS_MEDIUM_PCT} %. Pracoviště a úkoly se jmenují jen ze skupin od {MIN_GROUP_SIZE} lidí. Doporučení se
+            týkají skupin, ne jednotlivců, a nic nepřidělují automaticky. Cíle citují rámec DigComp 3.0 (Evropská
+            komise, JRC 2025), který je nepovinný a má se přizpůsobit místním potřebám (kap. 1.6).
+          </p>
+        </>
+      }
+    >
       <p className="mt-4 rounded-2xl bg-accent-soft px-5 py-4 text-lg">
         {high.length > 0 ? (
           <>
@@ -44,44 +56,25 @@ export function FocusSection({ focus }: { focus: Focus }) {
 
       {focus.prerequisites > 0 && <PrerequisitesCard count={focus.prerequisites} />}
 
-      <ol className="mt-6 space-y-6">
-        {focus.points.slice(0, EXPANDED).map((p, i) => (
-          <FocusCard key={p.area} point={p} order={i + 1} />
+      <ol className="mt-6 space-y-3">
+        {focus.points.map((p, i) => (
+          <li key={p.area}>
+            <FocusCard point={p} order={i + 1} open={i === 0} />
+          </li>
         ))}
       </ol>
-      {focus.points.length > EXPANDED && (
-        <details className="mt-6">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center text-base font-medium text-accent">
-            Další oblasti ({focus.points.length - EXPANDED}):{" "}
-            {focus.points
-              .slice(EXPANDED)
-              .map((p) => p.nameCs)
-              .join(", ")}
-          </summary>
-          <ol start={EXPANDED + 1} className="mt-4 space-y-6">
-            {focus.points.slice(EXPANDED).map((p, i) => (
-              <FocusCard key={p.area} point={p} order={EXPANDED + i + 1} />
-            ))}
-          </ol>
-        </details>
-      )}
 
       {focus.strengths.length > 0 && (
-        <div className="mt-6 rounded-3xl border border-line bg-surface px-6 py-5">
-          <h3 className="text-lg font-semibold">Na čem stavět</h3>
-          <p className="mt-1 text-base">
-            {focus.strengths.map((s) => `${s.nameCs} (${s.pct} % potřebuje podporu)`).join(", ")}.
+        <div className="mt-6 rounded-3xl border border-line bg-surface px-6 py-4">
+          <p className="text-base">
+            <span className="font-semibold">Na čem stavět: </span>
+            {focus.strengths.map((s) => `${s.nameCs} (${s.pct} %)`).join(", ")}.
           </p>
-          <p className="mt-2 text-base text-ink-muted">{STRENGTH_NOTE_CS}</p>
+          <More label="Co s tím" className="mt-1">
+            <p>{STRENGTH_NOTE_CS}</p>
+          </More>
         </div>
       )}
-
-      <p className="mt-6 text-sm text-ink-muted">
-        Jak vznikají: oblast je hlavní prioritou, když podporu potřebuje aspoň {FOCUS_HIGH_PCT} % lidí, doporučená od{" "}
-        {FOCUS_MEDIUM_PCT} %. Pracoviště a úkoly se jmenují jen ze skupin od {MIN_GROUP_SIZE} lidí. Doporučení se týkají
-        skupin, ne jednotlivců, a nic nepřidělují automaticky. Cíle citují rámec DigComp 3.0 (Evropská komise, JRC
-        2025), který je nepovinný a má se přizpůsobit místním potřebám (kap. 1.6).
-      </p>
     </Section>
   );
 }
@@ -98,21 +91,20 @@ function PriorityChip({ priority }: { priority: FocusPoint["priority"] }) {
   );
 }
 
-function FocusCard({ point: p, order }: { point: FocusPoint; order: number }) {
+function FocusCard({ point: p, order, open }: { point: FocusPoint; order: number; open: boolean }) {
   return (
-    <li className="rounded-3xl border border-line bg-surface px-5 py-5 break-inside-avoid sm:px-6 sm:py-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h3 className="text-xl font-semibold">
+    <FoldCard
+      open={open}
+      title={
+        <>
           <span className="text-ink-muted">{order}. </span>
           {p.nameCs}
-        </h3>
-        <PriorityChip priority={p.priority} />
-      </div>
-      <p className="mt-2">
-        <span className="text-3xl font-semibold tracking-tight tabular-nums">{p.pct} %</span>
-        <span className="ml-2 text-base text-ink-muted">lidí potřebuje podporu</span>
-      </p>
-      <p className="mt-2 text-base text-ink-muted">{p.guide.whyCs}</p>
+        </>
+      }
+      teaser={`${p.pct} % lidí potřebuje podporu`}
+      aside={<PriorityChip priority={p.priority} />}
+    >
+      <p className="text-base text-ink-muted">{p.guide.whyCs}</p>
 
       <ul className="mt-4 space-y-1.5 text-base">
         {p.trend && (
@@ -138,42 +130,37 @@ function FocusCard({ point: p, order }: { point: FocusPoint; order: number }) {
         )}
       </ul>
 
-      <div className="mt-5 grid gap-5 md:grid-cols-2">
-        <div>
-          <h4 className="text-base font-semibold">Co má zvládat (DigComp 3.0)</h4>
-          <ul className="mt-2 space-y-2 text-base">
-            {p.guide.targets.map((t) => (
-              <li key={t.ref}>
-                <span className="mr-2 rounded-md bg-canvas px-1.5 py-0.5 font-mono text-sm text-ink-muted">
-                  {t.ref}
-                </span>
-                {t.textCs}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h4 className="text-base font-semibold">Co udělat</h4>
-          <ol className="mt-2 list-decimal space-y-2 pl-5 text-base">
-            {p.guide.actionsCs.map((a) => (
-              <li key={a}>{a}</li>
-            ))}
-            {p.course && (
-              <li>
-                Nabídnout kurz{" "}
-                <Link
-                  href={`/courses/${p.course.slug}`}
-                  className="font-medium text-accent underline underline-offset-4"
-                >
-                  {p.course.titleCs}
-                </Link>
-                . V Myšce ho dostane doporučený každý, komu v této oblasti pomůže.
-              </li>
-            )}
-          </ol>
-        </div>
-      </div>
-    </li>
+      <h4 className="mt-5 text-base font-semibold">Co udělat</h4>
+      <ol className="mt-2 list-decimal space-y-2 pl-5 text-base">
+        {p.guide.actionsCs.map((a) => (
+          <li key={a}>{a}</li>
+        ))}
+        {p.course && (
+          <li>
+            Nabídnout kurz{" "}
+            <Link href={`/courses/${p.course.slug}`} className="font-medium text-accent underline underline-offset-4">
+              {p.course.titleCs}
+            </Link>
+            . V Myšce ho dostane doporučený každý, komu v této oblasti pomůže.
+          </li>
+        )}
+      </ol>
+
+      <More
+        label={`Co má zvládat podle DigComp 3.0 (${p.guide.targets.length})`}
+        className="mt-3"
+        bodyClassName="text-ink"
+      >
+        <ul className="space-y-2">
+          {p.guide.targets.map((t) => (
+            <li key={t.ref}>
+              <span className="mr-2 rounded-md bg-canvas px-1.5 py-0.5 font-mono text-sm text-ink-muted">{t.ref}</span>
+              {t.textCs}
+            </li>
+          ))}
+        </ul>
+      </More>
+    </FoldCard>
   );
 }
 
@@ -182,19 +169,21 @@ function PrerequisitesCard({ count }: { count: number }) {
     <div className="mt-6 rounded-3xl border border-attention bg-attention-soft px-5 py-5 break-inside-avoid sm:px-6">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h3 className="text-lg font-semibold text-ink">Nejdřív základy: osobní úvod k počítači</h3>
-        <span className="text-base font-semibold text-attention">
-          {count === 1 ? "1 člověk" : count <= 4 ? `${count} lidé` : `${count} lidí`}
-        </span>
+        <span className="text-base font-semibold text-attention">{countCs(count, ["člověk", "lidé", "lidí"])}</span>
       </div>
       <p className="mt-2 text-base text-ink">
-        Neprošli úvodním vyzkoušením s myší, takže se k úlohám nedostali a podíly výše o nich nic neříkají.{" "}
-        {PREREQUISITES.textCs} <span className="text-ink-muted">({PREREQUISITES.ref})</span>
+        Neprošli úvodním vyzkoušením s myší, takže se k úlohám nedostali a podíly výše o nich nic neříkají.
       </p>
-      <ul className="mt-3 list-disc space-y-1 pl-5 text-base text-ink">
-        {PREREQUISITES.actionsCs.map((a) => (
-          <li key={a}>{a}</li>
-        ))}
-      </ul>
+      <More label="Co udělat" bodyClassName="text-ink">
+        <p>
+          {PREREQUISITES.textCs} <span className="text-ink-muted">({PREREQUISITES.ref})</span>
+        </p>
+        <ul className="list-disc space-y-1 pl-5">
+          {PREREQUISITES.actionsCs.map((a) => (
+            <li key={a}>{a}</li>
+          ))}
+        </ul>
+      </More>
     </div>
   );
 }

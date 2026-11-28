@@ -8,11 +8,18 @@ import type { NeedSupport, WorkplaceSummary } from "@/lib/aggregate";
 import { MIN_GROUP_SIZE } from "@/lib/config";
 import { adminLogout } from "./actions";
 import { AdminNav, type NavRound } from "./admin-nav";
+import { More } from "./fold";
+import { PrintUnfold } from "./fold-controls";
 import { LoginForm } from "./forms";
 import { MobileMenu } from "./mobile-menu";
 
 export const NEED_SUPPORT_EXPLAINED =
   "Podíl lidí, kterým v oblasti pomůže kurz nebo podpora (úroveň Základní nebo Začínáte). Čím méně, tím lépe.";
+
+/** Czech plural for a count: countCs(3, ["člověk", "lidé", "lidí"]) is "3 lidé". */
+export function countCs(n: number, [one, few, many]: [string, string, string]) {
+  return `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
+}
 
 export function AdminLogin() {
   return (
@@ -66,6 +73,7 @@ export function AdminFrame({ rounds, active, children }: { rounds: NavRound[]; a
         <AdminNav rounds={rounds} active={active} />
       </MobileMenu>
       <div className="flex min-w-0 flex-1 flex-col">
+        <PrintUnfold />
         <Screen wide>{children}</Screen>
       </div>
     </div>
@@ -73,24 +81,36 @@ export function AdminFrame({ rounds, active, children }: { rounds: NavRound[]; a
 }
 
 export function StatRow({ children }: { children: ReactNode }) {
-  return <dl className="mt-8 grid gap-3 sm:grid-cols-2">{children}</dl>;
+  return <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{children}</dl>;
 }
 
 export function Stat({ label, value, note }: { label: string; value: number | string; note?: string }) {
   return (
-    <div className="rounded-3xl border border-line bg-surface px-5 py-4">
+    <div className="rounded-3xl border border-line bg-surface px-5 py-3">
       <dt className="text-base text-ink-muted">{label}</dt>
-      <dd className="mt-1 text-4xl font-semibold tracking-tight">{value}</dd>
+      <dd className="mt-1 text-3xl font-semibold tracking-tight">{value}</dd>
       {note && <dd className="mt-1 text-sm text-ink-muted">{note}</dd>}
     </div>
   );
 }
 
-export function Section({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
+/** An intro is one short sentence; anything longer goes into `help` ("Co to znamená?"). */
+export function Section({
+  title,
+  intro,
+  help,
+  children,
+}: {
+  title: string;
+  intro?: string;
+  help?: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <section className="mt-12">
+    <section className="mt-10">
       <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
       {intro && <p className="mt-2 text-base text-ink-muted">{intro}</p>}
+      {help && <More>{help}</More>}
       {children}
     </section>
   );

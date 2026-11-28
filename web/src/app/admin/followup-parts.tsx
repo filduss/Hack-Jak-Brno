@@ -6,7 +6,8 @@ import type { ChangeFeeling } from "@/lib/followup-input";
 import { roundFeedback, roundMentors } from "@/lib/round-results";
 import { removeMentor } from "./actions";
 import { ConfirmAction } from "./forms";
-import { Section, Stat, StatRow } from "./parts";
+import { FoldSection, More } from "./fold";
+import { countCs, Stat, StatRow } from "./parts";
 
 const FEELING_LABEL: Record<ChangeFeeling, string> = {
   looking_forward: "Těší se",
@@ -33,11 +34,30 @@ function ShareRow({ label, count, total }: { label: string; count: number; total
   );
 }
 
+const SHOWN_COMMENTS = 3;
+
 export async function FollowupResults({ roundId }: { roundId: string }) {
   const [feedback, mentors] = await Promise.all([roundFeedback(roundId), roundMentors(roundId)]);
+  // Never the real count while suppressed: a small number would single people out.
+  const feedbackTeaser = feedback.suppressed
+    ? `Méně než ${MIN_GROUP_SIZE} odpovědí, skryto`
+    : `${countCs(feedback.responses, ["dotazník", "dotazníky", "dotazníků"])}${
+        feedback.ratings ? ` · průměr ${feedback.ratings.average.toLocaleString("cs")} z 5` : ""
+      }`;
+  const comments = feedback.suppressed ? [] : feedback.comments;
+  const firstComments = comments.slice(0, SHOWN_COMMENTS);
+  const moreComments = comments.slice(SHOWN_COMMENTS);
+  const commentCard = (c: string, i: number) => (
+    <li key={i} className="rounded-2xl border border-line bg-surface px-5 py-4 text-base whitespace-pre-line text-ink">
+      {c}
+    </li>
+  );
   return (
     <>
-      <Section title="Zpětná vazba k posouzení" intro="Z krátkého nepovinného dotazníku na konci. Odpovědi nejsou propojené s výsledky ani s pracovištěm.">
+      <FoldSection id="zpetna-vazba" title="Zpětná vazba k posouzení" teaser={feedbackTeaser}>
+        <p className="mt-2 text-base text-ink-muted">
+          Z krátkého nepovinného dotazníku na konci. Odpovědi nejsou propojené s výsledky ani s pracovištěm.
+        </p>
         {feedback.suppressed ? (
           <Card className="mt-6">
             <p className="text-lg">Dotazník vyplnilo méně než {MIN_GROUP_SIZE} lidí.</p>
@@ -50,54 +70,82 @@ export async function FollowupResults({ roundId }: { roundId: string }) {
               <Stat
                 label="Průměrné hodnocení"
                 value={feedback.ratings ? `${feedback.ratings.average.toLocaleString("cs")} z 5` : "–"}
-                note={feedback.ratings ? `${feedback.ratings.count} hodnocení hvězdičkami` : `méně než ${MIN_GROUP_SIZE} hodnocení`}
+                note={
+                  feedback.ratings
+                    ? `${feedback.ratings.count} hodnocení hvězdičkami`
+                    : `méně než ${MIN_GROUP_SIZE} hodnocení`
+                }
               />
             </StatRow>
 
             {feedback.ratings && (
-              <ul className="mt-6 divide-y divide-line rounded-3xl border border-line bg-surface" aria-label="Hodnocení hvězdičkami">
+              <ul
+                className="mt-6 divide-y divide-line rounded-3xl border border-line bg-surface"
+                aria-label="Hodnocení hvězdičkami"
+              >
                 {([5, 4, 3, 2, 1] as const).map((n) => (
-                  <ShareRow key={n} label={`${n} z 5`} count={feedback.ratings!.perStar[n]} total={feedback.ratings!.count} />
+                  <ShareRow
+                    key={n}
+                    label={`${n} z 5`}
+                    count={feedback.ratings!.perStar[n]}
+                    total={feedback.ratings!.count}
+                  />
                 ))}
               </ul>
             )}
 
-            <h3 className="mt-10 text-xl font-semibold">Jak vidí nový systém ti, komu by pomohla podpora</h3>
-            <p className="mt-1 text-base text-ink-muted">
-              Ptáme se jen lidí, kterým úlohy šly hůř, a jen na to, co sami odpoví. Odpověď je nepovinná.
-            </p>
+            <h3 className="mt-8 text-xl font-semibold">Jak vidí nový systém ti, komu by pomohla podpora</h3>
+            <More>
+              <p>Ptáme se jen lidí, kterým úlohy šly hůř, a jen na to, co sami odpoví. Odpověď je nepovinná.</p>
+            </More>
             {feedback.feelings ? (
-              <ul className="mt-4 divide-y divide-line rounded-3xl border border-line bg-surface">
+              <ul className="mt-3 divide-y divide-line rounded-3xl border border-line bg-surface">
                 {(Object.keys(FEELING_LABEL) as ChangeFeeling[]).map((f) => (
-                  <ShareRow key={f} label={FEELING_LABEL[f]} count={feedback.feelings!.per[f]} total={feedback.feelings!.count} />
+                  <ShareRow
+                    key={f}
+                    label={FEELING_LABEL[f]}
+                    count={feedback.feelings!.per[f]}
+                    total={feedback.feelings!.count}
+                  />
                 ))}
               </ul>
             ) : (
-              <p className="mt-4 text-base">Odpovědělo méně než {MIN_GROUP_SIZE} lidí, proto je neukazujeme.</p>
+              <p className="mt-3 text-base">Odpovědělo méně než {MIN_GROUP_SIZE} lidí, proto je neukazujeme.</p>
             )}
 
-            <h3 className="mt-10 text-xl font-semibold">Vzkazy</h3>
+            <h3 className="mt-8 text-xl font-semibold">Vzkazy</h3>
             {feedback.comments.length > 0 ? (
-              <ul className="mt-4 space-y-3">
-                {feedback.comments.map((c, i) => (
-                  <li key={i} className="rounded-2xl border border-line bg-surface px-5 py-4 text-base whitespace-pre-line">
-                    {c}
-                  </li>
-                ))}
-              </ul>
+              <>
+                <ul className="mt-4 space-y-3">{firstComments.map(commentCard)}</ul>
+                {moreComments.length > 0 && (
+                  <More label={`Další vzkazy (${moreComments.length})`} bodyClassName="text-ink">
+                    <ul className="space-y-3">{moreComments.map(commentCard)}</ul>
+                  </More>
+                )}
+              </>
             ) : (
               <p className="mt-4 text-base text-ink-muted">Nikdo nic nenapsal.</p>
             )}
           </>
         )}
-      </Section>
+      </FoldSection>
 
-      <Section
+      <FoldSection
+        id="mentori"
         title="Zájemci o roli IT mentora"
-        intro="Lidé, kteří se sami přihlásili, že chtějí kolegům pomáhat s novým systémem. Jméno a případně kontakt zadali dobrovolně se souhlasem a není propojené s jejich výsledky. Když někdo souhlas odvolá, odeberte ho."
+        teaser={mentors.length > 0 ? countCs(mentors.length, ["člověk", "lidé", "lidí"]) : "Nikdo se nepřihlásil"}
       >
+        <p className="mt-2 text-base text-ink-muted">
+          Lidé, kteří se sami přihlásili, že chtějí kolegům pomáhat s novým systémem.
+        </p>
+        <More>
+          <p>
+            Jméno a případně kontakt zadali dobrovolně se souhlasem a není propojené s jejich výsledky. Když někdo
+            souhlas odvolá, odeberte ho.
+          </p>
+        </More>
         {mentors.length > 0 ? (
-          <ul className="mt-6 divide-y divide-line rounded-3xl border border-line bg-surface">
+          <ul className="mt-4 divide-y divide-line rounded-3xl border border-line bg-surface">
             {mentors.map((m) => (
               <li key={m.id} className="flex flex-col gap-3 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <span>
@@ -123,9 +171,9 @@ export async function FollowupResults({ roundId }: { roundId: string }) {
             ))}
           </ul>
         ) : (
-          <p className="mt-6 text-base text-ink-muted">V tomto průzkumu se nikdo nepřihlásil.</p>
+          <p className="mt-4 text-base text-ink-muted">V tomto průzkumu se nikdo nepřihlásil.</p>
         )}
-      </Section>
+      </FoldSection>
     </>
   );
 }
