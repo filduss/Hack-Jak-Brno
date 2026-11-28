@@ -12,7 +12,9 @@ export const definition: TestDefinition = {
   id: "A1-L2-search-guideline",
   area: 1,
   level: 2,
-  competences: [{ id: "1.1", refs: ["CS1.1.06", "CS1.1.08", "LO1.1.11", "LO1.1.12"] }],
+  competences: [
+    { id: "1.1", refs: ["CS1.1.06", "CS1.1.08", "LO1.1.11", "LO1.1.12"] },
+  ],
   ksa: ["skill"],
   aiLabel: "none",
   title: "Filter a file list by type",

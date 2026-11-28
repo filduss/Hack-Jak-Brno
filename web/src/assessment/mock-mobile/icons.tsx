@@ -31,6 +31,9 @@ export const CloseIcon = ({ className }: { className?: string }) => (
 export const SearchIcon = ({ className }: { className?: string }) => (
   <Svg className={className}><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></Svg>
 );
+export const FilterIcon = ({ className }: { className?: string }) => (
+  <Svg className={className}><path d="M3 5h18l-7 8.5V19l-4 2v-7.5L3 5z" /></Svg>
+);
 export const AttachIcon = ({ className }: { className?: string }) => (
   <Svg className={className}><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" /></Svg>
 );

@@ -1,15 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
-import { SearchIcon } from "../../mock-mobile";
+import { FilterIcon, SearchIcon } from "../../mock-mobile";
 import { FileKindBadge, Screen, Window } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import {
   initialState,
+  isKind,
   KIND_BADGE,
   KIND_ONE,
   KIND_PLURAL,
   score,
   visibleFiles,
+  type Distractor,
   type Kind,
   type State,
 } from "./score";
@@ -23,6 +25,8 @@ export default function Component({
 }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [query, setQuery] = useState(""); // typing is allowed; the list only changes through the filter
 
   useEffect(() => {
     report(score(state, v));
@@ -33,10 +37,10 @@ export default function Component({
     setState({ picked: k });
     window.setTimeout(complete, 500); // let the list visibly filter first
   };
-  // Pointer click or typing counts; tabbing past the field with the keyboard does not.
-  const pickSearch = () => {
+  // The search button and the window buttons end the try (the task is the filter).
+  const pickDistractor = (d: Distractor) => {
     if (disabled || state.picked) return;
-    setState({ picked: "search" });
+    setState({ picked: d });
     complete();
   };
 
@@ -56,48 +60,78 @@ export default function Component({
         y={30}
         width={840}
         height={500}
+        onMinimize={() => pickDistractor("minimize")}
+        onMaximize={() => pickDistractor("maximize")}
+        onClose={() => pickDistractor("close")}
       >
         <div className="space-y-4 p-5">
-          <div className="relative">
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-slate-500" />
-            <input
-              type="search"
-              aria-label="Hledat soubor"
-              placeholder="Hledat soubor…"
-              value=""
-              disabled={disabled}
-              onClick={pickSearch}
-              onChange={pickSearch}
-              className="h-11 w-full rounded-lg border border-slate-300 bg-white pr-3.5 pl-11 text-base shadow-2xs focus:border-sky-600 focus:outline-none"
-            />
-          </div>
-          <div
-            className="flex flex-wrap items-center gap-2"
-            role="group"
-            aria-label="Typ"
-          >
-            <span className="mr-1 text-base font-semibold">Typ:</span>
+          <div className="flex items-center gap-3">
+            <div className="relative flex-1">
+              <input
+                type="search"
+                aria-label="Hledat soubor"
+                placeholder="Hledat soubor…"
+                value={query}
+                disabled={disabled}
+                onChange={(e) => setQuery(e.target.value)}
+                className="h-12 w-full rounded-lg border border-slate-300 bg-white pr-14 pl-3.5 text-base shadow-2xs focus:border-sky-600 focus:outline-none"
+              />
+              <button
+                type="button"
+                aria-label="Hledat"
+                disabled={disabled}
+                onClick={() => pickDistractor("search")}
+                className="absolute top-1/2 right-1 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100"
+              >
+                <SearchIcon className="size-5" />
+              </button>
+            </div>
             <button
               type="button"
-              aria-pressed={state.picked === null}
+              aria-expanded={filtersOpen}
+              aria-controls="a1l2-filters"
               disabled={disabled}
-              className={chip(state.picked === null)}
+              onClick={() => setFiltersOpen((o) => !o)}
+              className={`inline-flex h-12 items-center gap-2 rounded-lg border-2 px-4 text-base font-medium transition-colors ${
+                filtersOpen
+                  ? "border-sky-700 bg-sky-50 text-sky-900"
+                  : "border-slate-400 bg-white text-slate-900 hover:bg-slate-100"
+              }`}
             >
-              Vše
+              <FilterIcon className="size-5" />
+              Filtr
             </button>
-            {v.options.map((k) => (
-              <button
-                key={k}
-                type="button"
-                aria-pressed={state.picked === k}
-                disabled={disabled}
-                onClick={() => pick(k)}
-                className={chip(state.picked === k)}
-              >
-                {KIND_PLURAL[k]}
-              </button>
-            ))}
           </div>
+          {filtersOpen && (
+            <div
+              id="a1l2-filters"
+              className="flex flex-wrap items-center gap-2"
+              role="group"
+              aria-label="Typ"
+            >
+              <span className="mr-1 text-base font-semibold">Typ:</span>
+              <button
+                type="button"
+                aria-pressed={!isKind(state.picked)}
+                disabled={disabled}
+                className={chip(!isKind(state.picked))}
+              >
+                Vše
+              </button>
+              {v.options.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  aria-pressed={state.picked === k}
+                  disabled={disabled}
+                  onClick={() => pick(k)}
+                  className={chip(state.picked === k)}
+                >
+                  {KIND_PLURAL[k]}
+                </button>
+              ))}
+            </div>
+          )}
           <ul
             className="divide-y divide-slate-200 border-y border-slate-200"
             aria-label="Soubory"

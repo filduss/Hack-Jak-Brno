@@ -196,6 +196,7 @@ interface WindowProps {
   height?: number;
   menu?: ReactNode;
   onMinimize?: () => void;
+  onMaximize?: () => void;
   onClose?: () => void;
   titleExtra?: ReactNode;
   statusBar?: boolean;
@@ -211,6 +212,7 @@ export function Window({
   height,
   menu,
   onMinimize,
+  onMaximize,
   onClose,
   titleExtra,
   statusBar = false,
@@ -246,6 +248,16 @@ export function Window({
               className="h-8 min-w-9 rounded-md text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-200/80"
             >
               —
+            </button>
+          )}
+          {onMaximize && (
+            <button
+              type="button"
+              aria-label="Maximalizovat"
+              onClick={onMaximize}
+              className="inline-flex h-8 min-w-9 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-200/80"
+            >
+              <span aria-hidden className="size-3 rounded-[2px] border-2 border-current" />
             </button>
           )}
           {onClose && (
