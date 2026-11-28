@@ -4,7 +4,9 @@
 import "dotenv/config";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { buildPlan } from "../src/assessment/plan";
+import { AREAS } from "../src/assessment/areas";
+import type { AreaLevel } from "../src/assessment/types";
+import { answersForLevel, DEMO_PROFILES, levelsForGroup } from "../src/lib/emram/demo-data";
 import { addDays, today } from "../src/lib/rounds";
 
 const prisma = new PrismaClient({
@@ -27,7 +29,8 @@ const WORKPLACES = [
   { code: "OST", name: "Jiné pracoviště" },
 ];
 
-type Group = { workplace: string; people: number; pCorrect: number };
+// `behind`: percentage points of people one level lower than the workplace profile, so older rounds look weaker.
+type Group = { workplace: string; people: number; behind: number };
 type SeedRound = {
   name: string;
   code: string;
@@ -49,10 +52,10 @@ const ROUNDS: SeedRound[] = [
     startDate: "2026-03-02",
     endDate: "2026-03-15",
     groups: [
-      { workplace: "INT", people: 12, pCorrect: 0.42 },
-      { workplace: "CHIR", people: 8, pCorrect: 0.5 },
-      { workplace: "EKO", people: 6, pCorrect: 0.65 },
-      { workplace: "RAD", people: 3, pCorrect: 0.5 },
+      { workplace: "INT", people: 12, behind: 20 },
+      { workplace: "CHIR", people: 8, behind: 20 },
+      { workplace: "EKO", people: 6, behind: 20 },
+      { workplace: "RAD", people: 3, behind: 20 },
     ],
     level0NotPassed: 4,
   },
@@ -62,11 +65,11 @@ const ROUNDS: SeedRound[] = [
     startDate: "2026-06-08",
     endDate: "2026-06-21",
     groups: [
-      { workplace: "INT", people: 14, pCorrect: 0.52 },
-      { workplace: "CHIR", people: 9, pCorrect: 0.58 },
-      { workplace: "EKO", people: 7, pCorrect: 0.7 },
-      { workplace: "URG", people: 5, pCorrect: 0.45 },
-      { workplace: "RAD", people: 2, pCorrect: 0.55 },
+      { workplace: "INT", people: 14, behind: 10 },
+      { workplace: "CHIR", people: 9, behind: 10 },
+      { workplace: "EKO", people: 7, behind: 10 },
+      { workplace: "URG", people: 5, behind: 10 },
+      { workplace: "RAD", people: 2, behind: 10 },
     ],
     level0NotPassed: 3,
   },
@@ -76,13 +79,9 @@ const ROUNDS: SeedRound[] = [
     startDate: "2026-10-05",
     endDate: "2026-10-18",
     endedAt: new Date("2026-10-16T14:00:00Z"), // ended early by the admin
-    groups: [
-      { workplace: "INT", people: 15, pCorrect: 0.62 },
-      { workplace: "CHIR", people: 10, pCorrect: 0.66 },
-      { workplace: "EKO", people: 6, pCorrect: 0.78 },
-      { workplace: "URG", people: 6, pCorrect: 0.55 },
-      { workplace: "RAD", people: 4, pCorrect: 0.6 },
-    ],
+    // The newest ended round is the demo of the stage ladder: one workplace on each of stages 0-6,
+    // RAD hidden (see src/lib/emram/demo-data.ts).
+    groups: DEMO_PROFILES.map((p) => ({ workplace: p.workplace, people: p.people, behind: 0 })),
     level0NotPassed: 2,
   },
   {
@@ -91,16 +90,13 @@ const ROUNDS: SeedRound[] = [
     startDate: addDays(now, -2),
     endDate: addDays(now, 11),
     groups: [
-      { workplace: "INT", people: 4, pCorrect: 0.65 },
-      { workplace: "CHIR", people: 3, pCorrect: 0.7 },
+      { workplace: "INT", people: 4, behind: 0 },
+      { workplace: "CHIR", people: 3, behind: 0 },
     ],
     level0NotPassed: 1,
   },
   { name: "Jaro 2027", code: "JARO27", startDate: "2027-03-01", endDate: "2027-03-14", groups: [], level0NotPassed: 0 },
 ];
-
-// Some areas are harder than others (area id -> shift in the chance to solve its task).
-const AREA_SHIFT: Record<number, number> = { 1: 0.1, 2: 0, 3: -0.1, 4: -0.15, 5: 0.05 };
 
 // Small deterministic PRNG so the demo looks the same after every reset.
 function rng(seed: number) {
@@ -126,7 +122,6 @@ async function main() {
   await prisma.round.deleteMany({ where: { code: { in: ROUNDS.map((r) => r.code) } } });
 
   const random = rng(42);
-  const plan = buildPlan();
   let people = 0;
   for (const r of ROUNDS) {
     const round = await prisma.round.create({
@@ -134,7 +129,17 @@ async function main() {
     });
     let i = 0;
     for (const group of r.groups) {
+      const profile = DEMO_PROFILES.find((p) => p.workplace === group.workplace)!;
+      const levels = levelsForGroup(profile, group.people, group.behind, random);
       for (let k = 0; k < group.people; k++, i++, people++) {
+        const answers = AREAS.flatMap(({ id }) =>
+          answersForLevel(id, levels[id][k] as AreaLevel).map((a) => ({
+            ...a,
+            area: id,
+            competence: `${id}.1`, // stored for task tuning only
+            durationMs: Math.round(20_000 + random() * 40_000),
+          })),
+        );
         const finishedAt = momentIn(r, i);
         await prisma.participant.create({
           data: {
@@ -147,16 +152,7 @@ async function main() {
                 workplaceId: workplaceId[group.workplace],
                 startedAt: new Date(finishedAt.getTime() - 6 * 60_000),
                 finishedAt,
-                answers: {
-                  create: plan.map((t) => ({
-                    taskId: t.id,
-                    area: t.area,
-                    competence: t.competence,
-                    level: t.level,
-                    outcome: random() < group.pCorrect + (AREA_SHIFT[t.area] ?? 0) ? "correct" : "wrong",
-                    durationMs: Math.round(20_000 + random() * 40_000),
-                  })),
-                },
+                answers: { create: answers },
               },
             },
           },
