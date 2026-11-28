@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ADMIN, CLINICAL } from "./variants";
-import { initialState, score, step, type Action, type State } from "./score";
+import { initialState, score, step, wrongActionOf, type Action, type State } from "./score";
 
 const v = CLINICAL[0];
 const run = (...as: Action["type"][]): State =>
@@ -38,6 +38,18 @@ describe("A5-L1 print queue", () => {
     expect(s.cancelledMine).toBe(1);
     s = step(step(s, { type: "print" }, v), { type: "select", id: "stuck" }, v);
     expect(step(s, { type: "cancel" }, v).printed).toBe(true);
+  });
+  it("marks restart, cancel all, cancelling my own job and PDF export as wrong buttons", () => {
+    const queued = run("openPrint", "print", "openQueue");
+    expect(wrongActionOf(queued, { type: "cancelAll" })).toBe("cancelAll");
+    expect(wrongActionOf(queued, { type: "exportPdf" })).toBe("exportPdf");
+    expect(wrongActionOf(step(queued, { type: "select", id: "stuck" }, v), { type: "restart" })).toBe("restartJob");
+    const mine = step(queued, { type: "select", id: queued.jobs.find((j) => j.mine)!.id }, v);
+    expect(wrongActionOf(mine, { type: "cancel" })).toBe("cancelOwn");
+    // The good path and looking around are never marked.
+    const stuck = step(queued, { type: "select", id: "stuck" }, v);
+    expect(wrongActionOf(stuck, { type: "cancel" })).toBeNull();
+    for (const t of ["openPrint", "closePrint", "print", "openQueue", "closeQueue"] as const) expect(wrongActionOf(queued, { type: t })).toBeNull();
   });
   it("printing twice keeps one waiting job", () => {
     expect(run("print", "print").jobs.filter((j) => j.mine)).toHaveLength(1);

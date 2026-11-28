@@ -2,14 +2,19 @@
 import { useEffect, useRef, useState } from "react";
 import { Dialog, MenuBar, NisWindow, PcButton, Screen, SuccessFlash, Window } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
-import { initialState, score, STATUS_CS, step, type Action, type State } from "./score";
+import { initialState, score, STATUS_CS, step, wrongActionOf, type Action, type State } from "./score";
 import { getVariant } from "./variants";
 
-export default function Component({ variant, role, report, complete, disabled }: TestComponentProps) {
+export default function Component({ variant, role, report, complete, fail, disabled }: TestComponentProps) {
   const v = getVariant(variant, role);
   const [state, setState] = useState<State>(() => initialState(v));
-  const [flash, setFlash] = useState("");
-  const act = (a: Action) => !disabled && setState((s) => step(s, a, v));
+  // Marked wrong buttons (score.ts WRONG_ACTIONS) end the test at once; everything else moves the queue on.
+  const act = (a: Action) => {
+    if (disabled) return;
+    const wrong = wrongActionOf(state, a);
+    if (wrong) fail(wrong);
+    else setState((s) => step(s, a, v));
+  };
 
   useEffect(() => {
     report(score(state));
@@ -25,11 +30,6 @@ export default function Component({ variant, role, report, complete, disabled }:
     return () => window.clearTimeout(t);
   }, [state.printed]);
 
-  useEffect(() => {
-    if (!flash) return;
-    const t = window.setTimeout(() => setFlash(""), 1200);
-    return () => window.clearTimeout(t);
-  }, [flash]);
 
   // Ctrl+P opens the print dialog, as in every office program.
   useEffect(() => {
@@ -56,10 +56,10 @@ export default function Component({ variant, role, report, complete, disabled }:
       onSelect={(_m, item) => {
         if (disabled) return;
         if (item === "print") act({ type: "openPrint" });
-        else if (item === "pdf") {
-          act({ type: "exportPdf" });
-          setFlash("Uloženo jako PDF");
-        } else if (item === "save") setFlash("Uloženo");
+        else if (item === "pdf") act({ type: "exportPdf" });
+        else if (item === "save") fail("save");
+        else if (item === "copy") fail("copy");
+        // Najít, Přiblížit, Oddálit: only looking around, neutral.
       }}
     />
   );
@@ -70,7 +70,7 @@ export default function Component({ variant, role, report, complete, disabled }:
         <PcButton disabled={disabled} onClick={() => act({ type: "openPrint" })}>
           Tisk
         </PcButton>
-        <PcButton disabled={disabled} onClick={() => !disabled && setFlash("Uloženo")}>
+        <PcButton disabled={disabled} onClick={() => !disabled && fail("save")}>
           Uložit
         </PcButton>
       </div>
@@ -203,7 +203,7 @@ export default function Component({ variant, role, report, complete, disabled }:
           <dd>1</dd>
         </dl>
       </Dialog>
-      <SuccessFlash show={state.printed || flash !== ""} text={state.printed ? "Vytištěno" : flash} />
+      <SuccessFlash show={state.printed} text="Vytištěno" />
     </Screen>
   );
 }

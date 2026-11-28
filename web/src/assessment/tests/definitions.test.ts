@@ -1,4 +1,4 @@
-import { readFileSync, existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -53,18 +53,20 @@ describe("test definitions", () => {
     }
   });
 
-  it("every marked wrong button is wired: fail(<key>) appears in the test's components", () => {
+  it("every marked wrong button is wired: its key is passed to fail() by the test's code", () => {
     for (const t of ALL_TESTS.filter((x) => x.area !== 0)) {
       const dir = folderOf(t.id);
-      const src = ["Component.tsx", "MobileComponent.tsx"]
-        .map((f) => join(dir, f))
-        .filter(existsSync)
-        .map((p) => readFileSync(p, "utf8"))
+      const read = (f: string) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), "utf8") : "");
+      const components = read("Component.tsx") + read("MobileComponent.tsx");
+      // Keys appear as string literals either in a component's fail("key") or in a pure helper
+      // (wrongActionOf in score.ts / logic.ts) whose result the component passes to fail().
+      const code = readdirSync(dir)
+        .filter((f) => /\.(ts|tsx)$/.test(f) && !f.includes(".test."))
+        .map(read)
         .join("\n");
       for (const key of Object.keys(t.wrongActions)) {
-        // Either a literal fail("key") call, or the key passed through a typed WrongAction value.
-        const wired = src.includes(`fail("${key}"`) || (src.includes("fail(") && src.includes(`"${key}"`));
-        expect(wired, `${t.id}: ${key} is never passed to fail()`).toBe(true);
+        expect(components.includes("fail("), `${t.id}: components never call fail()`).toBe(true);
+        expect(code.includes(`"${key}"`), `${t.id}: ${key} is never passed to fail()`).toBe(true);
       }
     }
   });

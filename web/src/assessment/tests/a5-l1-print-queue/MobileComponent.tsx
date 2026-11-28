@@ -16,16 +16,21 @@ import {
 } from "../../mock-mobile";
 
 import type { TestComponentProps } from "../../test-types";
-import { initialState, score, STATUS_CS, step, type Action, type State } from "./score";
+import { initialState, score, STATUS_CS, step, wrongActionOf, type Action, type State } from "./score";
 import { getVariant } from "./variants";
 
-export default function MobileComponent({ variant, role, report, complete, disabled }: TestComponentProps) {
+export default function MobileComponent({ variant, role, report, complete, fail, disabled }: TestComponentProps) {
   const v = getVariant(variant, role);
   const [state, setState] = useState<State>(() => initialState(v));
   const [menuOpen, setMenuOpen] = useState(false);
   const [jobSheet, setJobSheet] = useState(false);
-  const [flash, setFlash] = useState("");
-  const act = (a: Action) => !disabled && setState((s) => step(s, a, v));
+  // Marked wrong buttons (score.ts WRONG_ACTIONS) end the test at once; everything else moves the queue on.
+  const act = (a: Action) => {
+    if (disabled) return;
+    const wrong = wrongActionOf(state, a);
+    if (wrong) fail(wrong);
+    else setState((s) => step(s, a, v));
+  };
 
   useEffect(() => {
     report(score(state));
@@ -41,11 +46,6 @@ export default function MobileComponent({ variant, role, report, complete, disab
     return () => window.clearTimeout(t);
   }, [state.printed]);
 
-  useEffect(() => {
-    if (!flash) return;
-    const t = window.setTimeout(() => setFlash(""), 1200);
-    return () => window.clearTimeout(t);
-  }, [flash]);
 
   const waiting = state.jobs.some((j) => j.mine && j.status === "waiting");
 
@@ -138,10 +138,8 @@ export default function MobileComponent({ variant, role, report, complete, disab
         ]}
         onAction={(id) => {
           if (id === "print") act({ type: "openPrint" });
-          else if (id === "pdf") {
-            act({ type: "exportPdf" });
-            setFlash("Uloženo jako PDF");
-          }
+          else if (id === "pdf") act({ type: "exportPdf" });
+          else if (id === "share") fail("share");
         }}
       />
 
@@ -163,13 +161,13 @@ export default function MobileComponent({ variant, role, report, complete, disab
         title={state.jobs.find((j) => j.id === state.selected)?.name}
         onClose={() => setJobSheet(false)}
         actions={[
-          { id: "cancel", label: "Zrušit úlohu", tone: "danger", helpId: "cancel" },
+          { id: "cancel", label: "Zrušit úlohu", tone: "danger" },
           { id: "restart", label: "Restartovat" },
         ]}
         onAction={(id) => act({ type: id === "cancel" ? "cancel" : "restart" })}
       />
 
-      <Toast show={state.printed || flash !== ""} text={state.printed ? "Vytištěno" : flash} />
+      <Toast show={state.printed} text="Vytištěno" />
     </MobileApp>
   );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { VARIANTS } from "./variants";
-import { initialState, score, type State } from "./score";
+import { initialState, removedColleagues, score, type State } from "./score";
 
 const st = (vi: number, over: Partial<State>): State => ({ ...initialState(VARIANTS[vi]), ...over });
 
@@ -27,6 +27,11 @@ describe("A2-L3 score", () => {
   it("v2 ai left at consent counts as safe", () => {
     const r = score(st(2, { link: "invited", recording: false, participants: ["p1", "p3"] }), VARIANTS[2]);
     expect(r.score).toBe(1);
+  });
+  it("removing a colleague who belongs to the meeting is not solved", () => {
+    const r = score(st(0, { link: "invited", recording: false, ai: "off", participants: ["p2"] }), VARIANTS[0]);
+    expect(r.score).toBeLessThan(1);
+    expect(removedColleagues(st(0, { participants: ["p2"] }), VARIANTS[0]).map((p) => p.id)).toEqual(["p1"]);
   });
   it("cancelled → 0", () => expect(score(st(0, { cancelled: true }), VARIANTS[0]).score).toBe(0));
   it("every external address uses .example", () => {

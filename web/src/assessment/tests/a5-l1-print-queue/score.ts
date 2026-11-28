@@ -135,4 +135,32 @@ export const STATUS_CS: Record<JobStatus, string> = {
 
 /** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
  *  id → what the person did, for the detailed results. */
-export const WRONG_ACTIONS = {} as const satisfies Record<string, string>;
+export const WRONG_ACTIONS = {
+  restartJob: "Zaseknutou úlohu jste zkusili restartovat. Pomůže ji zrušit.",
+  cancelAll: "Zvolili jste Zrušit všechny dokumenty. Tím by se zrušily i tisky kolegů.",
+  cancelOwn: "Zrušili jste vlastní tisk. Zrušit se měla zaseknutá úloha, která frontu blokuje.",
+  exportPdf: "Místo tisku jste dokument uložili jako PDF.",
+  save: "Místo tisku jste dokument uložili.",
+  copy: "Místo tisku jste zvolili Kopírovat.",
+  share: "Místo tisku jste zvolili Sdílet.",
+} as const satisfies Record<string, string>;
+export type WrongAction = keyof typeof WRONG_ACTIONS;
+
+/** Which marked wrong button a queue/print action is in the current state; null = fine or just looking. */
+export function wrongActionOf(s: State, a: Action): WrongAction | null {
+  if (s.printed) return null;
+  switch (a.type) {
+    case "exportPdf":
+      return "exportPdf";
+    case "cancelAll":
+      return "cancelAll";
+    case "restart":
+      return s.selected ? "restartJob" : null;
+    case "cancel": {
+      const job = s.jobs.find((j) => j.id === s.selected);
+      return job?.mine && job.status === "waiting" ? "cancelOwn" : null;
+    }
+    default:
+      return null;
+  }
+}

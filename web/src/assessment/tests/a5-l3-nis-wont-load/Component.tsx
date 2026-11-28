@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BrowserWindow, Dialog, ErrorPage, PcButton, Screen, SuccessFlash, Toggle } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { useAutoComplete } from "../_shared";
-import { step } from "./logic";
+import { step, wrongActionOf, type LogicAction } from "./logic";
 import { initialState, isFixed, score, type State, type Wifi } from "./score";
 import { CORRECT_CLOCK, VARIANTS } from "./variants";
 
@@ -13,7 +13,7 @@ const NETWORKS: { ssid: Exclude<Wifi, null>; note: string }[] = [
   { ssid: "Kavarna-Free", note: "otevřená" },
 ];
 
-export default function Component({ variant, report, complete, disabled }: TestComponentProps) {
+export default function Component({ variant, report, complete, fail, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(() => initialState(v));
   const [tab, setTab] = useState<"nis" | "intranet">("nis");
@@ -39,6 +39,13 @@ export default function Component({ variant, report, complete, disabled }: TestC
   const env = state.env;
   const fixed = isFixed(env);
   const dispatch = useCallback((action: Parameters<typeof step>[1]) => setState((s) => step(s, action)), []);
+  // Marked wrong buttons (score.ts WRONG_ACTIONS) end the test at once; fixes and diagnostics go on.
+  const act = (action: LogicAction) => {
+    if (disabled) return;
+    const wrong = wrongActionOf(action);
+    if (wrong) fail(wrong);
+    else dispatch(action);
+  };
 
   const reload = useCallback(() => {
     if (disabled) return;
@@ -195,7 +202,7 @@ export default function Component({ variant, report, complete, disabled }: TestC
                   label="Nastavit čas automaticky"
                   checked={env.clockAuto}
                   disabled={disabled}
-                  onChange={(clockAuto) => dispatch({ type: "toggleClockAuto", clockAuto })}
+                  onChange={(clockAuto) => act({ type: "toggleClockAuto", clockAuto })}
                 />
               </>
             ) : (
@@ -205,7 +212,7 @@ export default function Component({ variant, report, complete, disabled }: TestC
                   checked={env.airplane}
                   disabled={disabled}
                   onChange={(airplane) => {
-                    dispatch({ type: "toggleAirplane", airplane });
+                    act({ type: "toggleAirplane", airplane });
                     if (!airplane) later(() => dispatch({ type: "reconnectAfterAirplane" }), 500);
                   }}
                 />
@@ -222,7 +229,7 @@ export default function Component({ variant, report, complete, disabled }: TestC
                       </span>
                       <PcButton
                         disabled={disabled || env.wifi === n.ssid}
-                        onClick={() => dispatch({ type: "connect", ssid: n.ssid })}
+                        onClick={() => act({ type: "connect", ssid: n.ssid })}
                       >
                         Připojit
                       </PcButton>
@@ -247,9 +254,7 @@ export default function Component({ variant, report, complete, disabled }: TestC
               disabled={disabled}
               onClick={() => {
                 setHelpdeskOpen(false);
-                dispatch({ type: "helpdesk" });
-                setToast("Hovor předán helpdesku");
-                later(complete, 600);
+                act({ type: "helpdesk" });
               }}
             >
               Zavolat

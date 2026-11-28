@@ -2,10 +2,10 @@
 import { useEffect, useState } from "react";
 import { AppBar, AppBody, BottomBar, IconButton, ListRow, MobileApp, PrimaryButton, Section, SelectRow, SwitchRow } from "../../mock-mobile";
 import type { TestComponentProps } from "../../test-types";
-import { initialState, score, type State } from "./score";
+import { initialState, score, type State, type WrongAction } from "./score";
 import { VARIANTS } from "./variants";
 
-export default function MobileComponent({ variant, report, complete, disabled }: TestComponentProps) {
+export default function MobileComponent({ variant, report, complete, fail, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(() => initialState(v));
 
@@ -24,7 +24,7 @@ export default function MobileComponent({ variant, report, complete, disabled }:
   const cancel = () => {
     if (locked) return;
     setState((s) => ({ ...s, cancelled: true }));
-    complete();
+    fail("cancel" satisfies WrongAction); // marked wrong button: the task asks to save the meeting safely
   };
 
   return (

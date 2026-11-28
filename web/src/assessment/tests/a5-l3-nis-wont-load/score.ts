@@ -45,4 +45,11 @@ export function score(s: State, v: VariantData): TestReport {
 
 /** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
  *  id → what the person did, for the detailed results. */
-export const WRONG_ACTIONS = {} as const satisfies Record<string, string>;
+export const WRONG_ACTIONS = {
+  helpdesk: "Problém jste předali helpdesku, i když šel vyřešit na místě.",
+  connectGuest: "Připojili jste se k síti pro hosty. NIS běží jen na síti FN-ZAMESTNANCI.",
+  connectCafe: "Připojili jste se k otevřené cizí síti. Pracovní počítač na ni nepatří.",
+  airplaneOn: "Zapnuli jste režim Letadlo. Tím se počítač odpojí od sítě.",
+  clockAutoOff: "Vypnuli jste automatický čas. Se špatným časem se NIS nenačte.",
+} as const satisfies Record<string, string>;
+export type WrongAction = keyof typeof WRONG_ACTIONS;

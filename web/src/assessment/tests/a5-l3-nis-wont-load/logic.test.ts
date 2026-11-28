@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { step } from "./logic";
+import { step, wrongActionOf } from "./logic";
 import { initialState, isFixed, score } from "./score";
 import { VARIANTS } from "./variants";
 
@@ -46,5 +46,17 @@ describe("A5-L3 step logic", () => {
     let s2 = step(initialState(v), { type: "intranetTab" });
     s2 = step(s2, { type: "helpdesk" });
     expect(score(s2, v).score).toBe(0.6);
+  });
+  it("marks helpdesk, foreign networks, airplane on and clock auto off as wrong buttons; diagnostics stay free", () => {
+    expect(wrongActionOf({ type: "helpdesk" })).toBe("helpdesk");
+    expect(wrongActionOf({ type: "connect", ssid: "FN-HOST" })).toBe("connectGuest");
+    expect(wrongActionOf({ type: "connect", ssid: "Kavarna-Free" })).toBe("connectCafe");
+    expect(wrongActionOf({ type: "connect", ssid: "FN-ZAMESTNANCI" })).toBeNull();
+    expect(wrongActionOf({ type: "toggleAirplane", airplane: true })).toBe("airplaneOn");
+    expect(wrongActionOf({ type: "toggleAirplane", airplane: false })).toBeNull();
+    expect(wrongActionOf({ type: "toggleClockAuto", clockAuto: false })).toBe("clockAutoOff");
+    expect(wrongActionOf({ type: "toggleClockAuto", clockAuto: true })).toBeNull();
+    for (const type of ["reload", "restartBrowser", "clearCache", "openNetwork", "openClock", "intranetTab"] as const)
+      expect(wrongActionOf({ type })).toBeNull();
   });
 });

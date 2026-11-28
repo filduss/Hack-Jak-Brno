@@ -17,7 +17,7 @@ import {
 
 import type { TestComponentProps } from "../../test-types";
 import { useAutoComplete } from "../_shared";
-import { step, type LogicAction } from "./logic";
+import { step, wrongActionOf, type LogicAction } from "./logic";
 import { initialState, isFixed, score, type State, type Wifi } from "./score";
 import { CORRECT_CLOCK, VARIANTS } from "./variants";
 
@@ -27,7 +27,7 @@ const NETWORKS: SheetOption[] = [
   { value: "Kavarna-Free", label: "Kavarna-Free", note: "otevřená" },
 ];
 
-export default function MobileComponent({ variant, report, complete, disabled }: TestComponentProps) {
+export default function MobileComponent({ variant, report, complete, fail, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(() => initialState(v));
   const [tab, setTab] = useState<"nis" | "intranet">("nis");
@@ -49,6 +49,13 @@ export default function MobileComponent({ variant, report, complete, disabled }:
   }, [state, v, report]);
 
   const dispatch = useCallback((action: LogicAction) => setState((s) => step(s, action)), []);
+  // Marked wrong buttons (score.ts WRONG_ACTIONS) end the test at once; fixes and diagnostics go on.
+  const act = (action: LogicAction) => {
+    if (disabled) return;
+    const wrong = wrongActionOf(action);
+    if (wrong) fail(wrong);
+    else dispatch(action);
+  };
   const env = state.env;
   const fixed = isFixed(env);
 
@@ -188,7 +195,7 @@ export default function MobileComponent({ variant, report, complete, disabled }:
             disabled={disabled}
             onChange={(airplane) => {
               dispatch({ type: "openNetwork" });
-              dispatch({ type: "toggleAirplane", airplane });
+              act({ type: "toggleAirplane", airplane });
               if (!airplane) later(() => dispatch({ type: "reconnectAfterAirplane" }), 500);
             }}
           />
@@ -224,7 +231,7 @@ export default function MobileComponent({ variant, report, complete, disabled }:
         value={env.wifi ?? undefined}
         onPick={(ssid) => {
           if (disabled) return;
-          dispatch({ type: "connect", ssid: ssid as Exclude<Wifi, null> });
+          act({ type: "connect", ssid: ssid as Exclude<Wifi, null> });
         }}
         onClose={() => setSheet(null)}
       />
@@ -236,7 +243,7 @@ export default function MobileComponent({ variant, report, complete, disabled }:
             label="Nastavit čas automaticky"
             checked={env.clockAuto}
             disabled={disabled}
-            onChange={(clockAuto) => dispatch({ type: "toggleClockAuto", clockAuto })}
+            onChange={(clockAuto) => act({ type: "toggleClockAuto", clockAuto })}
           />
         </div>
       </BottomSheet>
@@ -270,9 +277,7 @@ export default function MobileComponent({ variant, report, complete, disabled }:
               disabled={disabled}
               onClick={() => {
                 setSheet(null);
-                dispatch({ type: "helpdesk" });
-                setToast("Hovor předán helpdesku");
-                later(complete, 600);
+                act({ type: "helpdesk" });
               }}
             >
               Zavolat

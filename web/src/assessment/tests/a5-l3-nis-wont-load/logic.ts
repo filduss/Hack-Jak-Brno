@@ -1,4 +1,4 @@
-import type { State, Wifi } from "./score";
+import type { State, WrongAction, Wifi } from "./score";
 
 export type LogicAction =
   | { type: "reload" }
@@ -61,5 +61,22 @@ export function step(s: State, action: LogicAction): State {
       };
     case "helpdesk":
       return { ...appendAction(s, "helpdesk"), helpdeskCalled: true };
+  }
+}
+
+/** Which marked wrong button an action is (score.ts WRONG_ACTIONS); null = a fix or a harmless
+ *  diagnostic step (reload, restart browser, clear cache, opening panels and tabs are all fine). */
+export function wrongActionOf(action: LogicAction): WrongAction | null {
+  switch (action.type) {
+    case "helpdesk":
+      return "helpdesk";
+    case "connect":
+      return action.ssid === "FN-ZAMESTNANCI" ? null : action.ssid === "FN-HOST" ? "connectGuest" : "connectCafe";
+    case "toggleAirplane":
+      return action.airplane ? "airplaneOn" : null;
+    case "toggleClockAuto":
+      return action.clockAuto ? null : "clockAutoOff";
+    default:
+      return null;
   }
 }

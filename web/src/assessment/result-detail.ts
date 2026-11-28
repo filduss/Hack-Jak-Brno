@@ -186,7 +186,7 @@ const EXPLAIN: Record<string, Explainer> = {
   },
 
   "A2-L3-meeting-settings": (r, d) => {
-    if (d.cancelled) return [todo("Nastavení jste zrušili, porada zůstala otevřená tak, jak byla.")];
+    if (d.cancelled || d.wrongAction === "cancel") return [todo("Nastavení jste zrušili, porada zůstala otevřená tak, jak byla.")];
     const v = A2L3[r.variant];
     const f = (d.final ?? {}) as { link?: string; recording?: boolean; ai?: string; participants?: string[] };
     const out: Check[] = [];
@@ -204,6 +204,8 @@ const EXPLAIN: Record<string, Explainer> = {
           ? todo(`${q(p.label)} zůstává mezi pozvanými. Soukromá adresa na poradu o pacientovi nepatří.`)
           : ok(`Soukromou adresu ${q(p.label)} jste odebrali.`),
       );
+    for (const p of v.participants.filter((x) => !x.mustRemove && f.participants && !f.participants.includes(x.id)))
+      out.push(todo(`${q(p.label)} jste odebrali, ale na poradu patří. Odebrat se měly jen soukromé a cizí adresy.`));
     if (v.initial.recording || f.recording)
       out.push(f.recording ? todo("Porada se dál nahrává. U porady o pacientovi má být nahrávání vypnuté.") : ok("Nahrávání vypnuté."));
     return out;
@@ -289,6 +291,8 @@ const EXPLAIN: Record<string, Explainer> = {
       );
     if (a.move && a.moveFolder && a.moveFolder !== req.moveFolder)
       out.push(todo(`Přesun do složky ${FOLDER_CS[a.moveFolder]} zadání nežádalo. Zprávy by se hledaly jinde.`));
+    if (a.flag && !req.flagColor) out.push(todo("Označení barvou zadání nežádalo. Pravidlo má dělat jen to, co je v zadání."));
+    if (a.alert && !req.alert) out.push(todo("Upozornění zadání nežádalo. Pravidlo má dělat jen to, co je v zadání."));
     if (a.del) out.push(todo("Pravidlo by zprávy mazalo. Důležitá zpráva by se tak ztratila."));
     const conds = Array.isArray(d.conditions) ? (d.conditions as Condition[]) : [];
     const active = conds.filter((c) => c.value?.trim());
@@ -373,8 +377,6 @@ const EXPLAIN: Record<string, Explainer> = {
     else if (Number(d.prints) > 0)
       out.push(todo(`Dokument zůstal ve frontě. Tisk blokovala zaseknutá úloha ${q(v.stuck.name)}, stačilo ji ve frontě tisku zrušit.`));
     else out.push(todo("Dokument jste do tisku neposlali. Tisk najdete v menu Soubor, na tlačítku Tisk nebo pod klávesami Ctrl+P."));
-    if (Number(d.restarts) > 0) out.push(info("Restartování zaseknuté úlohy nepomohlo, úloha se znovu zasekla. Pomůže ji zrušit."));
-    if (Number(d.cancelledAll) > 0) out.push(info("Zrušení všech dokumentů odstranilo i ten váš, a tak jste ho museli poslat znovu."));
     return out;
   },
 
@@ -413,7 +415,7 @@ const EXPLAIN: Record<string, Explainer> = {
     const clues = (Array.isArray(d.cluesChecked) ? (d.cluesChecked as string[]) : []).map((c) => CLUE[c] ?? c);
     if (d.nisLoaded) return [ok(`Příčinu jste našli a NIS se načetl. Příčina: ${cause}.`)];
     const checked = clues.length ? ` Zkontrolovali jste ${list(clues)}.` : "";
-    if (d.helpdeskCalled)
+    if (d.helpdeskCalled || d.wrongAction === "helpdesk")
       return [partly(`Zavolali jste podporu.${checked} To je rozumné, jen tady šlo potíž vyřešit hned. Příčina: ${cause}.`)];
     return [todo(`NIS se zatím nenačetl.${checked} Příčina: ${cause}.`)];
   },

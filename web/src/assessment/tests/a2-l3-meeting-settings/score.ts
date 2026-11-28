@@ -29,15 +29,22 @@ export const initialState = (v: VariantData): State => ({
   cancelled: false,
 });
 
-/** Keyed items: link, ai, each mustRemove participant, and recording only if it was initially on or the user turned it on. */
+/** Keyed items: link, ai, each mustRemove participant, each colleague who was removed although they belong
+ *  to the meeting (a bad solution since 2026-11-28), and recording only if it was initially on or turned on. */
 export function keyedItems(s: State, v: VariantData): { key: string; safe: boolean }[] {
   const items = [
     { key: "link", safe: s.link === "invited" },
     { key: "ai", safe: s.ai !== "on" },
     ...v.participants.filter((p) => p.mustRemove).map((p) => ({ key: "remove-" + p.id, safe: !s.participants.includes(p.id) })),
+    ...removedColleagues(s, v).map((p) => ({ key: "keep-" + p.id, safe: false })),
   ];
   if (v.initial.recording || s.recording) items.push({ key: "recording", safe: !s.recording });
   return items;
+}
+
+/** Participants who belong to the meeting but were removed anyway. */
+export function removedColleagues(s: State, v: VariantData): Participant[] {
+  return v.participants.filter((p) => !p.mustRemove && !s.participants.includes(p.id));
 }
 
 export function score(s: State, v: VariantData): TestReport {
@@ -52,4 +59,7 @@ export function score(s: State, v: VariantData): TestReport {
 
 /** Marked wrong buttons: the component calls fail(id); each one ends the test at once (one try).
  *  id → what the person did, for the detailed results. */
-export const WRONG_ACTIONS = {} as const satisfies Record<string, string>;
+export const WRONG_ACTIONS = {
+  cancel: "Místo uložení jste úpravu schůzky zrušili.",
+} as const satisfies Record<string, string>;
+export type WrongAction = keyof typeof WRONG_ACTIONS;

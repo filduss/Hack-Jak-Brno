@@ -7,7 +7,7 @@ import { VARIANTS } from "./variants";
 
 type Method = State["methods"][number];
 
-export default function Component({ variant, report, disabled }: TestComponentProps) {
+export default function Component({ variant, report, fail, disabled }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
   const [panelOpen, setPanelOpen] = useState(false);
@@ -60,7 +60,7 @@ export default function Component({ variant, report, disabled }: TestComponentPr
             <div className="relative">
               <MenuBar
                 menus={[
-                  { id: "file", label: "Soubor", items: [{ id: "x", label: "Tisk" }] },
+                  { id: "file", label: "Soubor", items: [{ id: "print", label: "Tisk" }] },
                   {
                     id: "view",
                     label: "Zobrazit",
@@ -76,6 +76,7 @@ export default function Component({ variant, report, disabled }: TestComponentPr
                 onSelect={(_m, id) => {
                   if (id.startsWith("zoom")) change({ zoom: Number(id.slice(4)) }, "menu");
                   else if (id === "dark") change({ dark: !x.dark }, "menu");
+                  else if (id === "print" && !disabled) fail("print"); // marked wrong button (score.ts WRONG_ACTIONS)
                 }}
               />
             </div>
