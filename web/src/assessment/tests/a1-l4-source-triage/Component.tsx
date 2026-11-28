@@ -35,7 +35,7 @@ export default function Component({ variant, report, disabled, helpActive }: Tes
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-base font-semibold">{c.title}</span>
-                          <span className="block truncate text-xs text-slate-700">{c.source}</span>
+                          <span className="block truncate text-[13px] text-slate-700">{c.source}</span>
                           <span className="block truncate text-sm text-slate-800">{c.snippet}</span>
                         </span>
                       </div>
