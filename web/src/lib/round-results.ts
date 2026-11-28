@@ -114,14 +114,23 @@ export async function roundFeedback(roundId: string) {
   return summarizeFeedback(rows);
 }
 
-/** People who signed up as IT mentors themselves (name typed on purpose). By workplace, then name. */
+/**
+ * People who signed up as IT mentors themselves: name typed on purpose, or taken from their Microsoft work account
+ * when they signed in at the mentor step (viaMicrosoft). By workplace, then name.
+ */
 export async function roundMentors(roundId: string) {
   const rows = await prisma.mentorVolunteer.findMany({
     where: { roundId },
-    select: { id: true, name: true, contact: true, workplace: { select: { name: true } } },
+    select: { id: true, name: true, contact: true, viaMicrosoft: true, workplace: { select: { name: true } } },
   });
   return rows
-    .map((r) => ({ id: r.id, name: r.name, contact: r.contact, workplace: r.workplace.name }))
+    .map((r) => ({
+      id: r.id,
+      name: r.name,
+      contact: r.contact,
+      viaMicrosoft: r.viaMicrosoft,
+      workplace: r.workplace.name,
+    }))
     .sort((a, b) => a.workplace.localeCompare(b.workplace, "cs") || a.name.localeCompare(b.name, "cs"));
 }
 

@@ -41,8 +41,8 @@ export function NisWindow({
   return (
     <Window title={title} onMinimize={onMinimize} onClose={onClose} titleExtra={titleExtra} menu={menu}>
       <div className={`flex h-full flex-col ${themeCls}`} style={{ fontSize: `${16 * fontScale}px` }}>
-        <div className="flex items-center gap-3 bg-slate-900 px-4 py-1.5 text-white">
-          <span className="rounded-md bg-sky-500 px-2 py-0.5 text-xs font-bold tracking-wider text-white">NIS</span>
+        <div className="flex items-center gap-3 bg-[#1f3433] px-4 py-1.5 text-white">
+          <span className="rounded-sm bg-accent px-2 py-0.5 text-xs font-bold tracking-wider text-white">NIS</span>
           {patient && (
             <p className="truncate text-sm text-slate-200">
               <strong className="font-semibold text-white">{patient.name}</strong> · nar. {patient.born} · {patient.id} · {patient.ward}
@@ -50,14 +50,14 @@ export function NisWindow({
           )}
         </div>
         {tabs && (
-          <div role="tablist" className="flex gap-1 border-b border-slate-200/80 bg-slate-50/70 px-3 pt-1.5">
+          <div role="tablist" className="flex gap-1 border-b border-line bg-canvas px-3 pt-1.5">
             {tabs.map((t) => (
               <span
                 key={t}
                 role="tab"
                 aria-selected={t === activeTab}
-                className={`rounded-t-lg px-3.5 py-1.5 text-sm transition-colors ${
-                  t === activeTab ? "border border-b-0 border-slate-200 bg-white font-semibold text-slate-900" : "opacity-75"
+                className={`rounded-t-md px-3.5 py-1.5 text-sm transition-colors ${
+                  t === activeTab ? "border border-b-0 border-line bg-surface font-semibold text-ink" : "opacity-75"
                 }`}
               >
                 {t}
@@ -91,7 +91,7 @@ export function BrowserWindow({
   return (
     <Window title="Prohlížeč">
       <div className="flex h-full flex-col">
-        <div role="tablist" className="flex gap-1 border-b border-slate-200/80 bg-slate-100/90 px-2.5 pt-1.5">
+        <div role="tablist" className="flex gap-1 border-b border-line bg-[#eeece6] px-2.5 pt-1.5">
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -99,30 +99,30 @@ export function BrowserWindow({
               role="tab"
               aria-selected={t.id === activeTabId}
               onClick={() => onTabChange?.(t.id)}
-              className={`min-h-9 rounded-t-lg px-3.5 text-sm transition-colors ${
-                t.id === activeTabId ? "bg-white font-semibold text-slate-900 shadow-2xs" : "text-slate-600 hover:bg-white/60"
+              className={`min-h-9 rounded-t-md px-3.5 text-sm transition-colors ${
+                t.id === activeTabId ? "bg-surface font-semibold text-ink shadow-2xs" : "text-ink-muted hover:bg-surface/65"
               }`}
             >
               {t.title}
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-2 border-b border-slate-200 bg-white px-2.5 py-1.5">
+        <div className="flex items-center gap-2 border-b border-line bg-surface px-2.5 py-1.5">
           <button
             type="button"
             data-help-id="reload"
             aria-label="Obnovit stránku"
             onClick={onReload}
-            className="min-h-10 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 active:scale-[0.98]"
+            className="min-h-10 rounded-md border border-line bg-canvas px-3 text-sm font-medium text-ink transition-colors hover:bg-[#eeece6] active:scale-[0.98]"
           >
             Obnovit
           </button>
-          <div className="flex h-9 flex-1 items-center truncate rounded-full border border-slate-200 bg-slate-100/90 px-4 text-sm text-slate-700">
+          <div className="flex h-9 flex-1 items-center truncate rounded-md border border-line bg-canvas px-3.5 text-sm text-ink-muted">
             {url}
           </div>
           {toolbarExtra}
         </div>
-        <div className="min-h-0 flex-1 overflow-auto bg-white">{children}</div>
+        <div className="min-h-0 flex-1 overflow-auto bg-surface">{children}</div>
       </div>
     </Window>
   );

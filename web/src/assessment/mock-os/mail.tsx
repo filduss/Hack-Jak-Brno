@@ -29,7 +29,7 @@ export function MailList({
   compact?: boolean;
 }) {
   return (
-    <ul role="listbox" aria-label="Pošta" className="divide-y divide-slate-200/80">
+    <ul role="listbox" aria-label="Pošta" className="divide-y divide-line">
       {messages.map((m) => {
         const hl = highlightIds.includes(m.id);
         return (
@@ -39,24 +39,24 @@ export function MailList({
               data-help-id={`mail-${m.id}`}
               onClick={() => onSelect?.(m.id)}
               className={`flex ${compact ? "min-h-9" : "min-h-14"} w-full items-center gap-2 border-l-4 px-3 py-1 text-left transition-colors ${
-                hl ? "border-emerald-600 bg-emerald-50/90" : "border-transparent"
-              } ${selectedId === m.id ? "bg-sky-50" : "hover:bg-slate-50"}`}
+                hl ? "border-ok bg-ok-soft/90" : "border-transparent"
+              } ${selectedId === m.id ? "bg-accent-soft/70" : "hover:bg-canvas"}`}
             >
-              <span className="flex w-4 justify-center text-sm font-bold text-emerald-700">
-                {hl ? "✓" : m.unread ? <span className="size-2.5 rounded-full bg-sky-600"><span className="sr-only">Nepřečtené</span></span> : ""}
+              <span className="flex w-4 justify-center text-sm font-bold text-ok">
+                {hl ? "✓" : m.unread ? <span className="size-2.5 rounded-full bg-accent"><span className="sr-only">Nepřečtené</span></span> : ""}
               </span>
               {compact ? (
                 <span className="min-w-0 flex-1 truncate text-sm">
-                  <span className={m.unread ? "font-bold text-slate-900" : "font-medium text-slate-800"}>{m.fromName}</span> ·{" "}
-                  <span className="text-slate-600">{m.subject}</span>
+                  <span className={m.unread ? "font-bold text-ink" : "font-medium text-ink"}>{m.fromName}</span> ·{" "}
+                  <span className="text-ink-muted">{m.subject}</span>
                 </span>
               ) : (
                 <span className="min-w-0 flex-1">
-                  <span className={`block truncate text-sm ${m.unread ? "font-bold text-slate-900" : "font-medium text-slate-800"}`}>{m.fromName}</span>
-                  <span className="block truncate text-sm text-slate-600">{m.subject}</span>
+                  <span className={`block truncate text-sm ${m.unread ? "font-bold text-ink" : "font-medium text-ink"}`}>{m.fromName}</span>
+                  <span className="block truncate text-sm text-ink-muted">{m.subject}</span>
                 </span>
               )}
-              <span className="text-[13px] text-slate-500">{m.date}</span>
+              <span className="text-[13px] text-ink-muted">{m.date}</span>
             </button>
           </li>
         );
@@ -122,7 +122,7 @@ export function SafeLink({ text, realUrl, onOpen, onReveal }: { text: string; re
         e.preventDefault();
         onOpen();
       }}
-      className="inline-block min-h-11 py-2 font-medium text-sky-700 underline underline-offset-2 hover:text-sky-800"
+      className="inline-block min-h-11 py-2 font-medium text-accent underline underline-offset-2 hover:text-accent-strong"
     >
       {text}
     </a>
@@ -143,19 +143,19 @@ export function MailView({
   onSenderReveal?(): void;
 }) {
   return (
-    <article className="flex h-full flex-col bg-white">
+    <article className="flex h-full flex-col bg-surface">
       {actions && (
-        <div className="flex flex-wrap gap-2 border-b border-slate-200 bg-slate-50/80 p-2.5">
+        <div className="flex flex-wrap gap-2 border-b border-line bg-canvas p-2.5">
           {actions.map((a) => (
             <button
               key={a.id}
               type="button"
               data-help-id={a.helpId ?? `action-${a.id}`}
               onClick={() => onAction?.(a.id)}
-              className={`inline-flex min-h-10 items-center rounded-lg border px-3 text-sm font-medium shadow-2xs transition-all active:scale-[0.98] ${
+              className={`inline-flex min-h-10 items-center rounded-md border px-3 text-sm font-medium shadow-2xs transition-all active:scale-[0.98] ${
                 a.tone === "danger"
-                  ? "border-red-300 bg-white text-red-800 hover:bg-red-50"
-                  : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                  ? "border-red-300 bg-surface text-red-800 hover:bg-red-50"
+                  : "border-line-strong/60 bg-surface text-ink hover:bg-canvas"
               }`}
             >
               {a.label}
@@ -163,24 +163,24 @@ export function MailView({
           ))}
         </div>
       )}
-      <div className="border-b border-slate-200/80 px-4 py-3">
-        <h3 className="text-lg font-semibold text-slate-900">{message.subject}</h3>
-        <p className="text-sm text-slate-700">
+      <div className="border-b border-line px-4 py-3">
+        <h3 className="text-lg font-semibold text-ink">{message.subject}</h3>
+        <p className="text-sm text-ink">
           Od: <SenderLabel name={message.fromName} address={message.fromAddress} onReveal={onSenderReveal} />
         </p>
-        {message.to && <p className="text-sm text-slate-600">Komu: {message.to}</p>}
-        <p className="mt-0.5 text-[13px] text-slate-500">{message.date}</p>
+        {message.to && <p className="text-sm text-ink-muted">Komu: {message.to}</p>}
+        <p className="mt-0.5 text-[13px] text-ink-muted">{message.date}</p>
       </div>
-      <div className="flex-1 space-y-3 overflow-auto p-4 text-base text-slate-800">{message.body}</div>
+      <div className="flex-1 space-y-3 overflow-auto p-4 text-base text-ink">{message.body}</div>
       {message.attachments && message.attachments.length > 0 && (
-        <div className="flex gap-2 border-t border-slate-200 p-3">
+        <div className="flex gap-2 border-t border-line p-3">
           {message.attachments.map((a) => (
             <button
               key={a.id}
               type="button"
               data-help-id={`attachment-${a.id}`}
               onClick={() => onAttachmentClick?.(a.id)}
-              className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-slate-50 px-3 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100"
+              className="inline-flex min-h-10 items-center rounded-md border border-line-strong/60 bg-canvas px-3 text-sm font-medium text-ink transition-colors hover:bg-[#eeece6]"
             >
               Příloha: {a.name}
             </button>
@@ -195,10 +195,10 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
 
 export function AttachmentChip({ name, onRemove }: { name: string; onRemove?(): void }) {
   return (
-    <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-300 bg-slate-100 px-3 text-sm font-medium text-slate-800">
+    <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line-strong/50 bg-canvas px-3 text-sm font-medium text-ink">
       <span>Příloha: {name}</span>
       {onRemove && (
-        <button type="button" aria-label={`Odebrat přílohu ${name}`} onClick={onRemove} className="size-7 rounded-full text-slate-600 hover:bg-slate-200">
+        <button type="button" aria-label={`Odebrat přílohu ${name}`} onClick={onRemove} className="size-7 rounded-full text-ink-muted hover:bg-line">
           ×
         </button>
       )}
@@ -229,12 +229,12 @@ export function RecipientInput({
   };
   return (
     <div className="relative">
-      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-300 bg-white p-1.5 transition-colors focus-within:border-sky-600">
-        <span className="px-1.5 text-sm font-medium text-slate-600">{label}</span>
+      <div className="flex flex-wrap items-center gap-2 rounded-md border border-line-strong/60 bg-surface p-1.5 transition-colors focus-within:border-accent">
+        <span className="px-1.5 text-sm font-medium text-ink-muted">{label}</span>
         {chips.map((c) => (
-          <span key={c.id} className="inline-flex min-h-9 items-center gap-1 rounded-full bg-sky-50 px-2.5 text-sm font-medium text-sky-900 ring-1 ring-sky-200">
+          <span key={c.id} className="inline-flex min-h-9 items-center gap-1 rounded-full bg-accent-soft px-2.5 text-sm font-medium text-accent-strong ring-1 ring-accent/25">
             {c.label}
-            <button type="button" aria-label={`Odebrat ${c.label}`} onClick={() => onRemove(c.id)} className="size-7 rounded-full hover:bg-sky-200/70">
+            <button type="button" aria-label={`Odebrat ${c.label}`} onClick={() => onRemove(c.id)} className="size-7 rounded-full hover:bg-accent/15">
               ×
             </button>
           </span>
@@ -253,10 +253,10 @@ export function RecipientInput({
         />
       </div>
       {matches.length > 0 && (
-        <ul role="listbox" className="os-pop-in absolute top-full left-0 z-20 mt-1 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+        <ul role="listbox" className="os-pop-in absolute top-full left-0 z-20 mt-1 w-72 overflow-hidden rounded-md border border-line bg-surface shadow-xl">
           {matches.map((m) => (
             <li key={m.id}>
-              <button type="button" role="option" aria-selected={false} onClick={() => add(m.id)} className="min-h-11 w-full px-3 text-left text-sm transition-colors hover:bg-sky-50">
+              <button type="button" role="option" aria-selected={false} onClick={() => add(m.id)} className="min-h-11 w-full px-3 text-left text-sm transition-colors hover:bg-accent-soft/75">
                 {m.label}
               </button>
             </li>

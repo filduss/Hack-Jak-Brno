@@ -30,7 +30,7 @@ export function FileKindBadge({ kind, size = "sm" }: { kind: FileKind; size?: "s
   return (
     <span
       aria-hidden
-      className={`inline-flex shrink-0 items-center justify-center rounded-lg border font-bold tracking-wider ${KIND_TONE[kind]} ${
+      className={`inline-flex shrink-0 items-center justify-center rounded-sm border font-bold tracking-wider ${KIND_TONE[kind]} ${
         size === "lg" ? "h-11 w-14 text-xs" : "h-7 min-w-10 px-1.5 text-[11px]"
       }`}
     >
@@ -49,15 +49,15 @@ export function FileTile({
   return (
     <div
       onClick={onClick}
-      className={`flex w-56 flex-col items-center gap-2 rounded-xl border p-3.5 text-center transition-all duration-150 ${
+      className={`flex w-56 flex-col items-center gap-2 rounded-md border p-3.5 text-center transition-all duration-150 ${
         selected
-          ? "border-sky-600 bg-sky-50/80 shadow-sm ring-2 ring-sky-600/20"
-          : "border-slate-200 bg-white shadow-2xs hover:border-slate-300 hover:shadow-xs"
+          ? "border-accent bg-accent-soft/75 shadow-sm ring-2 ring-accent/20"
+          : "border-line bg-surface shadow-2xs hover:border-line-strong/60 hover:shadow-xs"
       }`}
       {...rest}
     >
       <FileKindBadge kind={kind} size="lg" />
-      <span className="line-clamp-2 text-sm leading-tight font-medium [overflow-wrap:anywhere] text-slate-900">{name}</span>
+      <span className="line-clamp-2 text-sm leading-tight font-medium [overflow-wrap:anywhere] text-ink">{name}</span>
     </div>
   );
 }
@@ -65,17 +65,17 @@ export function FileTile({
 export function FolderTile({ name, badge, ...rest }: { id?: string; name: string; badge?: number; "data-help-id"?: string }) {
   return (
     <div
-      className="relative flex h-[110px] w-40 flex-col items-center justify-center gap-2 rounded-xl border border-transparent p-2.5 text-center transition-colors hover:bg-slate-50"
+      className="relative flex h-[110px] w-40 flex-col items-center justify-center gap-2 rounded-md border border-transparent p-2.5 text-center transition-colors hover:bg-white/60"
       {...rest}
     >
       <div aria-hidden className="relative flex h-10 w-14 flex-col">
-        <div className="h-2 w-6 rounded-t-md bg-sky-300" />
-        <div className="flex-1 rounded-b-lg rounded-tr-lg border border-sky-300/70 bg-gradient-to-b from-sky-200 to-sky-300/80 shadow-2xs" />
+        <div className="h-2 w-6 rounded-t-sm bg-[#e5a93c]" />
+        <div className="flex-1 rounded-b-md rounded-tr-md border border-[#c9922e]/60 bg-gradient-to-b from-[#f9dfa4] via-[#f4cb74] to-[#eab854] shadow-2xs" />
       </div>
-      <span className="text-sm leading-tight font-medium text-slate-800">{name}</span>
+      <span className="text-sm leading-tight font-medium text-ink">{name}</span>
       {badge ? (
         <span
-          className="absolute top-2 right-3 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-bold text-white shadow-2xs"
+          className="absolute top-2 right-3 rounded-full bg-ok px-2 py-0.5 text-xs font-bold text-white shadow-2xs"
           aria-label={`${badge} soubor uvnitř`}
         >
           {badge}
@@ -114,7 +114,7 @@ function PickerList({ files, onPick }: { files: PickerFile[]; onPick(id: string)
           setActive((a) => Math.max(a - 1, 0));
         }
       }}
-      className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200"
+      className="divide-y divide-line overflow-hidden rounded-md border border-line"
     >
       {files.map((f, i) => (
         <li
@@ -130,11 +130,11 @@ function PickerList({ files, onPick }: { files: PickerFile[]; onPick(id: string)
               onPick(f.id);
             }
           }}
-          className="flex min-h-11 cursor-pointer items-center gap-3 px-3.5 py-2 transition-colors hover:bg-sky-50 focus:bg-sky-50 focus:outline-none"
+          className="flex min-h-11 cursor-pointer items-center gap-3 px-3.5 py-2 transition-colors hover:bg-accent-soft/70 focus:bg-accent-soft/70 focus:outline-none"
         >
           <FileKindBadge kind={f.kind} />
-          <span className="flex-1 text-base font-medium text-slate-900">{f.name}</span>
-          {f.date && <span className="text-sm text-slate-500">{f.date}</span>}
+          <span className="flex-1 text-base font-medium text-ink">{f.name}</span>
+          {f.date && <span className="text-sm text-ink-muted">{f.date}</span>}
         </li>
       ))}
     </ul>

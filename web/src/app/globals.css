@@ -192,7 +192,7 @@
   animation: shake 0.3s ease-in-out;
 }
 
-/* Semi Windows 11 / macOS + mobile iOS / Android subtle motion & surface wallpapers */
+/* Windows-style desktop & mobile subtle motion & surface wallpapers */
 @keyframes os-window-in {
   from { opacity: 0; transform: translateY(6px) scale(0.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -223,17 +223,21 @@
   animation: os-backdrop-in 180ms ease-out both;
 }
 
+.os-windows {
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
 .os-desktop-bg {
   background:
-    radial-gradient(900px 520px at 14% 12%, rgba(224, 242, 254, 0.92), transparent 62%),
-    radial-gradient(760px 480px at 88% 82%, rgba(186, 230, 253, 0.72), transparent 60%),
-    linear-gradient(145deg, #dce6f2 0%, #e9eff7 48%, #d2dfee 100%);
+    radial-gradient(820px 520px at 56% 42%, rgba(197, 227, 221, 0.78), transparent 62%),
+    radial-gradient(640px 440px at 22% 76%, rgba(251, 240, 226, 0.85), transparent 60%),
+    linear-gradient(155deg, #dfeae6 0%, #f0ede4 52%, #d8e6e1 100%);
 }
 .os-hospital-bg {
   background:
-    radial-gradient(880px 520px at 16% 18%, rgba(204, 251, 241, 0.85), transparent 62%),
-    radial-gradient(740px 460px at 86% 80%, rgba(186, 230, 253, 0.75), transparent 60%),
-    linear-gradient(145deg, #d7eae7 0%, #eaf3f6 50%, #cde3ea 100%);
+    radial-gradient(820px 520px at 46% 40%, rgba(197, 227, 221, 0.82), transparent 62%),
+    radial-gradient(680px 440px at 84% 78%, rgba(251, 240, 226, 0.65), transparent 60%),
+    linear-gradient(155deg, #d7e7e2 0%, #eaf1ed 52%, #d2e3de 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {

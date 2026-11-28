@@ -177,6 +177,13 @@ describe("Typst round PDF compilation", () => {
       },
       mentors: [
         { id: "m1", name: "Alena Vymyšlená", workplace: "Urgentní / centrální příjem", contact: "alena@fnbrno.test" },
+        {
+          id: "m2",
+          name: "Petr Smyšlený",
+          workplace: "Interní klinika",
+          contact: "petr.smysleny@fnbrno.test",
+          viaMicrosoft: true,
+        },
       ],
       generatedAt: "28. 11. 2026 15:00",
     });

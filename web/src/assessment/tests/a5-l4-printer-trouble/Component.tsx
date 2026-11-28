@@ -106,7 +106,7 @@ export default function Component({ variant, role, report, complete, fail, disab
 
   const taskbarItems = (
     <>
-      <span className="inline-flex h-9 items-center rounded-lg border border-slate-300/80 bg-white/90 px-3 text-sm font-medium">
+      <span className="inline-flex h-9 items-center rounded-sm border-b-2 border-b-accent bg-surface/90 px-3 text-sm font-medium text-ink shadow-2xs">
         {v.skin === "clinical" ? "NIS" : v.app.split(" – ")[0]}
       </span>
       <button
@@ -115,7 +115,11 @@ export default function Component({ variant, role, report, complete, fail, disab
         disabled={disabled}
         aria-pressed={state.panelOpen}
         onClick={() => act({ type: state.panelOpen ? "closePanel" : "openPanel" })}
-        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300/80 bg-white/90 px-3 text-sm font-medium hover:bg-white"
+        className={`inline-flex h-9 items-center gap-1.5 rounded-sm border-b-2 px-3 text-sm font-medium transition-colors ${
+          state.panelOpen
+            ? "border-b-accent bg-surface/90 text-ink shadow-2xs"
+            : "border-b-line-strong bg-surface/65 text-ink-muted hover:bg-surface"
+        }`}
       >
         Tiskárny
         {badge > 0 && (
