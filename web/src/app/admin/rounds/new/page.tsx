@@ -10,7 +10,7 @@ import { addDays, today } from "@/lib/rounds";
 import { RoundForm } from "../../forms";
 import { AdminFrame, AdminLogin } from "../../parts";
 
-export const metadata: Metadata = { title: "Nový průzkum · Správa · Digital Ready" };
+export const metadata: Metadata = { title: "Nový průzkum · Správa · Myška" };
 
 /** A random code that no round uses yet. */
 async function freshCode() {

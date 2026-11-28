@@ -74,5 +74,5 @@ export const ADMIN: VariantData[] = [
   },
 ];
 
-export const isClinical = (role: Role) => role === "nurse" || role === "doctor";
+export const isClinical = (role: Role) => role === "medical" || role === "nonmedical";
 export const getVariant = (variant: number, role: Role) => (isClinical(role) ? CLINICAL[variant] : ADMIN[variant]);

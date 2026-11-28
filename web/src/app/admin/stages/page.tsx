@@ -12,7 +12,7 @@ import { AdminFrame, AdminLogin } from "../parts";
 // Readiness stages of one ENDED round. A running round never shows results (live numbers would let a
 // manager match an answer to the person who just gave it), so only ended rounds can be picked.
 
-export const metadata: Metadata = { title: "Stupně připravenosti · Správa · Digital Ready" };
+export const metadata: Metadata = { title: "Stupně připravenosti · Správa · Myška" };
 
 async function Stages({ searchParams }: { searchParams: Promise<{ round?: string | string[] }> }) {
   if (!(await isAdmin())) return <AdminLogin />;

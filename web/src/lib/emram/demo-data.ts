@@ -1,11 +1,20 @@
 // Synthetic respondent profiles for the seed (pure, so a test can prove what the demo shows).
-// Why not random answers: random draws cannot guarantee a spread of stages, and the placeholder
-// tasks are all Intermediate, so "Základní" and "Pokročilá" would never appear.
-// Only type imports from "@/…": the seed runs this file outside Next.
+// Why not random answers: random draws cannot guarantee a spread of stages.
+// Only type imports from "@/…" (values via relative paths): the seed runs this file outside Next.
 import type { AreaId, AreaLevel } from "@/assessment/types";
+import type { Level, Outcome } from "@/assessment/test-types";
+import { MAX_TESTS_PER_AREA, START_LEVEL } from "../../assessment/config";
+import type { StepResult } from "../../assessment/engine/estimate";
+import { nextLevel, shouldStopArea } from "../../assessment/engine/staircase";
+import { CATALOGUE, LEVEL_KEY } from "../../assessment/tests/catalogue";
 import type { StageId } from "./stages";
 
 export type LevelShares = Record<AreaLevel, number>; // percentages, must sum to 100
+
+/** Shares below_basic, basic, intermediate, advanced, highly_advanced (default 0). */
+function sh(belowBasic: number, basic: number, intermediate: number, advanced: number, highlyAdvanced = 0): LevelShares {
+  return { below_basic: belowBasic, basic, intermediate, advanced, highly_advanced: highlyAdvanced };
+}
 
 export type DemoProfile = {
   workplace: string; // Workplace.code from seed.ts
@@ -15,25 +24,19 @@ export type DemoProfile = {
   expectedStage: StageId | null; // null = hidden (< MIN_GROUP_SIZE)
 };
 
-// One workplace per stage 0–6, one hidden, and one clear weak area (INT: Bezpečnost).
+// One workplace per stage 0–6, one hidden, and one clear weak area (LUZ: Bezpečnost).
 export const DEMO_PROFILES: DemoProfile[] = [
-  { workplace: "URG", people: 6, shares: { below_basic: 66, basic: 17, intermediate: 17, advanced: 0 }, expectedStage: 0 },
-  {
-    workplace: "INT",
-    people: 12,
-    shares: { below_basic: 30, basic: 40, intermediate: 25, advanced: 5 },
-    overrides: { 4: { below_basic: 45, basic: 35, intermediate: 15, advanced: 5 } },
-    expectedStage: 1,
-  },
-  { workplace: "GPK", people: 9, shares: { below_basic: 22, basic: 45, intermediate: 33, advanced: 0 }, expectedStage: 2 },
-  { workplace: "CHIR", people: 8, shares: { below_basic: 0, basic: 85, intermediate: 15, advanced: 0 }, expectedStage: 3 },
-  { workplace: "EKO", people: 6, shares: { below_basic: 0, basic: 67, intermediate: 33, advanced: 0 }, expectedStage: 4 },
-  { workplace: "LAB", people: 7, shares: { below_basic: 0, basic: 43, intermediate: 57, advanced: 0 }, expectedStage: 5 },
-  { workplace: "IT", people: 10, shares: { below_basic: 0, basic: 20, intermediate: 60, advanced: 20 }, expectedStage: 6 },
-  { workplace: "RAD", people: 3, shares: { below_basic: 34, basic: 33, intermediate: 33, advanced: 0 }, expectedStage: null },
+  { workplace: "URG", people: 6, shares: sh(66, 17, 17, 0), expectedStage: 0 },
+  { workplace: "LUZ", people: 12, shares: sh(30, 40, 25, 5), overrides: { 4: sh(45, 35, 15, 5) }, expectedStage: 1 },
+  { workplace: "AMB", people: 9, shares: sh(22, 45, 33, 0), expectedStage: 2 },
+  { workplace: "SAL", people: 8, shares: sh(0, 85, 15, 0), expectedStage: 3 },
+  { workplace: "BO", people: 6, shares: sh(0, 67, 33, 0), expectedStage: 4 },
+  { workplace: "LAB", people: 7, shares: sh(0, 43, 57, 0), expectedStage: 5 },
+  { workplace: "POJ", people: 10, shares: sh(0, 20, 60, 20), expectedStage: 6 },
+  { workplace: "RAD", people: 3, shares: sh(34, 33, 33, 0), expectedStage: null },
 ];
 
-const ORDER: AreaLevel[] = ["below_basic", "basic", "intermediate", "advanced"];
+const ORDER: AreaLevel[] = ["below_basic", "basic", "intermediate", "advanced", "highly_advanced"];
 const AREA_IDS: AreaId[] = [1, 2, 3, 4, 5];
 
 /** Largest-remainder quotas, then a seeded shuffle. Deterministic for a given `random`. */
@@ -78,23 +81,32 @@ export function levelsForGroup(
   return out;
 }
 
-type SeedAnswer = { taskId: string; level: "basic" | "intermediate" | "advanced"; outcome: "correct" | "wrong" };
+const LEVEL_NUMBER: Record<AreaLevel, 0 | Level> = {
+  below_basic: 0,
+  basic: 1,
+  intermediate: 2,
+  advanced: 3,
+  highly_advanced: 4,
+};
 
-/** Answer rows that make `scoreAreas` return exactly `level` for one area, mimicking the adaptive staircase. */
+export type SeedAnswer = { taskId: string; competence: string; level: string; outcome: Outcome };
+
+/**
+ * One area of a real adaptive run that ends on exactly `level`: walked through the engine's own
+ * staircase (start at START_LEVEL, its stop rules), passing every test up to `level` and failing above.
+ * `scoreAreas` then returns `level` (demo-data.test.ts proves it).
+ */
 export function answersForLevel(area: AreaId, level: AreaLevel): SeedAnswer[] {
-  const a = (l: SeedAnswer["level"], outcome: SeedAnswer["outcome"]): SeedAnswer => ({
-    taskId: `seed-a${area}-${l}`,
-    level: l,
-    outcome,
-  });
-  switch (level) {
-    case "below_basic":
-      return [a("basic", "wrong")];
-    case "basic":
-      return [a("intermediate", "wrong"), a("basic", "correct")];
-    case "intermediate":
-      return [a("intermediate", "correct"), a("advanced", "wrong")];
-    case "advanced":
-      return [a("intermediate", "correct"), a("advanced", "correct")];
+  const target = LEVEL_NUMBER[level];
+  const history: StepResult[] = [];
+  const answers: SeedAnswer[] = [];
+  let current: Level = START_LEVEL;
+  while (!shouldStopArea(history, MAX_TESTS_PER_AREA)) {
+    const test = CATALOGUE.find((t) => t.area === area && t.level === current)!;
+    const outcome: Outcome = current <= target ? "pass" : "fail";
+    history.push({ level: current, outcome });
+    answers.push({ taskId: test.id, competence: test.competence, level: LEVEL_KEY[current], outcome });
+    current = nextLevel(current, outcome);
   }
+  return answers;
 }

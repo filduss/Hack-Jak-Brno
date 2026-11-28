@@ -15,26 +15,26 @@ function rng(seed: number) {
 }
 
 const count = (levels: AreaLevel[]) =>
-  (["below_basic", "basic", "intermediate", "advanced"] as const).map((l) => levels.filter((x) => x === l).length);
+  (["below_basic", "basic", "intermediate", "advanced", "highly_advanced"] as const).map((l) => levels.filter((x) => x === l).length);
 
-const INT = DEMO_PROFILES.find((p) => p.workplace === "INT")!;
+const LUZ = DEMO_PROFILES.find((p) => p.workplace === "LUZ")!;
 
 describe("assignLevels", () => {
   it("fills quotas by largest remainder and is deterministic", () => {
-    const a = assignLevels(12, INT.shares, rng(42));
+    const a = assignLevels(12, LUZ.shares, rng(42));
     expect(a).toHaveLength(12);
-    expect(count(a)).toEqual([4, 5, 3, 0]);
-    expect(assignLevels(12, INT.shares, rng(42))).toEqual(a);
+    expect(count(a)).toEqual([4, 5, 3, 0, 0]);
+    expect(assignLevels(12, LUZ.shares, rng(42))).toEqual(a);
   });
   it("uses the override for its area", () => {
-    expect(count(assignLevels(12, INT.overrides![4]!, rng(1)))).toEqual([5, 4, 2, 1]);
+    expect(count(assignLevels(12, LUZ.overrides![4]!, rng(1)))).toEqual([5, 4, 2, 1, 0]);
   });
 });
 
 describe("shiftDown", () => {
   it("keeps 100 % and moves people one level down", () => {
-    const s = shiftDown({ below_basic: 0, basic: 20, intermediate: 60, advanced: 20 }, 10);
-    expect(s).toEqual({ below_basic: 10, basic: 20, intermediate: 60, advanced: 10 });
+    const s = shiftDown({ below_basic: 0, basic: 20, intermediate: 60, advanced: 20, highly_advanced: 0 }, 10);
+    expect(s).toEqual({ below_basic: 10, basic: 20, intermediate: 60, advanced: 10, highly_advanced: 0 });
     expect(Object.values(s).reduce((a, b) => a + b, 0)).toBe(100);
   });
 });
@@ -64,17 +64,21 @@ describe("demo profiles", () => {
     expect(r.hospital.evaluation?.stage).toBe(2);
     expect(r.hospital.distribution).toEqual([1, 1, 1, 1, 1, 1, 1, 0]);
   });
-  it("makes Bezpečnost the biggest gap of INT", () => {
-    const int = r.workplaces.find((w) => w.id === "INT");
-    expect(int?.status === "ok" && int.gaps[0].area).toBe(4);
+  it("makes Bezpečnost the biggest gap of LUZ", () => {
+    const luz = r.workplaces.find((w) => w.id === "LUZ");
+    expect(luz?.status === "ok" && luz.gaps[0].area).toBe(4);
   });
 });
 
 describe("answersForLevel", () => {
-  it("scores back to exactly the requested level", () => {
-    for (const level of ["below_basic", "basic", "intermediate", "advanced"] as const) {
-      const answers = answersForLevel(3, level).map((a) => ({ ...a, area: 3 }));
-      expect(scoreAreas(answers)[3]).toBe(level);
+  it("scores back to exactly the requested level, through the real staircase", () => {
+    for (const level of ["below_basic", "basic", "intermediate", "advanced", "highly_advanced"] as const) {
+      for (const area of [1, 2, 3, 4, 5] as const) {
+        const answers = answersForLevel(area, level).map((a, seq) => ({ ...a, seq, area }));
+        expect(scoreAreas(answers)[area]).toBe(level);
+        expect(answers.length).toBeLessThanOrEqual(3);
+        for (const a of answers) expect(a.taskId).toMatch(new RegExp(`^A${area}-`));
+      }
     }
   });
 });

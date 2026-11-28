@@ -1,35 +1,47 @@
 // Seed script (synthetic data only). Run with: npm run db:seed
-// Safe to re-run: workplaces are upserted; the demo rounds below are deleted and recreated
+// Safe to re-run: workplaces are upserted (old ones nobody used are removed); the demo rounds below are deleted and recreated
 // (with all their answers). Rounds an admin created by hand are left alone.
 import "dotenv/config";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { AREAS } from "../src/assessment/areas";
-import type { AreaLevel } from "../src/assessment/types";
 import { answersForLevel, DEMO_PROFILES, levelsForGroup } from "../src/lib/emram/demo-data";
 import { addDays, today } from "../src/lib/rounds";
+import { createAdapter } from "../src/lib/db-adapter";
 
-const prisma = new PrismaClient({
-  adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL ?? "file:./dev.db" }),
-});
+const prisma = new PrismaClient({ adapter: createAdapter() });
 
-// PLACEHOLDER list until the hospital provides the real one.
+// Workplaces employees can pick (pracoviště), as given by the organisers. Codes are stable ids.
 const WORKPLACES = [
-  { code: "INT", name: "Interní klinika" },
-  { code: "CHIR", name: "Chirurgická klinika" },
-  { code: "GPK", name: "Gynekologicko-porodnická klinika" },
-  { code: "DN", name: "Dětská nemocnice" },
-  { code: "ARK", name: "Anesteziologie a resuscitace" },
-  { code: "URG", name: "Urgentní příjem" },
-  { code: "RAD", name: "Radiologická klinika" },
-  { code: "LAB", name: "Laboratoře" },
-  { code: "LEK", name: "Lékárna" },
-  { code: "EKO", name: "Ekonomický úsek" },
-  { code: "IT", name: "Úsek informatiky" },
-  { code: "OST", name: "Jiné pracoviště" },
+  { code: "AMB", name: "Ambulance" },
+  { code: "KLIN", name: "Klinické pracoviště (obecně)" },
+  { code: "LUZ", name: "Lůžkové oddělení" },
+  { code: "LAB", name: "Laboratoř / patologie" },
+  { code: "URG", name: "Urgentní / centrální příjem" },
+  { code: "SAL", name: "Operační sály" },
+  { code: "POJ", name: "Zdravotní pojišťovny / účtování" },
+  { code: "RAD", name: "Radiologie / zobrazovací metody" },
+  { code: "TRF", name: "Transfuzní a tkáňové oddělení" },
+  { code: "BO", name: "Back-office (ekonomika, personalistika, sklad)" },
 ];
 
-// `behind`: percentage points of people one level lower than the workplace profile, so older rounds look weaker.
+// Position group per workplace for the synthetic people: [medical, nonmedical] shares, the rest administrative.
+const ROLE_MIX: Record<string, [number, number]> = {
+  LUZ: [0.25, 0.7],
+  SAL: [0.3, 0.65],
+  RAD: [0.3, 0.65],
+  URG: [0.3, 0.65],
+  BO: [0, 0.05],
+};
+
+function pickRole(random: () => number, workplace: string) {
+  const [medical, nonmedical] = ROLE_MIX[workplace] ?? [0.3, 0.6];
+  const roll = random();
+  return roll < medical ? "medical" : roll < medical + nonmedical ? "nonmedical" : "administrative";
+}
+
+// Every group follows its workplace profile in src/lib/emram/demo-data.ts (one level per person and
+// area, so the stage ladder is guaranteed). `behind`: percentage points of people one level lower
+// than the profile, so older rounds look weaker and the trend improves.
 type Group = { workplace: string; people: number; behind: number };
 type SeedRound = {
   name: string;
@@ -52,9 +64,9 @@ const ROUNDS: SeedRound[] = [
     startDate: "2026-03-02",
     endDate: "2026-03-15",
     groups: [
-      { workplace: "INT", people: 12, behind: 20 },
-      { workplace: "CHIR", people: 8, behind: 20 },
-      { workplace: "EKO", people: 6, behind: 20 },
+      { workplace: "LUZ", people: 12, behind: 20 },
+      { workplace: "SAL", people: 8, behind: 20 },
+      { workplace: "BO", people: 6, behind: 20 },
       { workplace: "RAD", people: 3, behind: 20 },
     ],
     level0NotPassed: 4,
@@ -65,9 +77,9 @@ const ROUNDS: SeedRound[] = [
     startDate: "2026-06-08",
     endDate: "2026-06-21",
     groups: [
-      { workplace: "INT", people: 14, behind: 10 },
-      { workplace: "CHIR", people: 9, behind: 10 },
-      { workplace: "EKO", people: 7, behind: 10 },
+      { workplace: "LUZ", people: 14, behind: 10 },
+      { workplace: "SAL", people: 9, behind: 10 },
+      { workplace: "BO", people: 7, behind: 10 },
       { workplace: "URG", people: 5, behind: 10 },
       { workplace: "RAD", people: 2, behind: 10 },
     ],
@@ -90,8 +102,8 @@ const ROUNDS: SeedRound[] = [
     startDate: addDays(now, -2),
     endDate: addDays(now, 11),
     groups: [
-      { workplace: "INT", people: 4, behind: 0 },
-      { workplace: "CHIR", people: 3, behind: 0 },
+      { workplace: "LUZ", people: 4, behind: 0 },
+      { workplace: "SAL", people: 3, behind: 0 },
     ],
     level0NotPassed: 1,
   },
@@ -117,9 +129,20 @@ async function main() {
   for (const w of WORKPLACES) {
     await prisma.workplace.upsert({ where: { code: w.code }, update: { name: w.name }, create: w });
   }
-  const workplaceId = Object.fromEntries((await prisma.workplace.findMany()).map((w) => [w.code, w.id]));
 
   await prisma.round.deleteMany({ where: { code: { in: ROUNDS.map((r) => r.code) } } });
+
+  // Drop workplaces that are no longer in the list (e.g. the earlier placeholders), unless real
+  // answers still point at them: those stay so no result loses its workplace.
+  const stale = await prisma.workplace.findMany({
+    where: { code: { notIn: WORKPLACES.map((w) => w.code) } },
+    include: { _count: { select: { attempts: true } } },
+  });
+  for (const w of stale) {
+    if (w._count.attempts === 0) await prisma.workplace.delete({ where: { id: w.id } });
+    else console.warn(`Kept old workplace "${w.name}": ${w._count.attempts} attempt(s) still use it.`);
+  }
+  const workplaceId = Object.fromEntries((await prisma.workplace.findMany()).map((w) => [w.code, w.id]));
 
   const random = rng(42);
   let people = 0;
@@ -132,14 +155,10 @@ async function main() {
       const profile = DEMO_PROFILES.find((p) => p.workplace === group.workplace)!;
       const levels = levelsForGroup(profile, group.people, group.behind, random);
       for (let k = 0; k < group.people; k++, i++, people++) {
+        // One adaptive run per person: areas in order, each walked through the real staircase.
         const answers = AREAS.flatMap(({ id }) =>
-          answersForLevel(id, levels[id][k] as AreaLevel).map((a) => ({
-            ...a,
-            area: id,
-            competence: `${id}.1`, // stored for task tuning only
-            durationMs: Math.round(20_000 + random() * 40_000),
-          })),
-        );
+          answersForLevel(id, levels[id][k]).map((a) => ({ ...a, area: id })),
+        ).map((a, seq) => ({ ...a, seq, durationMs: Math.round(8_000 + random() * 20_000) }));
         const finishedAt = momentIn(r, i);
         await prisma.participant.create({
           data: {
@@ -150,6 +169,7 @@ async function main() {
             attempts: {
               create: {
                 workplaceId: workplaceId[group.workplace],
+                role: pickRole(random, group.workplace),
                 startedAt: new Date(finishedAt.getTime() - 6 * 60_000),
                 finishedAt,
                 answers: { create: answers },

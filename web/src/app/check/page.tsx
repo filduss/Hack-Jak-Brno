@@ -7,7 +7,7 @@ import { Level0Task } from "./level0-task";
 // Step 2: Level 0 gate, at the start of every run (first attempt and each retake).
 // No top bar: nothing to distract from the one task.
 
-export const metadata: Metadata = { title: "Vyzkoušení · Digital Ready" };
+export const metadata: Metadata = { title: "Vyzkoušení · Myška" };
 
 async function Gate() {
   await requireStep("check");

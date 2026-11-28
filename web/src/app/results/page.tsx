@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AREA_LEVEL_LABEL_CS, AREA_LEVELS, AREAS, levelRank } from "@/assessment/areas";
 import { recommendCourses, type Course } from "@/assessment/courses";
-import { scoreAreas, type AreaScores } from "@/assessment/scoring";
+import { scoreAreas, scoreAreasDetailed, type AreaDetails, type AreaScores } from "@/assessment/scoring";
 import type { AreaLevel } from "@/assessment/types";
 import { ButtonLink, Heading, Lead, Screen } from "@/components/ui";
 import { TopBar } from "@/components/top-bar";
@@ -13,15 +13,21 @@ import { requireStep } from "@/lib/session";
 // Step 5: the employee's own result (5 areas, plain Czech) and up to 3 courses.
 // Only the employee sees this page; admin sees aggregates only.
 
-export const metadata: Metadata = { title: "Výsledek · Digital Ready" };
+export const metadata: Metadata = { title: "Výsledek · Myška" };
 
 async function Results() {
   const participant = await requireStep("results");
   const [latest, previous] = participant.finishedAttempts;
   const answersOf = (attemptId: string) =>
-    prisma.answer.findMany({ where: { attemptId }, select: { area: true, level: true, outcome: true } });
+    prisma.answer.findMany({
+      where: { attemptId },
+      orderBy: { seq: "asc" },
+      select: { seq: true, area: true, level: true, outcome: true },
+    });
 
-  const scores = scoreAreas(await answersOf(latest.id));
+  const latestAnswers = await answersOf(latest.id);
+  const details = scoreAreasDetailed(latestAnswers);
+  const scores = scoreAreas(latestAnswers);
   const before = previous ? scoreAreas(await answersOf(previous.id)) : undefined;
   const courses = recommendCourses(scores);
 
@@ -29,7 +35,7 @@ async function Results() {
     <>
       <Heading>Hotovo. Děkujeme.</Heading>
       <Lead>Takhle jste na tom v pěti oblastech.</Lead>
-      <AreaList scores={scores} before={before} />
+      <AreaList details={details} before={before} />
       <Courses courses={courses} />
       {participant.roundOpen && (
         <ButtonLink href="/check" variant="quiet" className="mt-8">
@@ -40,11 +46,12 @@ async function Results() {
   );
 }
 
-function AreaList({ scores, before }: { scores: AreaScores; before?: AreaScores }) {
+function AreaList({ details, before }: { details: AreaDetails; before?: AreaScores }) {
   return (
     <ul className="mt-8 divide-y divide-line rounded-3xl border border-line bg-surface">
       {AREAS.map(({ id, nameCs }) => {
-        const level = scores[id];
+        const level = details[id]?.level;
+        const indicative = details[id]?.confidence === "low";
         const improved = level && before?.[id] && levelRank(level) > levelRank(before[id]);
         return (
           <li key={id} className="flex flex-col gap-3 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
@@ -52,6 +59,7 @@ function AreaList({ scores, before }: { scores: AreaScores; before?: AreaScores 
               <p className="text-lg font-semibold">{nameCs}</p>
               <p className="text-base text-ink-muted">
                 {level ? AREA_LEVEL_LABEL_CS[level] : "Tentokrát jsme neměřili"}
+                {indicative && <span className="ml-2">· orientační výsledek</span>}
                 {improved && <span className="ml-2 font-medium text-ok">· zlepšení od minula</span>}
               </p>
             </div>
@@ -63,12 +71,13 @@ function AreaList({ scores, before }: { scores: AreaScores; before?: AreaScores 
   );
 }
 
-/** Four steps, filled up to the level. The text label next to it carries the meaning too. */
+/** Four steps (Basic … Highly advanced), filled up to the level. The text label carries the meaning too. */
 function Meter({ level }: { level: AreaLevel }) {
-  const filled = levelRank(level) + 1;
+  const steps = AREA_LEVELS.slice(1);
+  const filled = levelRank(level);
   return (
-    <div role="img" aria-label={`${filled} ze ${AREA_LEVELS.length}`} className="flex gap-1.5">
-      {AREA_LEVELS.map((l, i) => (
+    <div role="img" aria-label={`${filled} ze ${steps.length}`} className="flex gap-1.5">
+      {steps.map((l, i) => (
         <span key={l} className={`h-2.5 w-10 rounded-full ${i < filled ? "bg-accent" : "bg-line"}`} />
       ))}
     </div>

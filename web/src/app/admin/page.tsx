@@ -13,7 +13,7 @@ import { TrendChart } from "./trend-chart";
 // Admin overview: how results change across ended survey rounds. Aggregates only, never a person (P9).
 // Running rounds show only how many people finished; their results appear when they end.
 
-export const metadata: Metadata = { title: "Správa · Digital Ready" };
+export const metadata: Metadata = { title: "Správa · Myška" };
 
 async function Overview() {
   if (!(await isAdmin())) return <AdminLogin />;
@@ -90,12 +90,12 @@ async function Overview() {
               title="Kolik lidí potřebuje podporu"
               intro={`${NEED_SUPPORT_EXPLAINED} Nejnovější průzkum je zvýrazněný.`}
             >
-              <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="mt-6 grid gap-4 md:grid-cols-2">
                 {AREAS.map((a) => {
                   const latest = trend.at(-1)!.summary.needSupportPct[a.id];
                   const before = trend.at(-2)?.summary.needSupportPct[a.id];
                   return (
-                    <li key={a.id} className="rounded-3xl border border-line bg-surface px-5 pt-4 pb-5">
+                    <li key={a.id} className="rounded-3xl border border-line bg-surface px-6 pt-5 pb-6">
                       <h3 className="text-lg font-semibold">{a.nameCs}</h3>
                       <p className="mt-1">
                         <span className="text-3xl font-semibold tracking-tight">

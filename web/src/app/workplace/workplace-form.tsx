@@ -14,13 +14,12 @@ const fold = (s: string) =>
     .toLowerCase()
     .trim();
 
-export function WorkplaceForm({ workplaces, initialId }: { workplaces: Option[]; initialId?: string }) {
+export function WorkplaceForm({ workplaces }: { workplaces: Option[] }) {
   const [state, action, pending] = useActionState<FormState, FormData>(chooseWorkplace, {});
-  const initial = workplaces.find((w) => w.id === initialId);
 
-  const [selected, setSelected] = useState<Option | undefined>(initial);
-  const [query, setQuery] = useState(initial?.name ?? "");
-  const [open, setOpen] = useState(!initial);
+  const [selected, setSelected] = useState<Option | undefined>();
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(true);
   const [active, setActive] = useState(0);
   const [clientError, setClientError] = useState<string>();
 

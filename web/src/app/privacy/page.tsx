@@ -5,16 +5,16 @@ import { ButtonLink, Heading, Lead, Screen } from "@/components/ui";
 // TODO(privacy review): controller identity, DPO contact, legal basis and retention period
 // must come from FN Brno before real use. Keep this page true to what the code does.
 
-export const metadata: Metadata = { title: "Ochrana údajů · Digital Ready" };
+export const metadata: Metadata = { title: "Ochrana údajů · Myška" };
 
 const SECTIONS: { title: string; body: string }[] = [
   {
     title: "Co ukládáme",
-    body: "Pracoviště, které vyberete, a jak dopadly jednotlivé úlohy. Nic víc.",
+    body: "Pracoviště a skupinu pozic (lékařské, nelékařské, administrativní), které vyberete, a u každé úlohy, jak dopadla a jak dlouho trvala (délku jen kvůli vylepšování úloh). Nic víc.",
   },
   {
     title: "Co neukládáme",
-    body: "Jméno, e-mail, rodné číslo ani adresu vašeho počítače. Kód je pro všechny stejný, takže z něj nikdo nepozná, kdo jste.",
+    body: "Jméno, e-mail, rodné číslo ani adresu vašeho počítače. Ani konkrétní profesi: skupina pozic jen upraví znění úloh. Kód je pro všechny stejný, takže z něj nikdo nepozná, kdo jste.",
   },
   {
     title: "Kdo co vidí",
@@ -23,6 +23,10 @@ const SECTIONS: { title: string; body: string }[] = [
   {
     title: "K čemu to slouží",
     body: "Abychom věděli, kde pomoct se školením před novým nemocničním systémem. Nejde o hodnocení vaší práce.",
+  },
+  {
+    title: "Kde jsou data uložena",
+    body: "Ukázková verze běží na serverech ve Frankfurtu (EU) a obsahuje jen vymyšlená data. Provozovatel serverů si krátce vede technické záznamy o přístupech. Při skutečném použití poběží aplikace na serverech nemocnice nebo v EU.",
   },
   {
     title: "Cookies",

@@ -14,8 +14,7 @@ datasource db {
   provider = "sqlite"
 }
 
-// Workplace (pracoviště) the employee picks before the assessment. Values are placeholders
-// until the hospital provides the real list (see prisma/seed.ts).
+// Workplace (pracoviště) the employee picks before the assessment. The list lives in prisma/seed.ts.
 model Workplace {
   id        String    @id @default(cuid())
   code      String    @unique
@@ -58,6 +57,9 @@ model Attempt {
   participant   Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
   workplaceId   String
   workplace     Workplace   @relation(fields: [workplaceId], references: [id])
+  // Position group (role) asked right before the tasks: "medical" | "nonmedical" | "administrative".
+  // null = not chosen yet (or an attempt from before this field existed). Values: src/lib/roles.ts.
+  role          String?
   startedAt     DateTime    @default(now())
   finishedAt    DateTime?
   answers       Answer[]
@@ -66,19 +68,22 @@ model Attempt {
   @@index([workplaceId])
 }
 
-// One task result. Competence and level are copied from the task spec at answer time,
-// so results stay interpretable if the task catalogue changes later.
+// One test result, in the order the adaptive runner showed them (the same test can come twice
+// in one attempt, e.g. L2 -> L3 -> L2). Area, competence and level are copied from the test
+// catalogue at answer time, so results stay interpretable if the catalogue changes later.
+// Not stored on purpose (data minimisation): variant, help use, clicks, test details.
 model Answer {
   id          String   @id @default(cuid())
   attemptId   String
   attempt     Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
-  taskId      String
+  seq         Int // 0-based position in the attempt; the area estimate replays answers in this order
+  taskId      String // test id, e.g. "A4-L2-phishing"
   area        Int // DigComp area 1–5
-  competence  String // DigComp competence, e.g. "4.2"
-  level       String // basic | intermediate | advanced
-  outcome     String // correct | partially_correct | wrong | timeout | skipped
+  competence  String // primary DigComp competence, e.g. "4.2"
+  level       String // basic | intermediate | advanced | highly_advanced
+  outcome     String // pass | ok | fail (engine outcome, help penalty already applied)
   durationMs  Int // stored for task tuning only; never shown per person in admin
   createdAt   DateTime @default(now())
 
-  @@unique([attemptId, taskId])
+  @@unique([attemptId, seq])
 }

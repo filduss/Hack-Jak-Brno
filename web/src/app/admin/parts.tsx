@@ -2,12 +2,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AREAS } from "@/assessment/areas";
+import { LeaveButton } from "@/components/top-bar";
 import { Heading, Lead, Screen } from "@/components/ui";
 import type { NeedSupport, WorkplaceSummary } from "@/lib/aggregate";
 import { MIN_GROUP_SIZE } from "@/lib/config";
 import type { RoundStatus } from "@/lib/rounds";
 import { adminLogout } from "./actions";
 import { LoginForm } from "./forms";
+import { TabStrip } from "./tab-strip";
 
 export const NEED_SUPPORT_EXPLAINED =
   "Podíl lidí, kterým v oblasti pomůže kurz nebo podpora (úroveň Základní nebo Začínáte). Čím méně, tím lépe.";
@@ -28,24 +30,28 @@ type Tab = { id: string; name: string; status: RoundStatus };
 export function AdminFrame({ rounds, active, children }: { rounds: Tab[]; active: string; children: ReactNode }) {
   return (
     <>
-      <header className="no-print mx-auto flex w-full max-w-4xl items-center gap-2 px-5 pt-5 sm:px-8">
-        <span className="mr-auto text-base font-semibold text-ink-muted">Digital Ready · Správa</span>
+      <header className="no-print mx-auto flex w-full max-w-4xl flex-wrap items-center gap-3 px-5 pt-6 sm:px-8">
+        <span className="mr-auto flex w-full items-center gap-3 text-2xl font-semibold whitespace-nowrap text-ink sm:w-auto">
+          {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG, no optimisation needed */}
+          <img src="/myska.svg" alt="" width={48} height={48} />
+          <span>
+            <span className="hidden sm:inline">Myška · </span>Správa
+          </span>
+        </span>
         <Link
           href="/admin/rounds/new"
           aria-current={active === "new" ? "page" : undefined}
-          className="inline-flex min-h-11 items-center rounded-xl px-3 text-base font-medium whitespace-nowrap text-accent hover:bg-accent-soft"
+          className="inline-flex min-h-14 items-center rounded-2xl px-3 text-lg font-semibold whitespace-nowrap text-accent sm:px-4 sm:text-xl hover:bg-accent-soft"
         >
           + Nový průzkum
         </Link>
         <form action={adminLogout}>
-          <button className="min-h-11 rounded-xl px-3 text-base text-ink-muted hover:bg-line/60 hover:text-ink">
-            Odhlásit
-          </button>
+          <LeaveButton>Odhlásit</LeaveButton>
         </form>
       </header>
-      {/* Scrolls sideways on its own when there are many rounds; the page never does. */}
+      {/* Too many rounds to fit: arrows page through the tabs (TabStrip); the page never scrolls sideways. */}
       <nav aria-label="Průzkumy" className="no-print mx-auto mt-3 w-full max-w-4xl px-5 sm:px-8">
-        <div className="flex items-end gap-1 overflow-x-auto border-b border-line">
+        <TabStrip>
           <TabLink href="/admin" current={active === "overview"}>
             Přehled
           </TabLink>
@@ -58,7 +64,7 @@ export function AdminFrame({ rounds, active, children }: { rounds: Tab[]; active
               {r.status === "running" && <span className="ml-1.5 font-normal text-ok">· probíhá</span>}
             </TabLink>
           ))}
-        </div>
+        </TabStrip>
       </nav>
       <Screen wide>{children}</Screen>
     </>
@@ -70,7 +76,7 @@ function TabLink({ href, current, children }: { href: string; current: boolean; 
     <Link
       href={href}
       aria-current={current ? "page" : undefined}
-      className={`-mb-px inline-flex min-h-12 shrink-0 items-center border-b-2 px-4 text-base whitespace-nowrap ${
+      className={`inline-flex min-h-12 shrink-0 items-center border-b-2 px-4 text-base whitespace-nowrap ${
         current ? "border-accent font-semibold text-ink" : "border-transparent text-ink-muted hover:text-ink"
       }`}
     >

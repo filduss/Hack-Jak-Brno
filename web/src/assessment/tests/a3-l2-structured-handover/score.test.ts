@@ -18,10 +18,9 @@ describe("A3-L2 score (clinical v0)", () => {
 
 describe("variants and skins", () => {
   it("role skin", () => {
-    expect(getVariant(0, "admin").skin).toBe("admin");
-    expect(getVariant(0, "other").skin).toBe("admin");
-    expect(getVariant(0, "nurse").skin).toBe("clinical");
-    expect(getVariant(0, "doctor").skin).toBe("clinical");
+    expect(getVariant(0, "administrative").skin).toBe("admin");
+    expect(getVariant(0, "nonmedical").skin).toBe("clinical");
+    expect(getVariant(0, "medical").skin).toBe("clinical");
   });
   it("each snippet maps to a distinct existing field", () => {
     for (const x of [...CLINICAL, ...ADMIN]) {
