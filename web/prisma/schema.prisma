@@ -48,6 +48,9 @@ model Participant {
   // Level 0 gate (basic device skills). null = not taken yet, "passed" | "not_passed".
   level0Status String?
   level0At     DateTime?
+  // Which version of the notice the person agreed to on the start screen (CONSENT_VERSION in
+  // src/lib/consent.ts). GDPR Art. 7(1): we must be able to show consent; the time is createdAt.
+  consentVersion String?
   attempts     Attempt[]
 
   @@index([roundId])

@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { Heading, Lead, Screen } from "@/components/ui";
 import { CodeForm } from "./code-form";
 
-// Step 1: the survey round code (the same for everybody). Nothing else on the screen.
+// Step 1: the survey round code (the same for everybody) and the consent to take part.
+// The key privacy facts and the link to /privacy sit under the consent checkbox (CodeForm).
 
 export default function Home() {
   return (
@@ -15,13 +15,6 @@ export default function Home() {
       <Heading>Dobrý den</Heading>
       <Lead>Napište kód, který jste dostali.</Lead>
       <CodeForm />
-      <p className="mt-10 text-center text-base text-ink-muted">
-        Nikdo neuvidí vaše výsledky pod vaším jménem.
-        <br />
-        <Link href="/privacy" className="font-medium text-accent underline-offset-4 hover:underline">
-          Jak chráníme vaše údaje
-        </Link>
-      </p>
     </Screen>
   );
 }

@@ -3,12 +3,19 @@ import { COMMENT_MAX_LENGTH, hasFeedback, NAME_MAX_LENGTH, parseFollowupInput } 
 
 describe("parseFollowupInput", () => {
   it("turns anything unexpected into null", () => {
-    expect(parseFollowupInput(null)).toEqual({ changeFeeling: null, rating: null, comment: null, mentorName: null });
-    expect(parseFollowupInput({ changeFeeling: "angry", rating: 7, comment: 3, mentorName: {} })).toEqual({
+    expect(parseFollowupInput(null)).toEqual({
       changeFeeling: null,
       rating: null,
       comment: null,
       mentorName: null,
+      mentorConsent: false,
+    });
+    expect(parseFollowupInput({ changeFeeling: "angry", rating: 7, comment: 3, mentorName: {}, mentorConsent: "yes" })).toEqual({
+      changeFeeling: null,
+      rating: null,
+      comment: null,
+      mentorName: null,
+      mentorConsent: false,
     });
   });
 
@@ -18,6 +25,13 @@ describe("parseFollowupInput", () => {
     expect(parseFollowupInput({ rating: 0 }).rating).toBeNull();
     expect(parseFollowupInput({ rating: 2.5 }).rating).toBeNull();
     expect(parseFollowupInput({ rating: "4" }).rating).toBeNull();
+  });
+
+  it("counts only an explicit true as mentor consent", () => {
+    expect(parseFollowupInput({ mentorConsent: true }).mentorConsent).toBe(true);
+    expect(parseFollowupInput({ mentorConsent: 1 }).mentorConsent).toBe(false);
+    expect(parseFollowupInput({ mentorConsent: "true" }).mentorConsent).toBe(false);
+    expect(parseFollowupInput({}).mentorConsent).toBe(false);
   });
 
   it("keeps known feelings", () => {

@@ -20,8 +20,9 @@ import { MAX_TESTS_PER_AREA } from "@/assessment/config";
 import { catalogueEntry, LEVEL_KEY } from "@/assessment/tests/catalogue";
 import { bandOfAttempt } from "@/lib/followup";
 import { hasFeedback, parseFollowupInput, type FollowupInput } from "@/lib/followup-input";
+import { CONSENT_VERSION, hasConsent } from "@/lib/consent";
 
-export type FormState = { error?: string };
+export type FormState = { error?: string; field?: "code" | "consent" };
 
 export async function enterCode(_prev: FormState, formData: FormData): Promise<FormState> {
   const code = normalizeCode(String(formData.get("code") ?? ""));
@@ -32,13 +33,18 @@ export async function enterCode(_prev: FormState, formData: FormData): Promise<F
   const status = roundStatus(round);
   if (status === "planned") return { error: `Průzkum začíná ${formatDay(round.startDate)}. Přijďte prosím potom.` };
   if (status === "ended") return { error: "Tento průzkum už skončil. Děkujeme, že jste chtěli pomoct." };
+  // Consent to take part (GDPR Art. 6(1)(a)); the client checkbox alone is not enough.
+  if (!hasConsent(formData)) {
+    return { field: "consent", error: "Pro pokračování prosím zaškrtněte, že souhlasíte s podmínkami účasti." };
+  }
 
-  // Same browser, same round: continue where you were. Otherwise a new anonymous session.
+  // Same browser, same round: continue where you were. Otherwise a new pseudonymous session.
+  // Either way we record which version of the notice the person agreed to (Art. 7(1)).
   const current = await getParticipant();
   const id =
     current?.roundId === round.id
-      ? current.id
-      : (await prisma.participant.create({ data: { roundId: round.id } })).id;
+      ? (await prisma.participant.update({ where: { id: current.id }, data: { consentVersion: CONSENT_VERSION } })).id
+      : (await prisma.participant.create({ data: { roundId: round.id, consentVersion: CONSENT_VERSION } })).id;
   await setSession(id);
 
   const p = await loadParticipant(id);
@@ -138,7 +144,8 @@ export async function submitAssessment(
  * Stores the questionnaire after the test (also when everything was skipped: then only the
  * "done" flag is set). Answers go into rows with no link to the participant or attempt and no
  * timestamp, so they cannot be joined back to anyone's results. The SPIS answer is never sent.
- * The band is recomputed here; the mentor sign-up is accepted only for the "share" band.
+ * The band is recomputed here; the mentor sign-up is accepted only for the "share" band and only
+ * with its own explicit consent (GDPR Art. 7(2): a separate purpose needs a separate consent).
  */
 export async function submitFollowup(raw: FollowupInput): Promise<{ next: string } | { error: string }> {
   const p = await getParticipant();
@@ -164,12 +171,25 @@ export async function submitFollowup(raw: FollowupInput): Promise<{ next: string
           }),
         ]
       : []),
-    ...(band === "share" && input.mentorName
+    ...(band === "share" && input.mentorName && input.mentorConsent
       ? [prisma.mentorVolunteer.create({ data: { roundId, workplaceId: attempt.workplaceId, name: input.mentorName } })]
       : []),
     prisma.attempt.update({ where: { id: attempt.id }, data: { followupDone: true } }),
   ]);
   return { next: "/results" };
+}
+
+/**
+ * Withdrawal of consent (GDPR Art. 7(3)) and erasure (Art. 17): deletes this person's session
+ * with all their runs and answers (cascade). Allowed at any time, also after the round ended.
+ * The questionnaire and mentor rows are unlinked by design, so they cannot be found from here;
+ * /privacy explains how to withdraw a mentor sign-up.
+ */
+export async function deleteMyData() {
+  const p = await getParticipant();
+  if (p) await prisma.participant.deleteMany({ where: { id: p.id } });
+  await clearSession();
+  redirect("/deleted");
 }
 
 export async function logout() {

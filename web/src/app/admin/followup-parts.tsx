@@ -4,6 +4,8 @@ import { Card } from "@/components/ui";
 import { MIN_GROUP_SIZE } from "@/lib/config";
 import type { ChangeFeeling } from "@/lib/followup-input";
 import { roundFeedback, roundMentors } from "@/lib/round-results";
+import { removeMentor } from "./actions";
+import { ConfirmAction } from "./forms";
 import { Section, Stat, StatRow } from "./parts";
 
 const FEELING_LABEL: Record<ChangeFeeling, string> = {
@@ -91,14 +93,23 @@ export async function FollowupResults({ roundId }: { roundId: string }) {
 
       <Section
         title="Zájemci o roli IT mentora"
-        intro="Lidé, kteří se sami přihlásili, že chtějí kolegům pomáhat s novým systémem. Jméno zadali dobrovolně a není propojené s jejich výsledky."
+        intro="Lidé, kteří se sami přihlásili, že chtějí kolegům pomáhat s novým systémem. Jméno zadali dobrovolně se souhlasem a není propojené s jejich výsledky. Když někdo souhlas odvolá, odeberte ho."
       >
         {mentors.length > 0 ? (
           <ul className="mt-6 divide-y divide-line rounded-3xl border border-line bg-surface">
             {mentors.map((m) => (
-              <li key={m.id} className="flex flex-col gap-1 px-5 py-3 sm:flex-row sm:justify-between">
-                <span className="text-lg font-medium">{m.name}</span>
-                <span className="text-base text-ink-muted">{m.workplace}</span>
+              <li key={m.id} className="flex flex-col gap-3 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <span>
+                  <span className="block text-lg font-medium">{m.name}</span>
+                  <span className="block text-base text-ink-muted">{m.workplace}</span>
+                </span>
+                <ConfirmAction
+                  action={removeMentor}
+                  id={m.id}
+                  label="Odebrat"
+                  question={`Odebrat ${m.name} ze seznamu mentorů? Jméno se smaže a nejde to vrátit.`}
+                  confirmLabel="Odebrat"
+                />
               </li>
             ))}
           </ul>

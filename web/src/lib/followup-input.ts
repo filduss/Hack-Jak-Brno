@@ -12,6 +12,8 @@ export type FollowupInput = {
   rating?: number | null;
   comment?: string | null;
   mentorName?: string | null;
+  /** The separate, unticked "I agree to store my name" box on the mentor screen. */
+  mentorConsent?: boolean | null;
 };
 
 export type ParsedFollowup = {
@@ -19,6 +21,7 @@ export type ParsedFollowup = {
   rating: number | null;
   comment: string | null;
   mentorName: string | null;
+  mentorConsent: boolean;
 };
 
 function text(value: unknown, max: number): string | null {
@@ -42,6 +45,7 @@ export function parseFollowupInput(raw: unknown): ParsedFollowup {
     rating,
     comment: multiline(r.comment, COMMENT_MAX_LENGTH),
     mentorName: text(r.mentorName, NAME_MAX_LENGTH),
+    mentorConsent: r.mentorConsent === true, // only an explicit true counts as consent
   };
 }
 

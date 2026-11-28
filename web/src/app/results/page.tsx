@@ -42,6 +42,13 @@ async function Results() {
           Projít posouzení znovu
         </ButtonLink>
       )}
+      {/* Withdrawal must be as easy as giving consent (GDPR Art. 7(3)). Also after the round ends. */}
+      <Link
+        href="/delete"
+        className="mt-10 inline-flex min-h-11 items-center self-start text-base font-medium text-ink-muted underline underline-offset-4 hover:text-ink"
+      >
+        Smazat mé odpovědi
+      </Link>
     </>
   );
 }

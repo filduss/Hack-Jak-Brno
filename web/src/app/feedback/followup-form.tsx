@@ -34,6 +34,7 @@ export function FollowupForm({ band, workplaceName }: { band: FollowupBand; work
   const [feeling, setFeeling] = useState<ChangeFeeling | null>(null);
   const [showSpis, setShowSpis] = useState(false);
   const [mentorName, setMentorName] = useState("");
+  const [mentorConsent, setMentorConsent] = useState(false);
   const [nameError, setNameError] = useState<string>();
   const [rating, setRating] = useState<number | null>(null);
   const [comment, setComment] = useState("");
@@ -59,7 +60,8 @@ export function FollowupForm({ band, workplaceName }: { band: FollowupBand; work
           changeFeeling: feeling,
           rating,
           comment: finalComment,
-          mentorName: band === "share" ? mentorName : null,
+          mentorName: band === "share" && mentorConsent ? mentorName : null,
+          mentorConsent: band === "share" && mentorConsent,
         });
         if ("error" in r) setError(r.error);
         else router.replace(r.next);
@@ -174,6 +176,10 @@ export function FollowupForm({ band, workplaceName }: { band: FollowupBand; work
                   setNameError("Napište prosím své jméno, nebo zvolte „Raději ne“.");
                   return;
                 }
+                if (!mentorConsent) {
+                  setNameError("Zaškrtněte prosím souhlas s uložením jména, nebo zvolte „Raději ne“.");
+                  return;
+                }
                 setStep("rating");
               }}
             >
@@ -185,6 +191,7 @@ export function FollowupForm({ band, workplaceName }: { band: FollowupBand; work
               variant="quiet"
               onClick={() => {
                 setMentorName("");
+                setMentorConsent(false);
                 setNameError(undefined);
                 setStep("rating");
               }}
@@ -197,6 +204,11 @@ export function FollowupForm({ band, workplaceName }: { band: FollowupBand; work
             name={mentorName}
             onName={(v) => {
               setMentorName(v);
+              setNameError(undefined);
+            }}
+            consent={mentorConsent}
+            onConsent={(v) => {
+              setMentorConsent(v);
               setNameError(undefined);
             }}
             error={nameError}
@@ -368,18 +380,25 @@ function Stars({ value, onChange }: { value: number | null; onChange: (v: number
   );
 }
 
+// The one place a name is stored, so it has its own unticked consent (GDPR Art. 6(1)(a), 7(2)),
+// separate from the consent to take part. The server stores the name only when this is true.
 function MentorFields({
   name,
   onName,
+  consent,
+  onConsent,
   error,
   workplaceName,
 }: {
   name: string;
   onName: (v: string) => void;
+  consent: boolean;
+  onConsent: (v: boolean) => void;
   error?: string;
   workplaceName: string;
 }) {
   const id = useId();
+  const consentId = useId();
   return (
     <div className="mt-8">
       <label htmlFor={id} className="text-lg font-medium">
@@ -394,10 +413,27 @@ function MentorFields({
         aria-invalid={!!error}
         className={`${INPUT_CLASS} mt-2 min-h-14`}
       />
-      <FormError>{error}</FormError>
       {workplaceName && <p className="mt-4 text-lg">Pracoviště: {workplaceName}</p>}
+      <label
+        htmlFor={consentId}
+        className="mt-5 flex min-h-14 cursor-pointer items-start gap-4 rounded-2xl border border-line-strong bg-surface px-5 py-4"
+      >
+        <input
+          id={consentId}
+          type="checkbox"
+          checked={consent}
+          onChange={(e) => onConsent(e.target.checked)}
+          className="mt-0.5 size-7 shrink-0 cursor-pointer accent-accent"
+        />
+        <span className="text-lg">
+          Souhlasím, aby Fakultní nemocnice Brno uložila mé jméno a pracoviště a projektový tým mě kvůli mentorství
+          kontaktoval.
+        </span>
+      </label>
+      <FormError>{error}</FormError>
       <p className="mt-4 text-base text-ink-muted">
-        Jméno se uloží zvlášť, ne k vašim výsledkům. Uvidí ho jen projektový tým nového systému.
+        Jméno se uloží zvlášť, ne k vašim výsledkům. Uvidí ho jen projektový tým nového systému. Souhlas můžete kdykoli
+        odvolat u projektového týmu a jméno smažeme.
       </p>
     </div>
   );

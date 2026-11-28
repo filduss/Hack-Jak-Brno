@@ -1,5 +1,5 @@
 "use server";
-// Admin server actions: login and survey rounds (create, edit, end early, delete).
+// Admin server actions: login, survey rounds (create, edit, end early, delete), mentor removal.
 // Every action checks the admin cookie itself; pages are not the only gate.
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -100,4 +100,16 @@ export async function deleteRound(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   await prisma.round.deleteMany({ where: { id } });
   redirect("/admin");
+}
+
+/**
+ * Remove one IT-mentor sign-up: how the team honours a person withdrawing their consent
+ * (GDPR Art. 7(3)). The row is not linked to anyone's results, so nothing else changes.
+ */
+export async function removeMentor(formData: FormData) {
+  if (!(await isAdmin())) redirect("/admin");
+  const id = String(formData.get("id") ?? "");
+  const mentor = await prisma.mentorVolunteer.findUnique({ where: { id }, select: { roundId: true } });
+  if (mentor) await prisma.mentorVolunteer.delete({ where: { id } });
+  redirect(mentor ? `/admin/rounds/${mentor.roundId}` : "/admin");
 }
