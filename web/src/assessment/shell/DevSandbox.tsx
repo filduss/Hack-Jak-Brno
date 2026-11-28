@@ -12,7 +12,7 @@ const BADGE = { pass: "bg-emerald-600", ok: "bg-amber-500", fail: "bg-red-600" }
 export function DevSandbox() {
   const [testId, setTestId] = useState(ALL_TESTS[0].id);
   const [variant, setVariant] = useState(0);
-  const [role, setRole] = useState<Role>("nurse");
+  const [role, setRole] = useState<Role>("nonmedical");
   const [runKey, setRunKey] = useState(0);
   const [result, setResult] = useState<TestResult | null>(null);
 

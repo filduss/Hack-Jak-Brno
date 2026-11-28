@@ -11,12 +11,12 @@ import { WorkplaceForm } from "./workplace-form";
 export const metadata: Metadata = { title: "Pracoviště · Myška" };
 
 async function Form() {
-  const participant = await requireStep("workplace");
+  await requireStep("workplace");
   const workplaces = (await prisma.workplace.findMany({ select: { id: true, name: true } })).sort((a, b) =>
     a.name.localeCompare(b.name, "cs"),
   );
-  const lastWorkplaceId = participant.attempts[0]?.workplaceId;
-  return <WorkplaceForm workplaces={workplaces} initialId={lastWorkplaceId} />;
+  // Nothing is preselected, not even on a retake: every run asks workplace and role again.
+  return <WorkplaceForm workplaces={workplaces} />;
 }
 
 export default function WorkplacePage() {
