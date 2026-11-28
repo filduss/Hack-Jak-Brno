@@ -50,4 +50,6 @@ npm run dev     # open http://localhost:3000
 
 Log in with code `DEMO` (the running demo round; `npm run db:seed` recreates the demo rounds). Admin: http://localhost:3000/admin, password `digitalready` (dev only).
 
-Details and DB commands: `web/README.md`.
+**Live demo:** https://myska.vercel.app (Vercel, functions in Frankfurt; Neon Postgres in Frankfurt; synthetic data only). Code `DEMO`; admin password: ask Honza (not in the repo). Deploy from `web/` with `npx vercel@latest --prod`, reseed with `npm run db:seed:prod`.
+
+Details, DB commands and deploy: `web/README.md`.

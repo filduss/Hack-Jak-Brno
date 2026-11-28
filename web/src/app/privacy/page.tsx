@@ -25,6 +25,10 @@ const SECTIONS: { title: string; body: string }[] = [
     body: "Abychom věděli, kde pomoct se školením před novým nemocničním systémem. Nejde o hodnocení vaší práce.",
   },
   {
+    title: "Kde jsou data uložena",
+    body: "Ukázková verze běží na serverech ve Frankfurtu (EU) a obsahuje jen vymyšlená data. Provozovatel serverů si krátce vede technické záznamy o přístupech. Při skutečném použití poběží aplikace na serverech nemocnice nebo v EU.",
+  },
+  {
     title: "Cookies",
     body: "Jen jednu nutnou, aby aplikace věděla, kde v posouzení jste. Zmizí, když zavřete prohlížeč.",
   },

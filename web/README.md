@@ -1,6 +1,6 @@
 # Myška — web app
 
-Next.js 16 (React 19, TypeScript, App Router, Tailwind 4) + Prisma 7 + SQLite. One process serves both the UI and the server code that talks to the database.
+Next.js 16 (React 19, TypeScript, App Router, Tailwind 4) + Prisma 7 + SQLite locally / Postgres (Neon) in production. One process serves both the UI and the server code that talks to the database.
 
 ## Run
 
@@ -57,11 +57,33 @@ Unit tests: `npm test` (vitest; engine and every test's `score.test.ts`).
 
 The client is generated into `src/generated/prisma` (git-ignored). Import the shared instance from `@/lib/prisma`, only in server code (server components, route handlers, server actions), never in `"use client"` files.
 
+### SQLite locally, Postgres in production
+
+`DATABASE_URL` alone decides (`src/lib/db-url.ts`): `file:…` is SQLite, `postgres://…` is Postgres.
+
+- `prisma/schema.prisma` is the only schema you edit. `npm install` (`npm run db:schema`) derives the git-ignored `prisma/schema.postgres.prisma`, which differs only in the provider; `prisma.config.ts` picks the right one.
+- SQLite uses the migrations in `prisma/migrations`. Postgres has **no migration history**: each deploy runs `prisma db push`, which syncs the tables to the schema. If a change would lose data (dropped or renamed column), `db push` refuses and the deploy fails; then decide on purpose (`npx prisma db push --accept-data-loss` against production, then reseed).
+- Keep the schema provider-neutral: no `@db.*` native types, no `mode: "insensitive"`, no `$queryRaw`. Anything else must work on both.
+- To try Postgres locally: put the Neon URLs in `.env` (see `.env.example`), run `npx prisma generate`. Switch back the same way.
+
+## Deploy (Vercel project `myska`, Neon Postgres in Frankfurt)
+
+From `web/`, with the Vercel CLI logged in (`npx vercel@latest login`; the project link lives in the git-ignored `.vercel/`):
+
+```bash
+npx vercel@latest --prod        # install, prisma db push, next build; functions run in fra1 (vercel.json)
+npm run db:seed:prod            # (re)seed production: workplaces + demo rounds (deletes demo rounds' answers)
+```
+
+Production talks to Neon through Neon's serverless driver (WebSocket on port 443, `src/lib/db-adapter.ts`), so seeding works even on networks that block the Postgres port 5432, like the hackathon Wi-Fi. `prisma db push` itself needs port 5432, so it runs only in the Vercel build. The free Neon database sleeps when idle; the first request after a pause can be slow or fail once, so retry.
+
+Only deploy with `--prod`: preview deployments would use the same production database. `ADMIN_PASSWORD`, `DATABASE_URL` and `DATABASE_URL_UNPOOLED` are set in the Vercel project (`npx vercel@latest env ls`). Do not turn on Vercel Analytics or Speed Insights (no trackers, see root `CLAUDE.md`).
+
 ## Conventions and gotchas
 
 - **Next.js 16 has breaking changes**, see `AGENTS.md`. Read `node_modules/next/dist/docs/` before using an API you remember from older versions.
-- `cacheComponents` is on. A server component that reads the DB must `await connection()` (from `next/server`) before the query and be wrapped in `<Suspense>`; otherwise the synchronous SQLite driver runs the query at build time and the page shows stale data. See `src/app/page.tsx`.
-- **Prisma 7, not 8.** `npm i prisma` currently installs an 8.0 release candidate, which has no SQLite support. Keep `prisma`, `@prisma/client` and `@prisma/adapter-better-sqlite3` pinned to the same 7.x version.
+- `cacheComponents` is on. A server component that reads the DB must `await connection()` (from `next/server`) before the query and be wrapped in `<Suspense>`; otherwise the query runs at build time and the page shows stale data. See `src/app/page.tsx`.
+- **Prisma 7, not 8.** `npm i prisma` currently installs an 8.0 release candidate, which has no SQLite support. Keep `prisma`, `@prisma/client`, `@prisma/adapter-better-sqlite3` and `@prisma/adapter-pg` on the same 7.x version.
 - Prisma 7's `migrate dev` no longer regenerates the client; `npm run db:migrate` does both.
 - Reading cookies needs a `<Suspense>` boundary too: pages keep a static shell and put the session-dependent part in an async component inside `<Suspense>` (see `src/app/results/page.tsx`).
 - Privacy and UI rules for every change: root `CLAUDE.md`.

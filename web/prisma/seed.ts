@@ -2,7 +2,6 @@
 // Safe to re-run: workplaces are upserted (old ones nobody used are removed); the demo rounds below are deleted and recreated
 // (with all their answers). Rounds an admin created by hand are left alone.
 import "dotenv/config";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { MAX_TESTS_PER_AREA, START_LEVEL } from "../src/assessment/config";
 import { nextLevel, shouldStopArea } from "../src/assessment/engine/staircase";
@@ -10,10 +9,9 @@ import type { StepResult } from "../src/assessment/engine/estimate";
 import type { Level, Outcome } from "../src/assessment/test-types";
 import { CATALOGUE, LEVEL_KEY } from "../src/assessment/tests/catalogue";
 import { addDays, today } from "../src/lib/rounds";
+import { createAdapter } from "../src/lib/db-adapter";
 
-const prisma = new PrismaClient({
-  adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL ?? "file:./dev.db" }),
-});
+const prisma = new PrismaClient({ adapter: createAdapter() });
 
 // Workplaces employees can pick (pracoviště), as given by the organisers. Codes are stable ids.
 const WORKPLACES = [
