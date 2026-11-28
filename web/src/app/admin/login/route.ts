@@ -1,11 +1,11 @@
 // GET /admin/login: start Microsoft Entra ID sign-in (only when Entra is configured, see src/lib/entra.ts).
 import { NextResponse, type NextRequest } from "next/server";
-import { FLOW_COOKIE, FLOW_COOKIE_OPTIONS, entraEnabled, startLogin } from "@/lib/entra";
+import { ADMIN_SCOPE, FLOW_COOKIE, FLOW_COOKIE_OPTIONS, entraEnabled, startLogin } from "@/lib/entra";
 
 export async function GET(request: NextRequest) {
   if (!entraEnabled()) return NextResponse.redirect(new URL("/admin", request.url));
   try {
-    const { url, flow } = await startLogin(new URL("/admin/callback", request.nextUrl.origin).href);
+    const { url, flow } = await startLogin(new URL("/admin/callback", request.nextUrl.origin).href, ADMIN_SCOPE);
     const response = NextResponse.redirect(url);
     response.cookies.set(FLOW_COOKIE, flow, FLOW_COOKIE_OPTIONS);
     return response;

@@ -5,6 +5,8 @@
 //
 // support band: how they see the change -> SPIS offer -> stars -> comment
 // share band:   would they help colleagues -> (yes) IT mentor sign-up -> stars -> comment
+//               The sign-up is typed by hand, or (with Entra configured) done by signing in with the Microsoft work
+//               account: /mentor/login stores it right away and comes back here with ?mentor=… (mentorResult).
 // middle band:  stars -> comment
 //
 // With `simulate` (the admin preview, /admin/questionnaire) nothing goes to the server: the
@@ -22,10 +24,22 @@ import {
   NAME_MAX_LENGTH,
   type ChangeFeeling,
 } from "@/lib/followup-input";
+import type { MentorResult } from "@/lib/mentor-signin";
 
 type Step = "feeling" | "spis" | "share" | "mentor" | "rating" | "comment";
 
 const FIRST_STEP: Record<FollowupBand, Step> = { support: "feeling", share: "share", middle: "rating" };
+
+/** Back from the Microsoft sign-in: saved -> go on with the stars; otherwise back on the sign-up with a hint. */
+const MENTOR_RESULT_STEP: Record<MentorResult, Step> = {
+  ulozeno: "rating",
+  "bez-pristupu": "mentor",
+  nedokonceno: "mentor",
+};
+const MENTOR_RESULT_HINT: Partial<Record<MentorResult, string>> = {
+  "bez-pristupu": "Váš pracovní účet zatím nemá k přihlášce přístup. Napište prosím jméno sami, nebo zvolte „Raději ne“.",
+  nedokonceno: "Přihlášení účtem Microsoft se nedokončilo. Zkuste to znovu, nebo napište jméno sami.",
+};
 
 export const FEELING_OPTIONS: { value: ChangeFeeling; label: string }[] = [
   { value: "looking_forward", label: "Těším se na něj" },
@@ -52,20 +66,26 @@ export function FollowupForm({
   band,
   workplaceName,
   simulate,
+  microsoftSignIn = false,
+  mentorResult = null,
 }: {
   band: FollowupBand;
   workplaceName: string;
+  /** Offer "Přihlásit se účtem Microsoft" on the mentor step (share band, Entra configured). */
+  microsoftSignIn?: boolean;
+  /** Outcome of the Microsoft mentor sign-in when coming back from it. */
+  mentorResult?: MentorResult | null;
   /** Admin preview: called at the end instead of saving; headings drop to h2 under the admin page's h1. */
   simulate?: (answers: SimulatedAnswers) => void;
 }) {
   const router = useRouter();
-  const [step, setStep] = useState<Step>(FIRST_STEP[band]);
+  const [step, setStep] = useState<Step>(mentorResult ? MENTOR_RESULT_STEP[mentorResult] : FIRST_STEP[band]);
   const [feeling, setFeeling] = useState<ChangeFeeling | null>(null);
   const [showSpis, setShowSpis] = useState(false);
   const [mentorName, setMentorName] = useState("");
   const [mentorContact, setMentorContact] = useState("");
   const [mentorConsent, setMentorConsent] = useState(false);
-  const [nameError, setNameError] = useState<string>();
+  const [nameError, setNameError] = useState<string | undefined>(mentorResult ? MENTOR_RESULT_HINT[mentorResult] : undefined);
   const [rating, setRating] = useState<number | null>(null);
   const [comment, setComment] = useState("");
   const [error, setError] = useState<string>();
@@ -257,6 +277,19 @@ export function FollowupForm({
             }}
             error={nameError}
             workplaceName={workplaceName}
+            onMicrosoft={
+              microsoftSignIn && !simulate
+                ? () => {
+                    if (!mentorConsent) {
+                      setNameError("Zaškrtněte prosím nejdřív souhlas s uložením údajů.");
+                      return;
+                    }
+                    // A full page load on purpose: /mentor/login is a route handler that redirects to Microsoft.
+                    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+                    window.location.assign("/mentor/login?souhlas=ano");
+                  }
+                : undefined
+            }
           />
         </Question>
       );
@@ -283,6 +316,11 @@ export function FollowupForm({
             </Button>
           }
         >
+          {mentorResult === "ulozeno" && (
+            <p role="status" className="mt-8 rounded-2xl bg-accent-soft px-5 py-4 text-lg">
+              Děkujeme. Vaše přihláška do skupiny IT mentorů je uložená, jméno a e-mail jsme převzali z pracovního účtu.
+            </p>
+          )}
           <Stars value={rating} onChange={setRating} />
         </Question>
       );
@@ -435,6 +473,7 @@ function MentorFields({
   onConsent,
   error,
   workplaceName,
+  onMicrosoft,
 }: {
   name: string;
   onName: (v: string) => void;
@@ -444,6 +483,8 @@ function MentorFields({
   onConsent: (v: boolean) => void;
   error?: string;
   workplaceName: string;
+  /** Sign in with the Microsoft work account instead of typing; shown only when Entra is configured. */
+  onMicrosoft?: () => void;
 }) {
   const id = useId();
   const contactId = useId();
@@ -493,11 +534,22 @@ function MentorFields({
           className="mt-0.5 size-7 shrink-0 cursor-pointer accent-accent"
         />
         <span className="text-lg">
-          Souhlasím, aby Fakultní nemocnice Brno uložila mé jméno, pracoviště a kontakt, pokud jsem ho vyplnil(a), a
-          projektový tým mě kvůli mentorství kontaktoval.
+          Souhlasím, aby Fakultní nemocnice Brno uložila mé jméno, pracoviště a kontakt, pokud jsem ho vyplnil(a)
+          nebo se přihlásím pracovním účtem Microsoft, a projektový tým mě kvůli mentorství kontaktoval.
         </span>
       </label>
       <FormError>{error}</FormError>
+      {onMicrosoft && (
+        <div className="mt-6 rounded-2xl border border-line bg-canvas px-5 py-5">
+          <p className="text-lg font-medium">Nechcete psát? Přihlaste se pracovním účtem.</p>
+          <p className="mt-1 mb-4 text-base text-ink-muted">
+            Jméno a pracovní e-mail převezmeme z vašeho účtu Microsoft. Hned potom vás z účtu zase odhlásíme.
+          </p>
+          <Button variant="secondary" onClick={onMicrosoft}>
+            Přihlásit se účtem Microsoft
+          </Button>
+        </div>
+      )}
       <p className="mt-4 text-base text-ink-muted">
         Jméno a kontakt se uloží zvlášť, ne k vašim výsledkům. Uvidí je jen projektový tým nového systému. Souhlas
         můžete kdykoli odvolat u projektového týmu a údaje smažeme.

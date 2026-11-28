@@ -77,3 +77,15 @@ export function parseFollowupInput(raw: unknown): ParsedFollowup {
 export function hasFeedback(p: ParsedFollowup): boolean {
   return p.changeFeeling !== null || p.rating !== null || p.comment !== null;
 }
+
+/**
+ * Name and e-mail from the person's Microsoft work account (mentor sign-in), cleaned the same way as typed input.
+ * The e-mail is lower-cased so a second sign-in in the same round updates the row instead of adding one.
+ * Null when there is no usable name.
+ */
+export function mentorFromAccount(name: unknown, email: unknown): { name: string; contact: string | null } | null {
+  const n = text(name, NAME_MAX_LENGTH);
+  if (!n) return null;
+  const e = text(email, CONTACT_MAX_LENGTH)?.toLowerCase() ?? null;
+  return { name: n, contact: e && EMAIL.test(e) ? e : null };
+}

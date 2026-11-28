@@ -86,7 +86,7 @@ export type EndedRoundPdfInput = {
   before?: { name: string; needSupportPct: NeedSupport };
   readiness: { workplaces: WorkplaceReadiness[]; hospital: HospitalReadiness };
   feedback: FeedbackSummary;
-  mentors: { id: string; name: string; contact: string | null; workplace: string }[];
+  mentors: { id: string; name: string; contact: string | null; viaMicrosoft?: boolean; workplace: string }[];
   generatedAt?: string;
 };
 
@@ -359,6 +359,7 @@ export function buildEndedRoundPayload(input: EndedRoundPdfInput) {
       name: m.name,
       workplace: m.workplace,
       contact: m.contact,
+      verified: m.viaMicrosoft === true,
     })),
   };
 }
