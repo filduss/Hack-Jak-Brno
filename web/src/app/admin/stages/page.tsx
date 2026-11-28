@@ -1,0 +1,81 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Card, Heading, Lead } from "@/components/ui";
+import { isAdmin } from "@/lib/admin";
+import { MIN_GROUP_SIZE } from "@/lib/config";
+import { listRounds, roundReadiness } from "@/lib/round-results";
+import { formatPeriod } from "@/lib/rounds";
+import { EmramTab } from "../emram-tab";
+import { AdminFrame, AdminLogin } from "../parts";
+
+// Readiness stages of one ENDED round. A running round never shows results (live numbers would let a
+// manager match an answer to the person who just gave it), so only ended rounds can be picked.
+
+export const metadata: Metadata = { title: "Stupně připravenosti · Správa · Myška" };
+
+async function Stages({ searchParams }: { searchParams: Promise<{ round?: string | string[] }> }) {
+  if (!(await isAdmin())) return <AdminLogin />;
+  const { round: wanted } = await searchParams;
+  const rounds = await listRounds();
+  const ended = rounds.filter((r) => r.status === "ended"); // newest first
+  const round = ended.find((r) => r.id === wanted) ?? ended[0]; // anything else falls back to the newest
+
+  return (
+    <AdminFrame rounds={rounds} active="stages">
+      <Heading>Stupně připravenosti</Heading>
+      {!round ? (
+        <Card className="mt-8">
+          <p className="text-lg">Stupně se tu ukážou, až skončí první průzkum.</p>
+          <p className="mt-1 text-base text-ink-muted">Do té doby kvůli ochraně soukromí žádné výsledky neukazujeme.</p>
+        </Card>
+      ) : (
+        <>
+          <Lead>
+            Průzkum {round.name} · {formatPeriod(round.startDate, round.endDate)}
+          </Lead>
+          {ended.length > 1 && (
+            <nav aria-label="Průzkum" className="no-print mt-4 flex flex-wrap gap-2">
+              {ended.map((r) => (
+                <Link
+                  key={r.id}
+                  href={`/admin/stages?round=${r.id}`}
+                  aria-current={r.id === round.id ? "page" : undefined}
+                  className={`inline-flex min-h-11 items-center rounded-xl border px-4 text-base ${
+                    r.id === round.id
+                      ? "border-accent bg-accent-soft font-semibold text-ink"
+                      : "border-line text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  {r.name}
+                </Link>
+              ))}
+            </nav>
+          )}
+          <Readiness roundId={round.id} />
+        </>
+      )}
+    </AdminFrame>
+  );
+}
+
+async function Readiness({ roundId }: { roundId: string }) {
+  const readiness = await roundReadiness(roundId);
+  if (readiness.suppressed) {
+    return (
+      <Card className="mt-8">
+        <p className="text-lg">Průzkum dokončilo méně než {MIN_GROUP_SIZE} lidí.</p>
+        <p className="mt-1 text-base text-ink-muted">Kvůli ochraně soukromí jeho výsledky neukazujeme.</p>
+      </Card>
+    );
+  }
+  return <EmramTab readiness={readiness} />;
+}
+
+export default function StagesPage({ searchParams }: PageProps<"/admin/stages">) {
+  return (
+    <Suspense>
+      <Stages searchParams={searchParams} />
+    </Suspense>
+  );
+}

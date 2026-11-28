@@ -26,11 +26,15 @@ const SECTIONS: { title: string; body: string }[] = [
   },
   {
     title: "Kdo co vidí",
-    body: "Své výsledky vidíte jen vy. Vedení vidí jen souhrn za celé pracoviště, až od pěti lidí a až po skončení průzkumu.",
+    body: "Své výsledky vidíte jen vy. Vedení vidí jen souhrn za celé pracoviště, až od pěti lidí a až po skončení průzkumu. Vedení vidí také orientační stupeň připravenosti pracoviště. Počítá se jen ze souhrnu a nikdy z výsledků jednotlivců.",
   },
   {
     title: "K čemu to slouží",
     body: "Abychom věděli, kde pomoct se školením před novým nemocničním systémem. Nejde o hodnocení vaší práce.",
+  },
+  {
+    title: "Kde jsou data uložena",
+    body: "Ukázková verze běží na serverech ve Frankfurtu (EU) a obsahuje jen vymyšlená data. Provozovatel serverů si krátce vede technické záznamy o přístupech. Při skutečném použití poběží aplikace na serverech nemocnice nebo v EU.",
   },
   {
     title: "Cookies",

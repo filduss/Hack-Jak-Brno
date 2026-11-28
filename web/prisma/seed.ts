@@ -2,20 +2,15 @@
 // Safe to re-run: workplaces are upserted (old ones nobody used are removed); the demo rounds below are deleted and recreated
 // (with all their answers). Rounds an admin created by hand are left alone.
 import "dotenv/config";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { MAX_TESTS_PER_AREA, START_LEVEL } from "../src/assessment/config";
-import { nextLevel, shouldStopArea } from "../src/assessment/engine/staircase";
-import type { StepResult } from "../src/assessment/engine/estimate";
-import type { Level, Outcome } from "../src/assessment/test-types";
-import { CATALOGUE, LEVEL_KEY } from "../src/assessment/tests/catalogue";
+import { AREAS } from "../src/assessment/areas";
+import { answersForLevel, DEMO_PROFILES, levelsForGroup } from "../src/lib/emram/demo-data";
 import { addDays, today } from "../src/lib/rounds";
 import { followupBand } from "../src/assessment/followup";
 import { scoreAreas } from "../src/assessment/scoring";
+import { createAdapter } from "../src/lib/db-adapter";
 
-const prisma = new PrismaClient({
-  adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL ?? "file:./dev.db" }),
-});
+const prisma = new PrismaClient({ adapter: createAdapter() });
 
 // Workplaces employees can pick (pracoviště), as given by the organisers. Codes are stable ids.
 const WORKPLACES = [
@@ -46,8 +41,10 @@ function pickRole(random: () => number, workplace: string) {
   return roll < medical ? "medical" : roll < medical + nonmedical ? "nonmedical" : "administrative";
 }
 
-// pCorrect: average chance to solve an Intermediate (L2) test; each person varies around it.
-type Group = { workplace: string; people: number; pCorrect: number };
+// Every group follows its workplace profile in src/lib/emram/demo-data.ts (one level per person and
+// area, so the stage ladder is guaranteed). `behind`: percentage points of people one level lower
+// than the profile, so older rounds look weaker and the trend improves.
+type Group = { workplace: string; people: number; behind: number };
 type SeedRound = {
   name: string;
   code: string;
@@ -69,10 +66,10 @@ const ROUNDS: SeedRound[] = [
     startDate: "2026-03-02",
     endDate: "2026-03-15",
     groups: [
-      { workplace: "LUZ", people: 12, pCorrect: 0.42 },
-      { workplace: "SAL", people: 8, pCorrect: 0.5 },
-      { workplace: "BO", people: 6, pCorrect: 0.65 },
-      { workplace: "RAD", people: 3, pCorrect: 0.5 },
+      { workplace: "LUZ", people: 12, behind: 20 },
+      { workplace: "SAL", people: 8, behind: 20 },
+      { workplace: "BO", people: 6, behind: 20 },
+      { workplace: "RAD", people: 3, behind: 20 },
     ],
     level0NotPassed: 4,
   },
@@ -82,11 +79,11 @@ const ROUNDS: SeedRound[] = [
     startDate: "2026-06-08",
     endDate: "2026-06-21",
     groups: [
-      { workplace: "LUZ", people: 14, pCorrect: 0.52 },
-      { workplace: "SAL", people: 9, pCorrect: 0.58 },
-      { workplace: "BO", people: 7, pCorrect: 0.7 },
-      { workplace: "URG", people: 5, pCorrect: 0.45 },
-      { workplace: "RAD", people: 2, pCorrect: 0.55 },
+      { workplace: "LUZ", people: 14, behind: 10 },
+      { workplace: "SAL", people: 9, behind: 10 },
+      { workplace: "BO", people: 7, behind: 10 },
+      { workplace: "URG", people: 5, behind: 10 },
+      { workplace: "RAD", people: 2, behind: 10 },
     ],
     level0NotPassed: 3,
   },
@@ -96,13 +93,9 @@ const ROUNDS: SeedRound[] = [
     startDate: "2026-10-05",
     endDate: "2026-10-18",
     endedAt: new Date("2026-10-16T14:00:00Z"), // ended early by the admin
-    groups: [
-      { workplace: "LUZ", people: 15, pCorrect: 0.62 },
-      { workplace: "SAL", people: 10, pCorrect: 0.66 },
-      { workplace: "BO", people: 6, pCorrect: 0.78 },
-      { workplace: "URG", people: 6, pCorrect: 0.55 },
-      { workplace: "RAD", people: 4, pCorrect: 0.6 },
-    ],
+    // The newest ended round is the demo of the stage ladder: one workplace on each of stages 0-6,
+    // RAD hidden (see src/lib/emram/demo-data.ts).
+    groups: DEMO_PROFILES.map((p) => ({ workplace: p.workplace, people: p.people, behind: 0 })),
     level0NotPassed: 2,
   },
   {
@@ -111,16 +104,13 @@ const ROUNDS: SeedRound[] = [
     startDate: addDays(now, -2),
     endDate: addDays(now, 11),
     groups: [
-      { workplace: "LUZ", people: 4, pCorrect: 0.65 },
-      { workplace: "SAL", people: 3, pCorrect: 0.7 },
+      { workplace: "LUZ", people: 4, behind: 0 },
+      { workplace: "SAL", people: 3, behind: 0 },
     ],
     level0NotPassed: 1,
   },
   { name: "Jaro 2027", code: "JARO27", startDate: "2027-03-01", endDate: "2027-03-14", groups: [], level0NotPassed: 0 },
 ];
-
-// Some areas are harder than others (area id -> shift in the chance to solve its task).
-const AREA_SHIFT: Record<number, number> = { 1: 0.1, 2: 0, 3: -0.1, 4: -0.15, 5: 0.05 };
 
 // Small deterministic PRNG so the demo looks the same after every reset.
 function rng(seed: number) {
@@ -128,39 +118,6 @@ function rng(seed: number) {
     seed = (seed * 1664525 + 1013904223) % 4294967296;
     return seed / 4294967296;
   };
-}
-
-/** Each level up makes a test this much harder to solve. */
-const LEVEL_STEP = 0.2;
-
-/**
- * One synthetic adaptive run, walked through the real staircase: per area start at START_LEVEL,
- * solve with a chance that falls with the level, stop by the engine's own rules.
- */
-function simulateRun(random: () => number, ability: number) {
-  const answers = [];
-  for (const area of [1, 2, 3, 4, 5] as const) {
-    const history: StepResult[] = [];
-    let level: Level = START_LEVEL;
-    while (!shouldStopArea(history, MAX_TESTS_PER_AREA)) {
-      const test = CATALOGUE.find((t) => t.area === area && t.level === level)!;
-      const pSolve = ability + (AREA_SHIFT[area] ?? 0) - (level - 2) * LEVEL_STEP;
-      const roll = random();
-      const outcome: Outcome = roll < pSolve * 0.75 ? "pass" : roll < pSolve ? "ok" : "fail";
-      history.push({ level, outcome });
-      answers.push({
-        seq: answers.length,
-        taskId: test.id,
-        area,
-        competence: test.competence,
-        level: LEVEL_KEY[level],
-        outcome,
-        durationMs: Math.round(8_000 + random() * 20_000),
-      });
-      level = nextLevel(level, outcome);
-    }
-  }
-  return answers;
 }
 
 /** A moment inside the round, before it stopped (and before now for the running round). */
@@ -187,7 +144,7 @@ async function seedFollowup(
   random: () => number,
   roundId: string,
   workplaceId: string,
-  answers: ReturnType<typeof simulateRun>,
+  answers: Parameters<typeof scoreAreas>[0],
 ) {
   if (random() > 0.7) return; // some people skip the questionnaire
   const band = followupBand(scoreAreas(answers));
@@ -234,10 +191,15 @@ async function main() {
     });
     let i = 0;
     for (const group of r.groups) {
+      const profile = DEMO_PROFILES.find((p) => p.workplace === group.workplace)!;
+      const levels = levelsForGroup(profile, group.people, group.behind, random);
       for (let k = 0; k < group.people; k++, i++, people++) {
+        // One adaptive run per person: areas in order, each walked through the real staircase.
+        const answers = AREAS.flatMap(({ id }) =>
+          answersForLevel(id, levels[id][k]).map((a) => ({ ...a, area: id })),
+        ).map((a, seq) => ({ ...a, seq, durationMs: Math.round(8_000 + random() * 20_000) }));
         const finishedAt = momentIn(r, i);
         const role = pickRole(random, group.workplace);
-        const answers = simulateRun(random, group.pCorrect + (random() - 0.5) * 0.3);
         await prisma.participant.create({
           data: {
             roundId: round.id,

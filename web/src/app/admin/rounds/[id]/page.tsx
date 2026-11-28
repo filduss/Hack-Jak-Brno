@@ -144,6 +144,13 @@ async function EndedResults({ round, older }: { round: Round; older: Round[] }) 
       >
         <WorkplaceTable rows={results.workplaces} />
       </Section>
+
+      <Link
+        href={`/admin/stages?round=${round.id}`}
+        className="mt-8 inline-flex min-h-11 items-center text-base font-medium text-accent print:hidden"
+      >
+        Stupně připravenosti tohoto průzkumu ›
+      </Link>
     </>
   );
 }
