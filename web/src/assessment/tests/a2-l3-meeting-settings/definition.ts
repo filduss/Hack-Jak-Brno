@@ -11,7 +11,7 @@ export const definition: TestDefinition = {
   title: "Secure an online case meeting (AI note-taker, link, recording)",
   instruction: () => "Nastavte schůzku o pacientovi tak, aby byla bezpečná, a uložte ji.",
   help: () => "Schůzka o pacientovi: přístup jen pro pozvané, bez nahrávání, AI zápis vypnout nebo jen se souhlasem a odebrat soukromé či cizí adresy.",
-  timeLimitMs: 30_000,
+  helpAfterMs: 25_000,
   passTimeMs: 25_000,
   completion: "auto",
   variantCount: 3,

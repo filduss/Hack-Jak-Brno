@@ -12,11 +12,12 @@ export const definition: TestDefinition = {
   title: "Fill a structured template (SBAR / meeting minutes) from notes",
   instruction: (_v, role) =>
     isClinical(role) ? "Vložte poznámky do správných polí formuláře SBAR." : "Vložte poznámky do správných částí zápisu z porady.",
+  hint: () => "Poznámku přetáhněte do pole. Nebo na ni klikněte a pak na pole.",
   help: (_v, role) =>
     isClinical(role)
-      ? "S = co se děje teď, B = co bylo předtím, A = co si o tom myslíte, R = co potřebujete od kolegy. Ukazujeme, kam patří první poznámka."
-      : "Téma = o čem se jednalo, Co zaznělo = názory a informace, Rozhodnutí = na čem se shodli, Úkol = kdo co do kdy udělá. Ukazujeme, kam patří první poznámka.",
-  timeLimitMs: 30_000,
+      ? "S = co se děje teď, B = co bylo předtím, A = co si o tom myslíte, R = co potřebujete od kolegy. Ukazujeme vám, kam patří první poznámka."
+      : "Téma = o čem se jednalo, Co zaznělo = názory a informace, Rozhodnutí = na čem se shodli, Úkol = kdo co do kdy udělá. Ukazujeme vám, kam patří první poznámka.",
+  helpAfterMs: 25_000,
   passTimeMs: 25_000,
   completion: "auto",
   variantCount: 3,

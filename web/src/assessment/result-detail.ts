@@ -55,10 +55,9 @@ export type DetailRecord = {
   criticalError: boolean;
   outcome: string;
   durationMs: number;
-  timedOut: boolean;
+  skipped: boolean;
   helpUsed: boolean;
   passTimeMs: number;
-  timeLimitMs: number;
   details: Record<string, unknown>;
 };
 
@@ -484,7 +483,7 @@ export function measureTask(r: DetailRecord): Check[] {
           : "Použili jste nápovědu. S ní může být úkol nejvýš „Zčásti“.",
       ),
     );
-  if (r.timedOut) out.push(info(`Čas na úkol (${sec(r.timeLimitMs)}) vypršel. Hodnotí se, co jste stihli.`));
+  if (r.skipped) out.push(info("Úkol jste přeskočili, proto „Ještě ne“. To je v pořádku, ukazuje to, co se vyplatí procvičit."));
   else if (r.durationMs > r.passTimeMs && r.score >= PASS_SCORE && !r.helpUsed && !r.criticalError)
     out.push(info(`Úkol trval ${sec(r.durationMs)}. Pro „Zvládnuto“ je potřeba do ${sec(r.passTimeMs)}, proto „Zčásti“.`));
   else out.push(info(`Úkol trval ${sec(r.durationMs)} (pro „Zvládnuto“ do ${sec(r.passTimeMs)}).`));

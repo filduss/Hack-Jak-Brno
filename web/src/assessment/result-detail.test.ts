@@ -38,10 +38,9 @@ function untouchedRecords(): DetailRecord[] {
           criticalError: !!rep.criticalError,
           outcome: "fail",
           durationMs: 30_000,
-          timedOut: true,
+          skipped: true,
           helpUsed: true,
           passTimeMs: 20_000,
-          timeLimitMs: 30_000,
           details: rep.details,
         });
       }
@@ -87,10 +86,9 @@ describe("measureTask", () => {
     criticalError: false,
     outcome: "ok",
     durationMs: 18_000,
-    timedOut: false,
+    skipped: false,
     helpUsed: false,
     passTimeMs: 15_000,
-    timeLimitMs: 30_000,
     details: { action: "lock" },
   };
   it("explains a slow but correct task as the reason for Zčásti", () => {

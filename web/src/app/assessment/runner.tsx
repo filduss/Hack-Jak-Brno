@@ -1,39 +1,48 @@
 "use client";
-// The real assessment: the adaptive task engine (src/assessment/shell/AssessmentRunner) with the
-// 20 tests of plans/tests. Level 0 already ran on /check. When the run ends, only test id,
-// outcome and duration go to the server (submitAssessment); then we open /results. The full task
-// reports stay only in this tab's memory for the detailed result view (results/detail-store.ts).
-// The position group (role) is asked on the intro screen and stored on the attempt (chooseRole).
+// The real assessment, after Level 0 (/check) and the workplace:
+//   1. position group ("Pracuji …"), stored on the attempt (chooseRole)
+//   2. Stage 1 warm-up (src/assessment/stages/stage1): basic mouse and keyboard, not scored or stored
+//   3. Stage 2 (src/assessment/stages/stage2): 10 mock-PC simulator tasks, fixed order
+// When Stage 2 ends, only test id, outcome and duration go to the server (submitAssessment);
+// then we open /results. The full task reports stay only in this tab's memory for the detailed
+// result view (results/detail-store.ts). The adaptive runner stays on /assessment/dev/run as a reference.
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { chooseRole, submitAssessment } from "@/app/actions";
-import { endRun } from "@/app/run-gate";
 import { rememberResultDetails } from "@/app/results/detail-store";
-import { DEFAULT_PASS_TIME_MS, TIME_LIMIT_MS } from "@/assessment/config";
+import { endRun } from "@/app/run-gate";
+import { DEFAULT_PASS_TIME_MS } from "@/assessment/config";
 import type { DetailRecord } from "@/assessment/result-detail";
-import { AssessmentRunner } from "@/assessment/shell/AssessmentRunner";
+import { RoleQuestion } from "@/assessment/shell/RoleQuestion";
+import { Stage1 } from "@/assessment/stages/stage1/Stage1";
+import { Stage2 } from "@/assessment/stages/stage2/Stage2";
 import { ALL_TESTS } from "@/assessment/tests/registry";
-import type { AssessmentSummary, TestResult } from "@/assessment/test-types";
-import { Button, FormError, Heading } from "@/components/ui";
+import type { Role, TestResult } from "@/assessment/test-types";
+import { TopBar } from "@/components/top-bar";
+import { Button, FormError, Heading, Screen } from "@/components/ui";
+
+/** role: the chosen position group; seed: random per attempt (picks the test variants). */
+type Attempt = { role: Role; seed: number };
+type Phase = { kind: "role" } | ({ kind: "stage1" | "stage2" } & Attempt) | { kind: "saving" };
 
 export function PlatformRunner() {
+  const [phase, setPhase] = useState<Phase>({ kind: "role" });
   const [error, setError] = useState<string>();
   const [saving, startSaving] = useTransition();
-  const last = useRef<AssessmentSummary | null>(null);
+  const last = useRef<TestResult[] | null>(null);
   const router = useRouter();
 
-  const save = (summary: AssessmentSummary) => {
-    last.current = summary;
+  const save = (results: TestResult[]) => {
+    last.current = results;
+    setPhase({ kind: "saving" });
     setError(undefined);
     startSaving(async () => {
       try {
-        const r = await submitAssessment(
-          summary.results.map((t) => ({ testId: t.testId, outcome: t.outcome, durationMs: t.durationMs })),
-        );
+        const r = await submitAssessment(results.map((t) => ({ testId: t.testId, outcome: t.outcome, durationMs: t.durationMs })));
         if ("error" in r) setError(r.error);
         else {
           endRun();
-          rememberResultDetails(summary.results.map(toDetailRecord));
+          rememberResultDetails(results.map(toDetailRecord));
           router.replace(r.next);
         }
       } catch {
@@ -42,25 +51,49 @@ export function PlatformRunner() {
     });
   };
 
+  if (phase.kind === "role") {
+    return (
+      <>
+        <TopBar />
+        <Screen wide tight>
+          <RoleQuestion
+            save={async (r) => (await chooseRole(r)).error}
+            onStart={(role) => setPhase({ kind: "stage1", role, seed: crypto.getRandomValues(new Uint32Array(1))[0] })}
+          />
+        </Screen>
+      </>
+    );
+  }
+
+  if (phase.kind === "stage1") return <Stage1 onFinish={() => setPhase({ ...phase, kind: "stage2" })} />;
+  if (phase.kind === "stage2") return <Stage2 role={phase.role} seed={phase.seed} onDone={save} />;
+
   if (error && !saving) {
     return (
-      <div className="mx-auto max-w-xl">
-        <Heading>Ještě chvilku</Heading>
-        <FormError>{error}</FormError>
-        <Button className="mt-8" onClick={() => last.current && save(last.current)}>
-          Uložit znovu
-        </Button>
-      </div>
+      <>
+        <TopBar />
+        <Screen wide tight>
+          <div className="mx-auto max-w-xl">
+            <Heading>Ještě chvilku</Heading>
+            <FormError>{error}</FormError>
+            <Button className="mt-8" onClick={() => last.current && save(last.current)}>
+              Uložit znovu
+            </Button>
+          </div>
+        </Screen>
+      </>
     );
   }
 
   return (
-    <AssessmentRunner
-      skipGate
-      showResults={false}
-      onRoleChosen={async (role) => (await chooseRole(role)).error}
-      onDone={save}
-    />
+    <>
+      <TopBar />
+      <Screen wide tight>
+        <p role="status" className="py-24 text-center text-xl text-ink-muted">
+          Ukládám vaše odpovědi…
+        </p>
+      </Screen>
+    </>
   );
 }
 
@@ -76,10 +109,9 @@ function toDetailRecord(t: TestResult): DetailRecord {
     criticalError: t.criticalError,
     outcome: t.outcome,
     durationMs: t.durationMs,
-    timedOut: t.timedOut,
+    skipped: t.skipped,
     helpUsed: t.helpUsed,
     passTimeMs: def?.passTimeMs ?? DEFAULT_PASS_TIME_MS,
-    timeLimitMs: def?.timeLimitMs ?? TIME_LIMIT_MS,
     details: t.details,
   };
 }

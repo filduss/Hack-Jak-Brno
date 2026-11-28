@@ -12,7 +12,7 @@ export const definition: TestDefinition = {
   title: "Move a downloaded file into the right folder",
   instruction: (v) => VARIANTS[v].instruction,
   help: (v) => VARIANTS[v].help,
-  timeLimitMs: 30_000,
+  helpAfterMs: 20_000,
   completion: "auto",
   variantCount: 3,
   component: Component,

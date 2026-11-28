@@ -11,7 +11,7 @@ export const definition: TestDefinition = {
   title: "Rank sources by reliability before a decision",
   instruction: () => "Připravujete podklady pro rozhodnutí vedení. Seřaďte zdroje od nejspolehlivějšího po nejméně spolehlivý.",
   help: () => "Nahoru patří oficiální doporučení a odborné studie, doprostřed materiály výrobce, dolů odpověď AI bez zdrojů a příspěvek z diskuse.",
-  timeLimitMs: 30_000,
+  helpAfterMs: 25_000,
   passTimeMs: 25_000,
   completion: "button",
   variantCount: 3,

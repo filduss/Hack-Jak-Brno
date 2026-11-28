@@ -1,14 +1,14 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Screen } from "@/components/ui";
-import { TopBar } from "@/components/top-bar";
 import { requireStep } from "@/lib/session";
 import { RunGate } from "../run-gate";
 import { PlatformRunner } from "./runner";
 
-// Step 4: the assessment. The adaptive task engine; tests live in src/assessment/tests.
-// Answers are saved together when it ends. A reload (or the back button) starts the whole run
-// again from Level 0, workplace and position included (RunGate).
+// Step 4: the assessment: position group, then Stage 1 and Stage 2 (src/assessment/stages), each
+// owning the full, white, non-scrolling page through StageLayout (which brings its own logo and
+// "Odejít"; the other screens of the runner show the TopBar). Answers are saved together when it
+// ends. A reload (or the back button) starts the whole run again from Level 0, workplace and
+// position included (RunGate).
 
 export const metadata: Metadata = { title: "Posouzení · Myška" };
 
@@ -23,13 +23,10 @@ async function Runner() {
 
 export default function AssessmentPage() {
   return (
-    <>
-      <TopBar />
-      <Screen wide tight>
-        <Suspense>
-          <Runner />
-        </Suspense>
-      </Screen>
-    </>
+    <div className="flex flex-1 flex-col bg-surface">
+      <Suspense>
+        <Runner />
+      </Suspense>
+    </div>
   );
 }
