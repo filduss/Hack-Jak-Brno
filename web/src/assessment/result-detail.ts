@@ -26,7 +26,6 @@ import { VARIANTS as A1L4 } from "./tests/a1-l4-source-triage/variants";
 import { KIND_CS } from "./tests/a1-l4-source-triage/score";
 import { VARIANTS as A2L1 } from "./tests/a2-l1-send-file-chat/variants";
 import { CHOICES as A2L2_CHOICES } from "./tests/a2-l2-reply-all/variants";
-import { VARIANTS as A2L3 } from "./tests/a2-l3-meeting-settings/variants";
 import { VARIANTS as A2L4 } from "./tests/a2-l4-share-permissions/variants";
 import { VARIANTS as A3L1 } from "./tests/a3-l1-bold-allergy/variants";
 import { getVariant as a3l2Variant } from "./tests/a3-l2-insert-from-mail/variants";
@@ -121,10 +120,12 @@ const EXPLAIN: Record<string, Explainer> = {
     const target = A1L2_KIND[v.target];
     const picked = typeof d.picked === "string" ? A1L2_KIND[d.picked as A1L2Kind] : undefined;
     if (d.picked === v.target) return [ok(`Filtrem Typ jste nechali zobrazit jen ${q(target)}.`)];
-    if (d.picked === "search")
-      return [todo(`Místo filtru jste klikli do hledání. Stačilo nahoře u Typ kliknout na ${q(target)}.`)];
+    const how = `Stačilo kliknout na Filtr a u Typ vybrat ${q(target)}.`;
+    if (d.picked === "search") return [todo(`Místo filtru jste použili tlačítko hledání. ${how}`)];
+    if (d.picked === "minimize" || d.picked === "maximize" || d.picked === "close")
+      return [todo(`Klikli jste na tlačítko okna. ${how}`)];
     if (picked) return [todo(`Ve filtru Typ jste vybrali ${q(picked)}. Hledané byly ${q(target)}.`)];
-    return [todo(`Filtr Typ jste nepoužili. Stačilo nahoře kliknout na ${q(target)}.`)];
+    return [todo(`Filtr Typ jste nepoužili. ${how}`)];
   },
 
   "A1-L3-check-ai-summary": (r, d) => {
@@ -182,30 +183,13 @@ const EXPLAIN: Record<string, Explainer> = {
     return [todo(`Zvolili jste ${label(got)}, takže by zpráva šla někomu novému. Sem patří ${label("reply")}.`)];
   },
 
-  "A2-L3-meeting-settings": (r, d) => {
-    if (d.cancelled || d.wrongAction === "cancel") return [todo("Nastavení jste zrušili, porada zůstala otevřená tak, jak byla.")];
-    const v = A2L3[r.variant];
-    const f = (d.final ?? {}) as { link?: string; recording?: boolean; ai?: string; participants?: string[] };
-    const out: Check[] = [];
-    out.push(f.link === "invited" ? ok("Přístup jen pro pozvané.") : todo("Odkaz zůstal otevřený pro kohokoli. Má být jen pro pozvané."));
-    out.push(
-      f.ai === "off"
-        ? ok("AI zápis vypnutý.")
-        : f.ai === "consent"
-          ? ok("AI zápis jen se souhlasem všech.")
-          : todo("AI zápis zůstal zapnutý bez souhlasu všech."),
-    );
-    for (const p of v.participants.filter((x) => x.mustRemove))
-      out.push(
-        f.participants?.includes(p.id)
-          ? todo(`${q(p.label)} zůstává mezi pozvanými. Soukromá adresa na poradu o pacientovi nepatří.`)
-          : ok(`Soukromou adresu ${q(p.label)} jste odebrali.`),
-      );
-    for (const p of v.participants.filter((x) => !x.mustRemove && f.participants && !f.participants.includes(x.id)))
-      out.push(todo(`${q(p.label)} jste odebrali, ale na poradu patří. Odebrat se měly jen soukromé a cizí adresy.`));
-    if (v.initial.recording || f.recording)
-      out.push(f.recording ? todo("Porada se dál nahrává. U porady o pacientovi má být nahrávání vypnuté.") : ok("Nahrávání vypnuté."));
-    return out;
+  "A2-L3-share-document": (_r, d) => {
+    if (!d.shared) return [todo("Dokument jste nenasdíleli. Pomůže kliknout na Sdílet vpravo nahoře.")];
+    return [
+      d.access === "invited"
+        ? ok("Dokument otevře jen pozvaný kolega nebo kolegyně.")
+        : todo("Dokument by otevřel kdokoli s odkazem. Pro jednoho člověka stačí volba Jen pozvaní lidé."),
+    ];
   },
 
   "A2-L4-share-permissions": (r, d) => {

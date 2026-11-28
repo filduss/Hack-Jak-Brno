@@ -125,7 +125,7 @@ export const TASK_INFO: Record<string, TaskInfo> = {
   },
   "A1-L2-search-guideline": {
     situationCs: same("Zobrazit v seznamu souborů jen jeden typ"),
-    tipCs: same("Nahoře u Typ klikněte na to, co hledáte. Seznam pak ukáže jen to."),
+    tipCs: same("Klikněte na Filtr a u Typ vyberte, co hledáte. Seznam pak ukáže jen to."),
   },
   "A1-L3-check-ai-summary": {
     situationCs: same("Zkontrolovat shrnutí tabulky, které napsala AI"),
@@ -149,10 +149,10 @@ export const TASK_INFO: Record<string, TaskInfo> = {
       "Odpovědět jde jen odesílateli, Odpovědět všem i všem v poli Komu. U e-mailu pro celé oddělení většinou stačí Odpovědět.",
     ),
   },
-  "A2-L3-meeting-settings": {
-    situationCs: same("Bezpečně nastavit online poradu o pacientovi"),
+  "A2-L3-share-document": {
+    situationCs: same("Nasdílet dokument jen jednomu kolegovi"),
     tipCs: same(
-      "Přístup jen pro pozvané, bez nahrávání, AI zápis vypnout nebo jen se souhlasem všech, odebrat soukromé adresy.",
+      "Když dokument posíláte jednomu člověku, zvolte v okně Sdílet „Jen pozvaní lidé“. „Kdokoli s odkazem“ otevře dokument každému, komu se odkaz dostane.",
     ),
   },
   "A2-L4-share-permissions": {

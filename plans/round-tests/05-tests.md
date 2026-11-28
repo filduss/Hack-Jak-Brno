@@ -66,10 +66,10 @@ Legend. **Mode**: `reset` (one action; the test restarts after a wrong try) or `
 - retryText: "Zkuste to znovu. Odpovídáte na e-mail o školení a jen odesílateli?"
 - **Mobile** ("Pošta"): starts in the canteen mail; „Zpět“ → `MailListMobile` → training mail → `MailRead` with the three buttons in the `BottomBar`; a `Toast` shows who the new message goes to. Help outlines Zpět, the mail, then Odpovědět.
 
-#### A2-L3-meeting-settings · 2.4 · L3 · auto (Uložit/Zrušit)
-- Phase 2: Mode `keep`. Unlock: `saved: false, cancelled: false`. Critical: none. Solved: all items safe and saved (cancel = score 0 → retry).
-- retryText: "Schůzka ještě není úplně bezpečná. Projděte nastavení a účastníky znovu."
-- **Mobile** ("Schůzky"): `AppBar` "Upravit schůzku" with a text button "Zrušit" left; `Section` "Přístup": `SelectRow` link access, `SwitchRow` "Čekárna"; `Section` "Záznam": `SwitchRow` "Nahrávání", `SelectRow` "AI zápis"; `Section` "Účastníci": `ListRow` per participant (name + address as subtitle so private/external addresses are visible) with a trash `IconButton` "Odebrat"; `BottomBar` `PrimaryButton` "Uložit". Help highlights each unsafe row.
+#### A2-L3-share-document · 2.2 · L3 · auto (Sdílet)
+- Replaces A2-L3-meeting-settings (2026-11-28, see `docs/notes/2026-11-28-2140-filip-a2-l3-share-document.md`). Spec: `plans/tests/area-2-communication/A2-L3-share-document.md`.
+- One try. Marked wrong buttons: none (Zrušit only closes the dialog). Critical: none. Solved: shared with „Jen pozvaní lidé“; read or edit both count.
+- **Mobile** ("Dokumenty"): `AppBar` with "Sdílet" → share screen (`AppBar` "Sdílet dokument" with Zpět, `Section` "Komu", two radio groups, `BottomBar` `PrimaryButton` "Sdílet"); `Toast` "Dokument nasdílen".
 
 #### A2-L4-share-permissions · 2.2 · L4 · auto (Uložit)
 - Phase 2: Mode `keep`. Unlock: `saved: false`. **Critical kept**: saved with the public link on while an external group has more than read (existing rule). Solved: every check correct.

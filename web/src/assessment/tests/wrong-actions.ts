@@ -6,7 +6,7 @@ import { WRONG_ACTIONS as A1L3 } from "./a1-l3-check-ai-summary/score";
 import { WRONG_ACTIONS as A1L4 } from "./a1-l4-source-triage/score";
 import { WRONG_ACTIONS as A2L1 } from "./a2-l1-send-file-chat/score";
 import { WRONG_ACTIONS as A2L2 } from "./a2-l2-reply-all/score";
-import { WRONG_ACTIONS as A2L3 } from "./a2-l3-meeting-settings/score";
+import { WRONG_ACTIONS as A2L3 } from "./a2-l3-share-document/score";
 import { WRONG_ACTIONS as A2L4 } from "./a2-l4-share-permissions/score";
 import { WRONG_ACTIONS as A3L1 } from "./a3-l1-bold-allergy/score";
 import { WRONG_ACTIONS as A3L2 } from "./a3-l2-insert-from-mail/score";
@@ -28,7 +28,7 @@ export const WRONG_ACTIONS_BY_TEST: Readonly<Record<string, Readonly<Record<stri
   "A1-L4-source-triage": A1L4,
   "A2-L1-send-file-chat": A2L1,
   "A2-L2-reply-all": A2L2,
-  "A2-L3-meeting-settings": A2L3,
+  "A2-L3-share-document": A2L3,
   "A2-L4-share-permissions": A2L4,
   "A3-L1-bold-allergy": A3L1,
   "A3-L2-insert-from-mail": A3L2,
