@@ -30,7 +30,7 @@ import { VARIANTS as A2L3 } from "./tests/a2-l3-meeting-settings/variants";
 import { VARIANTS as A2L4 } from "./tests/a2-l4-share-permissions/variants";
 import { VARIANTS as A3L1 } from "./tests/a3-l1-bold-allergy/variants";
 import { getVariant as a3l2Variant } from "./tests/a3-l2-insert-from-mail/variants";
-import { VARIANTS as A3L3 } from "./tests/a3-l3-mail-rule/variants";
+import { VARIANTS as A3L3 } from "./tests/a3-l3-sum-formula/variants";
 import { getVariant as a3l4Variant } from "./tests/a3-l4-conditional-format/variants";
 import { VARIANTS as A4L2 } from "./tests/a4-l2-phishing/variants";
 import { VARIANTS as A4L3 } from "./tests/a4-l3-review-mail/variants";
@@ -42,7 +42,7 @@ import { URGENCY_CS, type Urgency } from "./tests/a5-l4-helpdesk-ticket/score";
 import { KIND as MFA_KIND, LABELS as MFA_LABELS, type OptionId } from "./tests/a4-l4-mfa-vishing/score";
 import type { Choice as ReplyChoice } from "./tests/a2-l2-reply-all/score";
 import type { Perm, Expiry } from "./tests/a2-l4-share-permissions/score";
-import type { Condition, Actions } from "./tests/a3-l3-mail-rule/score";
+import { CORRECT as A3L3_CORRECT, fmt as fmtNum, resultOf as a3l3Result, type FormulaId } from "./tests/a3-l3-sum-formula/score";
 import { fmt as cfFmt, OP_CS, type Rule as CfRule } from "./tests/a3-l4-conditional-format/score";
 import type { ActionId as LockAction } from "./tests/a4-l1-lock-screen/score";
 import type { Part as MailPart } from "./tests/a4-l2-phishing/score";
@@ -86,8 +86,6 @@ const EXPIRY_CS: Record<Expiry, string> = {
   "30d": "30 dní",
   nextMonth: "do konce příštího měsíce",
 };
-const COLOR_CS: Record<Actions["flagColor"], string> = { red: "červená", orange: "oranžová", green: "zelená", blue: "modrá" };
-const FOLDER_CS: Record<Actions["moveFolder"], string> = { lab: "Laboratoř", transfuze: "Transfuze", nis: "NIS", archiv: "Archiv" };
 const LOCK_CS: Record<LockAction, string> = {
   lock: "Zamknout",
   logout: "Odhlásit se",
@@ -263,41 +261,20 @@ const EXPLAIN: Record<string, Explainer> = {
       });
   },
 
-  "A3-L3-mail-rule": (r, d) => {
+  "A3-L3-sum-formula": (r, d) => {
     const v = A3L3[r.variant];
-    const matched = Array.isArray(d.matched) ? (d.matched as string[]) : [];
-    const subj = (id: string) => v.inbox.find((m) => m.id === id)?.subject ?? id;
-    const out: Check[] = [];
-    const missing = v.keyed.filter((id) => !matched.includes(id));
-    const extra = matched.filter((id) => !v.keyed.includes(id));
-    if (matched.length === 0) out.push(todo("Pravidlo nezachytilo žádnou zprávu. Vyplňte podmínky: od koho a jaký předmět."));
-    else if (!missing.length && !extra.length) out.push(ok(`Pravidlo zachytilo přesně ty správné zprávy (${v.keyed.length}).`));
-    for (const id of missing) out.push(todo(`Pravidlo nezachytilo zprávu ${q(subj(id))}.`));
-    for (const id of extra) out.push(partly(`Pravidlo zachytilo i zprávu navíc: ${q(subj(id))}.`));
-    const a = (d.actions ?? {}) as Partial<Actions>;
-    const req = v.required;
-    if (req.flagColor)
-      out.push(
-        a.flag && a.flagColor === req.flagColor
-          ? ok(`Označit barvou: ${COLOR_CS[req.flagColor]}.`)
-          : todo(`Chybí označení barvou: ${COLOR_CS[req.flagColor]}.`),
-      );
-    if (req.alert) out.push(a.alert ? ok("Zobrazit upozornění.") : todo("Chybí Zobrazit upozornění."));
-    if (req.moveFolder)
-      out.push(
-        a.move && a.moveFolder === req.moveFolder
-          ? ok(`Přesunout do složky ${FOLDER_CS[req.moveFolder]}.`)
-          : todo(`Chybí přesun do složky ${FOLDER_CS[req.moveFolder]}.`),
-      );
-    if (a.move && a.moveFolder && a.moveFolder !== req.moveFolder)
-      out.push(todo(`Přesun do složky ${FOLDER_CS[a.moveFolder]} zadání nežádalo. Zprávy by se hledaly jinde.`));
-    if (a.flag && !req.flagColor) out.push(todo("Označení barvou zadání nežádalo. Pravidlo má dělat jen to, co je v zadání."));
-    if (a.alert && !req.alert) out.push(todo("Upozornění zadání nežádalo. Pravidlo má dělat jen to, co je v zadání."));
-    if (a.del) out.push(todo("Pravidlo by zprávy mazalo. Důležitá zpráva by se tak ztratila."));
-    const conds = Array.isArray(d.conditions) ? (d.conditions as Condition[]) : [];
-    const active = conds.filter((c) => c.value?.trim());
-    if (active.length) out.push(info(`Vaše podmínky: ${active.map((c) => q(c.value.trim())).join(", ")}.`));
-    return out;
+    if (!v) return [];
+    const code = (id: FormulaId) => v.formulas.find((f) => f.id === id)?.code ?? id;
+    const right = `Součet celého sloupce dá ${q(code(A3L3_CORRECT))}.`;
+    const got = d.choice as FormulaId | null;
+    if (!got) return [todo(`Vzorec jste nevybrali. ${right}`)];
+    if (got === A3L3_CORRECT) return [ok(`Zvolili jste vzorec ${q(code(got))}. Sečte všechny řádky a přepočítá se sám.`)];
+    const what: Record<Exclude<FormulaId, "sumRange">, string> = {
+      sumTwo: "sečte jen první a poslední řádek (středník odděluje jednotlivé buňky, dvojtečka znamená rozsah)",
+      average: "spočítá průměr, ne součet",
+      count: "spočítá, kolik je řádků, ne kolik je kusů",
+    };
+    return [todo(`Zvolili jste vzorec ${q(code(got))}, který ${what[got as keyof typeof what]}: vyšlo by ${fmtNum(a3l3Result(got, v))}. ${right}`)];
   },
 
   "A3-L4-conditional-format": (r, d) => {
@@ -391,7 +368,7 @@ const EXPLAIN: Record<string, Explainer> = {
           ? ok(`Zvětšili jste písmo na ${z} %.`)
           : z >= 110
             ? partly(`Písmo je na ${z} %. Kolegyni by pomohlo aspoň 125 %.`)
-            : todo("Písmo zůstalo malé. Kolegyni by pomohla lupa 125–200 %."),
+            : todo("Písmo zůstalo malé. Kolegyni by pomohlo zvětšit text na 125–200 % (Nastavení → Velikost textu)."),
       );
     }
     if (v.need === "glare")

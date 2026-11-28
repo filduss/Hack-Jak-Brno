@@ -171,11 +171,9 @@ export const TASK_INFO: Record<string, TaskInfo> = {
       "Klikněte na text, pravým tlačítkem myši zvolte Kopírovat (nebo Ctrl+C). Klikněte na místo v dokumentu a zvolte Vložit (nebo Ctrl+V).",
     ),
   },
-  "A3-L3-mail-rule": {
-    situationCs: same("Nastavit pravidlo, které samo třídí e-maily"),
-    tipCs: same(
-      "Nejdřív podmínky (od koho, jaký předmět), pak akce (barva, složka, upozornění). Náhled ukáže, co pravidlo zachytí.",
-    ),
+  "A3-L3-sum-formula": {
+    situationCs: same("Vybrat vzorec, který sečte sloupec"),
+    tipCs: same("Součet sloupce: =SUMA(B2:B9). Dvojtečka znamená rozsah od–do, středník jen jednotlivé buňky."),
   },
   "A3-L4-conditional-format": {
     situationCs: same("Nastavit v tabulce, aby se hodnoty mimo normu zvýraznily samy"),
@@ -216,7 +214,7 @@ export const TASK_INFO: Record<string, TaskInfo> = {
   "A5-L2-adjust-setting": {
     situationCs: same("Upravit počítač podle potřeby kolegyně"),
     tipCs: same(
-      "Velikost písma, tmavý režim i diktování najdete v nastavení (⚙). Písmo zvětšíte i klávesami Ctrl a +.",
+      "Velikost textu, tmavý režim i diktování najdete v Nastavení. Písmo zvětšíte i klávesami Ctrl a +.",
     ),
   },
   "A5-L3-nis-wont-load": {

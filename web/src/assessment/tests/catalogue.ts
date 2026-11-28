@@ -25,7 +25,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   { id: "A2-L4-share-permissions", area: 2, level: 4, competence: "2.2" },
   { id: "A3-L1-bold-allergy", area: 3, level: 1, competence: "3.2" },
   { id: "A3-L2-insert-from-mail", area: 3, level: 2, competence: "3.2" },
-  { id: "A3-L3-mail-rule", area: 3, level: 3, competence: "3.4" },
+  { id: "A3-L3-sum-formula", area: 3, level: 3, competence: "3.4" },
   { id: "A3-L4-conditional-format", area: 3, level: 4, competence: "3.2" },
   { id: "A4-L1-lock-screen", area: 4, level: 1, competence: "4.1" },
   { id: "A4-L2-phishing", area: 4, level: 2, competence: "4.2" },
