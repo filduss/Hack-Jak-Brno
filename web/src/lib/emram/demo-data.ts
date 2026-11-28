@@ -19,8 +19,8 @@ function sh(belowBasic: number, basic: number, intermediate: number, advanced: n
 export type DemoProfile = {
   workplace: string; // Workplace.code from seed.ts
   people: number; // size of the newest ended round's group
-  shares: LevelShares; // same for all areas ...
-  overrides?: Partial<Record<AreaId, LevelShares>>; // ... except these
+  shares: LevelShares; // the weakest area (Bezpečnost), which sets the stage; other areas are lifted by AREA_LIFT ...
+  overrides?: Partial<Record<AreaId, LevelShares>>; // ... except these, used as given
   expectedStage: StageId | null; // null = hidden (< MIN_GROUP_SIZE)
 };
 
@@ -38,6 +38,15 @@ export const DEMO_PROFILES: DemoProfile[] = [
 
 const ORDER: AreaLevel[] = ["below_basic", "basic", "intermediate", "advanced", "highly_advanced"];
 const AREA_IDS: AreaId[] = [1, 2, 3, 4, 5];
+
+/**
+ * Percentage points each area sits above a workplace's base shares, so the areas differ in the demo
+ * (management's "Na co se zaměřit" needs a ranking): Bezpečnost weakest (typical in hospitals),
+ * then Řešení problémů, Práce s informacemi, Tvorba dokumentů, Komunikace strongest.
+ * Lifting only moves people up, so every area is at least as strong as Bezpečnost and the stage,
+ * set by the weakest area, stays exactly `expectedStage` (demo-data.test.ts proves it).
+ */
+export const AREA_LIFT: Record<AreaId, number> = { 1: 20, 2: 80, 3: 30, 4: 0, 5: 8 };
 
 /** Largest-remainder quotas, then a seeded shuffle. Deterministic for a given `random`. */
 export function assignLevels(n: number, shares: LevelShares, random: () => number): AreaLevel[] {
@@ -67,6 +76,17 @@ export function shiftDown(shares: LevelShares, points: number): LevelShares {
   return out;
 }
 
+/** Move up to `points` percentage points from every level to the one above (mirror of shiftDown). */
+export function shiftUp(shares: LevelShares, points: number): LevelShares {
+  const last = ORDER.length - 1;
+  const moved = ORDER.map((l, i) => (i === last ? 0 : Math.min(points, shares[l])));
+  const out = {} as LevelShares;
+  ORDER.forEach((l, i) => {
+    out[l] = shares[l] - moved[i] + (i > 0 ? moved[i - 1] : 0);
+  });
+  return out;
+}
+
 /** One level per person and area for a group of `people`. Person i takes `[area][i]`. */
 export function levelsForGroup(
   profile: DemoProfile,
@@ -76,7 +96,8 @@ export function levelsForGroup(
 ): Record<AreaId, AreaLevel[]> {
   const out = {} as Record<AreaId, AreaLevel[]>;
   for (const area of AREA_IDS) {
-    out[area] = assignLevels(people, shiftDown(profile.overrides?.[area] ?? profile.shares, behindPoints), random);
+    const base = profile.overrides?.[area] ?? shiftUp(profile.shares, AREA_LIFT[area]);
+    out[area] = assignLevels(people, shiftDown(base, behindPoints), random);
   }
   return out;
 }

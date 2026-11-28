@@ -3,7 +3,8 @@ import { AREAS } from "@/assessment/areas";
 import { scoreAreas, type AreaScores } from "@/assessment/scoring";
 import type { AreaLevel } from "@/assessment/types";
 import type { LatestResult } from "../aggregate";
-import { answersForLevel, assignLevels, DEMO_PROFILES, levelsForGroup, shiftDown } from "./demo-data";
+import { AREA_LIFT, answersForLevel, assignLevels, DEMO_PROFILES, levelsForGroup, shiftDown, shiftUp } from "./demo-data";
+import { summarizeRound } from "../aggregate";
 import { summarizeReadiness } from "./evaluate";
 
 // Same generator as prisma/seed.ts.
@@ -39,6 +40,17 @@ describe("shiftDown", () => {
   });
 });
 
+describe("shiftUp", () => {
+  it("keeps 100 % and moves people one level up", () => {
+    const s = shiftUp({ below_basic: 30, basic: 40, intermediate: 25, advanced: 5, highly_advanced: 0 }, 10);
+    expect(s).toEqual({ below_basic: 20, basic: 40, intermediate: 25, advanced: 10, highly_advanced: 5 });
+    expect(Object.values(s).reduce((a, b) => a + b, 0)).toBe(100);
+  });
+  it("leaves Bezpečnost on the base shares", () => {
+    expect(AREA_LIFT[4]).toBe(0);
+  });
+});
+
 describe("demo profiles", () => {
   const random = rng(42);
   const results: LatestResult[] = [];
@@ -67,6 +79,14 @@ describe("demo profiles", () => {
   it("makes Bezpečnost the biggest gap of LUZ", () => {
     const luz = r.workplaces.find((w) => w.id === "LUZ");
     expect(luz?.status === "ok" && luz.gaps[0].area).toBe(4);
+  });
+
+  it("ranks the areas for management: Bezpečnost needs the most support, Komunikace the least", () => {
+    const pct = summarizeRound(results).needSupportPct;
+    const order = AREAS.map((a) => a.id).sort((a, b) => (pct[b] ?? 0) - (pct[a] ?? 0));
+    expect(order[0]).toBe(4);
+    expect(order[4]).toBe(2);
+    expect(new Set(Object.values(pct)).size).toBe(5); // all five differ
   });
 });
 

@@ -5,14 +5,26 @@ import Link from "next/link";
 import { Card, Heading, Lead } from "@/components/ui";
 import { isAdmin } from "@/lib/admin";
 import { MIN_GROUP_SIZE } from "@/lib/config";
+import { buildFocus } from "@/lib/focus";
 import { completedCount, listRounds, roundResults, roundSummary, type RoundRow } from "@/lib/round-results";
 import { formatDay, formatPeriod, lastDay, STATUS_LABEL_CS, type RoundStatus } from "@/lib/rounds";
 import { deleteRound, endRound } from "../../actions";
 import { ConfirmAction } from "../../forms";
+import { FocusSection } from "../../focus-parts";
 import { FollowupResults } from "../../followup-parts";
-import { AdminFrame, AdminLogin, AreaMeters, NEED_SUPPORT_EXPLAINED, Section, Stat, StatRow, WorkplaceTable } from "../../parts";
+import {
+  AdminFrame,
+  AdminLogin,
+  AreaMeters,
+  NEED_SUPPORT_EXPLAINED,
+  Section,
+  Stat,
+  StatRow,
+  WorkplaceTable,
+} from "../../parts";
 
-// One survey round. Planned and running: the code and a count. Ended: the aggregated results.
+// One survey round. Planned and running: the code and a count. Ended: the aggregated results,
+// led by "Na co se zaměřit" (src/lib/focus.ts): DigComp-grounded priorities for management.
 
 export const metadata: Metadata = { title: "Průzkum · Správa · Myška" };
 
@@ -130,6 +142,16 @@ async function EndedResults({ round, older }: { round: Round; older: Round[] }) 
           note="neprošli úvodním vyzkoušením s myší"
         />
       </StatRow>
+
+      <FocusSection
+        focus={buildFocus({
+          needSupportPct: results.summary.needSupportPct,
+          before: before && { name: before.name, needSupportPct: before.summary.needSupportPct },
+          workplaces: results.workplaces,
+          tasks: results.tasks,
+          level0NotPassed: results.level0NotPassed,
+        })}
+      />
 
       <Section
         title="Oblasti"

@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { scoreAreas } from "@/assessment/scoring";
 import { latestPerParticipant, summarizeRound, summarizeWorkplaces, type LatestResult } from "./aggregate";
 import { summarizeFeedback } from "./feedback-summary";
+import { summarizeTasks } from "./focus";
 import { summarizeReadiness } from "./emram/evaluate";
 import { prisma } from "./prisma";
 import { roundStatus, type RoundStatus } from "./rounds";
@@ -33,13 +34,22 @@ export function completedCount(roundId: string) {
   return prisma.participant.count({ where: { roundId, attempts: { some: { finishedAt: { not: null } } } } });
 }
 
-async function latestResults(roundId: string): Promise<LatestResult[]> {
+/** Each person's latest finished attempt in the round, with its answers. Server only, never shown as is. */
+async function latestAttempts(roundId: string) {
   const attempts = await prisma.attempt.findMany({
     where: { finishedAt: { not: null }, participant: { roundId } },
     orderBy: { finishedAt: "desc" },
-    select: { participantId: true, workplaceId: true, answers: { orderBy: { seq: "asc" }, select: { seq: true, area: true, level: true, outcome: true } } },
+    select: {
+      participantId: true,
+      workplaceId: true,
+      answers: { orderBy: { seq: "asc" }, select: { seq: true, taskId: true, area: true, level: true, outcome: true } },
+    },
   });
-  return latestPerParticipant(attempts).map((a) => ({ workplaceId: a.workplaceId, scores: scoreAreas(a.answers) }));
+  return latestPerParticipant(attempts);
+}
+
+async function latestResults(roundId: string): Promise<LatestResult[]> {
+  return (await latestAttempts(roundId)).map((a) => ({ workplaceId: a.workplaceId, scores: scoreAreas(a.answers) }));
 }
 
 /** Whole-round summary only (for comparisons across rounds). */
@@ -49,13 +59,16 @@ export async function roundSummary(roundId: string) {
 
 /** Everything the round tab shows once the round has ended. */
 export async function roundResults(roundId: string) {
-  const [results, level0NotPassed, workplaces] = await Promise.all([
-    latestResults(roundId),
+  const [attempts, level0NotPassed, workplaces] = await Promise.all([
+    latestAttempts(roundId),
     prisma.participant.count({ where: { roundId, level0Status: "not_passed" } }),
     prisma.workplace.findMany({ select: { id: true, name: true } }),
   ]);
+  const results = attempts.map((a) => ({ workplaceId: a.workplaceId, scores: scoreAreas(a.answers) }));
   return {
     summary: summarizeRound(results),
+    // Per-task counts over the whole round (never per workplace), each hidden below MIN_GROUP_SIZE.
+    tasks: summarizeTasks(attempts.map((a) => a.answers)),
     level0NotPassed,
     workplaces: summarizeWorkplaces(
       workplaces.sort((a, b) => a.name.localeCompare(b.name, "cs")),
@@ -78,10 +91,10 @@ export async function roundFeedback(roundId: string) {
 export async function roundMentors(roundId: string) {
   const rows = await prisma.mentorVolunteer.findMany({
     where: { roundId },
-    select: { id: true, name: true, workplace: { select: { name: true } } },
+    select: { id: true, name: true, contact: true, workplace: { select: { name: true } } },
   });
   return rows
-    .map((r) => ({ id: r.id, name: r.name, workplace: r.workplace.name }))
+    .map((r) => ({ id: r.id, name: r.name, contact: r.contact, workplace: r.workplace.name }))
     .sort((a, b) => a.workplace.localeCompare(b.workplace, "cs") || a.name.localeCompare(b.name, "cs"));
 }
 
