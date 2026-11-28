@@ -14,14 +14,15 @@ export function areaName(id: number): string {
   return AREAS.find((a) => a.id === id)?.nameCs ?? `Oblast ${id}`;
 }
 
-/** Ordered from lowest to highest; the index drives the 4-step meter on the result screen. */
-export const AREA_LEVELS: AreaLevel[] = ["below_basic", "basic", "intermediate", "advanced"];
+/** Ordered from lowest to highest; the index drives the 4-step meter on the result screen (below_basic = empty). */
+export const AREA_LEVELS: AreaLevel[] = ["below_basic", "basic", "intermediate", "advanced", "highly_advanced"];
 
 export const AREA_LEVEL_LABEL_CS: Record<AreaLevel, string> = {
   below_basic: "Začínáte",
   basic: "Základní",
   intermediate: "Středně pokročilá",
   advanced: "Pokročilá",
+  highly_advanced: "Vysoce pokročilá",
 };
 
 export function levelRank(level: AreaLevel): number {

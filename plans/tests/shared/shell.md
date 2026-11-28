@@ -93,7 +93,8 @@ The mother component. A small state machine.
 ```ts
 interface RunnerProps {
   role?: Role;                 // if missing, ask on the intro screen
-  forceGate?: boolean;         // dev/demo: always show Level 0
+  skipGate?: boolean;          // Level 0 already ran on /check (real flow): start with area 1
+  showResults?: boolean;       // false: show "saving" at the end; the caller shows /results
   onDone?: (summary: AssessmentSummary) => void;  // later: persist via a server action
 }
 ```

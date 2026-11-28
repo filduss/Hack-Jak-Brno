@@ -14,8 +14,8 @@ import {
   setSession,
   STEP_PATH,
 } from "@/lib/session";
-import { findTaskSpec } from "@/assessment/plan";
-import type { Outcome } from "@/assessment/types";
+import { MAX_TESTS_PER_AREA } from "@/assessment/config";
+import { catalogueEntry, LEVEL_KEY } from "@/assessment/tests/catalogue";
 
 export type FormState = { error?: string };
 
@@ -71,39 +71,47 @@ export async function chooseWorkplace(_prev: FormState, formData: FormData): Pro
   redirect("/assessment");
 }
 
-const OUTCOMES: Outcome[] = ["correct", "partially_correct", "wrong", "timeout", "skipped"];
+const OUTCOMES = ["pass", "ok", "fail"] as const;
+type EngineOutcome = (typeof OUTCOMES)[number];
+/** At most MAX_TESTS_PER_AREA tests in each of the 5 areas. */
+const MAX_ANSWERS = 5 * MAX_TESTS_PER_AREA;
 
-export async function recordAnswer(input: { taskId: string; outcome: Outcome; durationMs: number }) {
+/**
+ * Stores one finished adaptive run and closes the attempt. The client sends only what we keep
+ * (test id, engine outcome, duration); area, competence and level come from the catalogue.
+ * Returns instead of redirecting, so the client can tell a save error from a redirect.
+ */
+export async function submitAssessment(
+  input: { testId: string; outcome: string; durationMs: number }[],
+): Promise<{ next: string } | { error: string }> {
   const p = await getParticipant();
-  if (!p?.openAttempt || !p.roundOpen) return { ok: false as const };
-  const spec = findTaskSpec(input.taskId);
-  if (!spec || !OUTCOMES.includes(input.outcome)) return { ok: false as const };
-
-  const durationMs = Math.max(0, Math.min(Math.round(Number(input.durationMs) || 0), 60 * 60 * 1000));
-  const data = {
-    area: spec.area,
-    competence: spec.competence,
-    level: spec.level,
-    outcome: input.outcome,
-    durationMs,
-  };
-  await prisma.answer.upsert({
-    where: { attemptId_taskId: { attemptId: p.openAttempt.id, taskId: spec.id } },
-    create: { attemptId: p.openAttempt.id, taskId: spec.id, ...data },
-    update: data,
-  });
-  return { ok: true as const };
-}
-
-export async function finishAttempt() {
-  const p = await getParticipant();
-  if (!p) redirect("/");
+  if (!p) return { next: "/" };
   // After the round ends nothing more is recorded: its results are final once the admin sees them.
-  if (!p.roundOpen) redirect(STEP_PATH[currentStep(p)]);
-  if (p.openAttempt) {
-    await prisma.attempt.update({ where: { id: p.openAttempt.id }, data: { finishedAt: new Date() } });
-  }
-  redirect("/results");
+  if (!p.roundOpen || !p.openAttempt) return { next: STEP_PATH[currentStep(p)] };
+  const attemptId = p.openAttempt.id;
+
+  const rows = (Array.isArray(input) ? input : []).slice(0, MAX_ANSWERS).flatMap((r) => {
+    const test = catalogueEntry(String(r?.testId));
+    if (!test || !OUTCOMES.includes(r.outcome as EngineOutcome)) return [];
+    return [
+      {
+        taskId: test.id,
+        area: test.area,
+        competence: test.competence,
+        level: LEVEL_KEY[test.level],
+        outcome: r.outcome,
+        durationMs: Math.max(0, Math.min(Math.round(Number(r.durationMs) || 0), 10 * 60 * 1000)),
+      },
+    ];
+  });
+  if (rows.length === 0) return { error: "Odpovědi se nepodařilo uložit. Zkuste to prosím znovu." };
+
+  await prisma.$transaction([
+    prisma.answer.deleteMany({ where: { attemptId } }),
+    prisma.answer.createMany({ data: rows.map((r, seq) => ({ attemptId, seq, ...r })) }),
+    prisma.attempt.update({ where: { id: attemptId }, data: { finishedAt: new Date() } }),
+  ]);
+  return { next: "/results" };
 }
 
 export async function logout() {

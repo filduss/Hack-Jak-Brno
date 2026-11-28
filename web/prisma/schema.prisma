@@ -66,19 +66,22 @@ model Attempt {
   @@index([workplaceId])
 }
 
-// One task result. Competence and level are copied from the task spec at answer time,
-// so results stay interpretable if the task catalogue changes later.
+// One test result, in the order the adaptive runner showed them (the same test can come twice
+// in one attempt, e.g. L2 -> L3 -> L2). Area, competence and level are copied from the test
+// catalogue at answer time, so results stay interpretable if the catalogue changes later.
+// Not stored on purpose (data minimisation): variant, role, help use, clicks, test details.
 model Answer {
   id          String   @id @default(cuid())
   attemptId   String
   attempt     Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
-  taskId      String
+  seq         Int // 0-based position in the attempt; the area estimate replays answers in this order
+  taskId      String // test id, e.g. "A4-L2-phishing"
   area        Int // DigComp area 1–5
-  competence  String // DigComp competence, e.g. "4.2"
-  level       String // basic | intermediate | advanced
-  outcome     String // correct | partially_correct | wrong | timeout | skipped
+  competence  String // primary DigComp competence, e.g. "4.2"
+  level       String // basic | intermediate | advanced | highly_advanced
+  outcome     String // pass | ok | fail (engine outcome, help penalty already applied)
   durationMs  Int // stored for task tuning only; never shown per person in admin
   createdAt   DateTime @default(now())
 
-  @@unique([attemptId, taskId])
+  @@unique([attemptId, seq])
 }

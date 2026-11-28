@@ -3,9 +3,6 @@
 /** Level 0 gate: seconds to finish the drag task before it counts as not passed (P5). */
 export const LEVEL0_TIME_LIMIT_S = 20;
 
-/** Hard cap for one assessment attempt; the runner finishes it automatically after this. */
-export const ASSESSMENT_MAX_MINUTES = 10;
-
 /** Admin aggregates: hide any group smaller than this (P9, GDPR re-identification risk). */
 export const MIN_GROUP_SIZE = 5;
 

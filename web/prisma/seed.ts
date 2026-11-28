@@ -4,7 +4,11 @@
 import "dotenv/config";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { buildPlan } from "../src/assessment/plan";
+import { MAX_TESTS_PER_AREA, START_LEVEL } from "../src/assessment/config";
+import { nextLevel, shouldStopArea } from "../src/assessment/engine/staircase";
+import type { StepResult } from "../src/assessment/engine/estimate";
+import type { Level, Outcome } from "../src/assessment/test-types";
+import { CATALOGUE, LEVEL_KEY } from "../src/assessment/tests/catalogue";
 import { addDays, today } from "../src/lib/rounds";
 
 const prisma = new PrismaClient({
@@ -27,6 +31,7 @@ const WORKPLACES = [
   { code: "OST", name: "Jiné pracoviště" },
 ];
 
+// pCorrect: average chance to solve an Intermediate (L2) test; each person varies around it.
 type Group = { workplace: string; people: number; pCorrect: number };
 type SeedRound = {
   name: string;
@@ -110,6 +115,39 @@ function rng(seed: number) {
   };
 }
 
+/** Each level up makes a test this much harder to solve. */
+const LEVEL_STEP = 0.2;
+
+/**
+ * One synthetic adaptive run, walked through the real staircase: per area start at START_LEVEL,
+ * solve with a chance that falls with the level, stop by the engine's own rules.
+ */
+function simulateRun(random: () => number, ability: number) {
+  const answers = [];
+  for (const area of [1, 2, 3, 4, 5] as const) {
+    const history: StepResult[] = [];
+    let level: Level = START_LEVEL;
+    while (!shouldStopArea(history, MAX_TESTS_PER_AREA)) {
+      const test = CATALOGUE.find((t) => t.area === area && t.level === level)!;
+      const pSolve = ability + (AREA_SHIFT[area] ?? 0) - (level - 2) * LEVEL_STEP;
+      const roll = random();
+      const outcome: Outcome = roll < pSolve * 0.75 ? "pass" : roll < pSolve ? "ok" : "fail";
+      history.push({ level, outcome });
+      answers.push({
+        seq: answers.length,
+        taskId: test.id,
+        area,
+        competence: test.competence,
+        level: LEVEL_KEY[level],
+        outcome,
+        durationMs: Math.round(8_000 + random() * 20_000),
+      });
+      level = nextLevel(level, outcome);
+    }
+  }
+  return answers;
+}
+
 /** A moment inside the round, before it stopped (and before now for the running round). */
 function momentIn(r: SeedRound, i: number): Date {
   const start = new Date(`${r.startDate}T07:00:00Z`).getTime();
@@ -126,7 +164,6 @@ async function main() {
   await prisma.round.deleteMany({ where: { code: { in: ROUNDS.map((r) => r.code) } } });
 
   const random = rng(42);
-  const plan = buildPlan();
   let people = 0;
   for (const r of ROUNDS) {
     const round = await prisma.round.create({
@@ -147,16 +184,7 @@ async function main() {
                 workplaceId: workplaceId[group.workplace],
                 startedAt: new Date(finishedAt.getTime() - 6 * 60_000),
                 finishedAt,
-                answers: {
-                  create: plan.map((t) => ({
-                    taskId: t.id,
-                    area: t.area,
-                    competence: t.competence,
-                    level: t.level,
-                    outcome: random() < group.pCorrect + (AREA_SHIFT[t.area] ?? 0) ? "correct" : "wrong",
-                    durationMs: Math.round(20_000 + random() * 40_000),
-                  })),
-                },
+                answers: { create: simulateRun(random, group.pCorrect + (random() - 0.5) * 0.3) },
               },
             },
           },

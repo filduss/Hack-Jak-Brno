@@ -35,7 +35,7 @@ async function latestResults(roundId: string): Promise<LatestResult[]> {
   const attempts = await prisma.attempt.findMany({
     where: { finishedAt: { not: null }, participant: { roundId } },
     orderBy: { finishedAt: "desc" },
-    select: { participantId: true, workplaceId: true, answers: { select: { area: true, level: true, outcome: true } } },
+    select: { participantId: true, workplaceId: true, answers: { orderBy: { seq: "asc" }, select: { seq: true, area: true, level: true, outcome: true } } },
   });
   return latestPerParticipant(attempts).map((a) => ({ workplaceId: a.workplaceId, scores: scoreAreas(a.answers) }));
 }
