@@ -22,19 +22,19 @@ const BANDS: BandInfo[] = [
     band: "support",
     name: "Nabídka podpory",
     rule: `Aspoň ${Math.round(FOLLOWUP_SUPPORT_MIN_SHARE * 100)} % měřených oblastí na úrovni ${L.below_basic} nebo ${L.basic}.`,
-    questions: ["Jak se díváte na nový systém", "Nabídka kontaktu na SPIS", "Hodnocení hvězdičkami", "Vzkaz"],
+    questions: ["Jak se díváte na nový systém", "Nabídka kontaktu na SPIS", "Hodnocení hvězdičkami a vzkaz"],
   },
   {
     band: "middle",
     name: "Jen hodnocení",
     rule: "Všichni ostatní, včetně lidí, u kterých se nic nezměřilo.",
-    questions: ["Hodnocení hvězdičkami", "Vzkaz"],
+    questions: ["Hodnocení hvězdičkami a vzkaz"],
   },
   {
     band: "share",
     name: "Nabídka mentoringu",
     rule: `Všechny oblasti aspoň ${L.intermediate} a aspoň ${FOLLOWUP_SHARE_MIN_ADVANCED} z nich ${L.advanced} nebo výš.`,
-    questions: ["Chtěli byste pomáhat kolegům", "Přihlášení mezi IT mentory", "Hodnocení hvězdičkami", "Vzkaz"],
+    questions: ["Chtěli byste pomáhat kolegům", "Přihlášení mezi IT mentory", "Hodnocení hvězdičkami a vzkaz"],
   },
 ];
 
