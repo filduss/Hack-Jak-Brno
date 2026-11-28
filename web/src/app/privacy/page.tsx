@@ -120,6 +120,12 @@ const DATA_MAP: { what: string; why: string; howLong: string }[] = [
     howLong: "Do smazání průzkumu nebo do „Smazat mé odpovědi“",
   },
   {
+    // Not stored anywhere: held in the open tab's memory for the "Podrobně" result view only.
+    what: "Podrobný rozbor úkolů (co jste v úkolu udělali)",
+    why: "Ukázat vám hned po testu, co se povedlo a jak se to hodnotilo",
+    howLong: "Neukládá se: zůstává jen v otevřené kartě prohlížeče, do obnovení stránky nebo odchodu",
+  },
+  {
     what: "Verze podmínek a čas souhlasu",
     why: "Doložit, že jste souhlasili",
     howLong: "Do smazání průzkumu nebo do „Smazat mé odpovědi“",

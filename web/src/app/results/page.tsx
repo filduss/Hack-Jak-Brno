@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AREA_LEVEL_LABEL_CS, AREA_LEVELS, AREAS, levelRank } from "@/assessment/areas";
 import { recommendCourses, type Course } from "@/assessment/courses";
+import { areaReasonCs, RULES_CS, stepNoteCs } from "@/assessment/result-detail";
 import {
   buildResultFeedback,
   TASK_LEVEL_CS,
@@ -13,7 +14,8 @@ import {
   type TaskStatus,
   type Tone,
 } from "@/assessment/result-feedback";
-import { scoreAreas, scoreAreasDetailed, type AreaDetails, type AreaScores } from "@/assessment/scoring";
+import { scoreAreas, scoreAreasDetailed, type AreaDetail as AreaScore, type AreaDetails, type AreaScores } from "@/assessment/scoring";
+import { catalogueEntry } from "@/assessment/tests/catalogue";
 import type { Role } from "@/assessment/test-types";
 import type { AreaLevel } from "@/assessment/types";
 import { ButtonLink, Heading, Lead, Screen } from "@/components/ui";
@@ -21,17 +23,27 @@ import { SupportContacts } from "@/components/support-contacts";
 import { TopBar } from "@/components/top-bar";
 import { prisma } from "@/lib/prisma";
 import { requireStep } from "@/lib/session";
+import { DetailAvailability, TaskBreakdown } from "./task-breakdown";
 
-// Step 5: the employee's own result. Order: a warm headline, what they just did (adaptive test,
-// DigComp 3.0), what went well, an overview of the 5 areas, then per area every task with its
-// outcome, a tip where it was not fully solved and one next step, then up to 3 courses.
-// Content and tone rules: src/assessment/result-feedback.ts. Only the employee sees this page;
-// admin sees aggregates only.
+// Step 5: the employee's own result, in two views (decision note:
+// docs/notes/2026-11-28-1448-honza-quick-and-detailed-results.md):
+// - Stručně (default): what went well, up to 3 next steps with a tip, the 5 areas, courses.
+// - Podrobně (?zobrazeni=podrobne): the measuring rules, then per area every task in the order
+//   shown with what the person did (from this tab's memory only), how it was scored, what came
+//   next, and why the area got its level.
+// Content and tone rules: src/assessment/result-feedback.ts and result-detail.ts. Only the
+// employee sees this page; admin sees aggregates only.
 
 export const metadata: Metadata = { title: "Výsledek · Myška" };
 
-async function Results() {
+type View = "quick" | "detailed";
+const DETAILED_HREF = "/results?zobrazeni=podrobne";
+
+type SearchParams = Promise<{ zobrazeni?: string }>;
+
+async function Results({ searchParams }: { searchParams: SearchParams }) {
   const participant = await requireStep("results");
+  const view: View = (await searchParams).zobrazeni === "podrobne" ? "detailed" : "quick";
   const [latest, previous] = participant.finishedAttempts;
   const answersOf = (attemptId: string) =>
     prisma.answer.findMany({
@@ -57,26 +69,50 @@ async function Results() {
     <>
       <Heading>{HEADLINE[feedback.tone]}</Heading>
       <Lead>{LEAD[feedback.tone]}</Lead>
-      <WhatYouDid feedback={feedback} />
-      <Strengths strengths={feedback.strengths} />
-      <section className="mt-14" aria-labelledby="overview-heading">
-        <h2 id="overview-heading" className="text-2xl font-semibold tracking-tight">
-          Vaše oblasti
-        </h2>
-        <p className="mt-2 text-lg text-ink-muted">Klikněte na oblast a uvidíte, jak vám šly jednotlivé úkoly.</p>
-        <AreaList details={details} before={before} />
-      </section>
-      <section className="mt-14" aria-labelledby="detail-heading">
-        <h2 id="detail-heading" className="text-2xl font-semibold tracking-tight">
-          Úkol po úkolu
-        </h2>
-        <p className="mt-2 text-lg text-ink-muted">U každé oblasti najdete, co šlo, a jeden malý další krok.</p>
-        <div className="mt-6 space-y-6">
-          {feedback.areas.map((a) => (
-            <AreaDetail key={a.area} area={a} />
-          ))}
-        </div>
-      </section>
+      <ViewSwitch view={view} />
+      {view === "quick" ? (
+        <>
+          <Strengths strengths={feedback.strengths} />
+          <NextSteps tasks={feedback.growth} />
+          <section className="mt-14" aria-labelledby="overview-heading">
+            <h2 id="overview-heading" className="text-2xl font-semibold tracking-tight">
+              Vaše oblasti
+            </h2>
+            <p className="mt-2 text-lg text-ink-muted">Klikněte na oblast a uvidíte podrobný rozbor jejích úkolů.</p>
+            <AreaList details={details} before={before} hrefBase={DETAILED_HREF} />
+            <Link
+              href={DETAILED_HREF}
+              className="mt-5 inline-flex min-h-11 items-center text-lg font-medium text-accent underline-offset-4 hover:underline"
+            >
+              Podrobně: co jste v každém úkolu udělali a jak se to hodnotilo
+            </Link>
+          </section>
+        </>
+      ) : (
+        <>
+          <WhatYouDid feedback={feedback} />
+          <HowMeasured keys={feedback.areas.flatMap((a) => a.tasks)} />
+          <section className="mt-14" aria-labelledby="overview-heading">
+            <h2 id="overview-heading" className="text-2xl font-semibold tracking-tight">
+              Vaše oblasti
+            </h2>
+            <AreaList details={details} before={before} hrefBase="" />
+          </section>
+          <section className="mt-14" aria-labelledby="detail-heading">
+            <h2 id="detail-heading" className="text-2xl font-semibold tracking-tight">
+              Úkol po úkolu
+            </h2>
+            <p className="mt-2 text-lg text-ink-muted">
+              V pořadí, jak přišly. U každého úkolu najdete, co se povedlo, jak se to hodnotilo a jak na to příště.
+            </p>
+            <div className="mt-6 space-y-6">
+              {feedback.areas.map((a) => (
+                <AreaDetail key={a.area} area={a} score={details[a.area]} />
+              ))}
+            </div>
+          </section>
+        </>
+      )}
       <Courses courses={courses} />
       <Support />
       {participant.roundOpen && (
@@ -95,7 +131,80 @@ async function Results() {
   );
 }
 
-function AreaList({ details, before }: { details: AreaDetails; before?: AreaScores }) {
+/** Two views of the same result. Links, not tabs: each view has its own address and works without JS. */
+function ViewSwitch({ view }: { view: View }) {
+  const item = (active: boolean) =>
+    `flex min-h-14 items-center justify-center rounded-xl px-4 text-lg transition-colors ${
+      active ? "bg-surface font-semibold text-ink shadow-sm" : "font-medium text-ink-muted hover:text-ink"
+    }`;
+  return (
+    <nav aria-label="Zobrazení výsledku" className="mt-8 grid grid-cols-2 gap-1 rounded-2xl border border-line bg-canvas p-1">
+      <Link href="/results" aria-current={view === "quick" ? "page" : undefined} className={item(view === "quick")}>
+        Stručně
+      </Link>
+      <Link href={DETAILED_HREF} aria-current={view === "detailed" ? "page" : undefined} className={item(view === "detailed")}>
+        Podrobně
+      </Link>
+    </nav>
+  );
+}
+
+/** Quick view: the easiest tasks not yet solved, each with one tip. */
+function NextSteps({ tasks }: { tasks: TaskFeedback[] }) {
+  return (
+    <section aria-labelledby="next-heading" className="mt-10">
+      <h2 id="next-heading" className="text-2xl font-semibold tracking-tight">
+        Kde je váš další krok
+      </h2>
+      {tasks.length > 0 ? (
+        <ul className="mt-5 space-y-5">
+          {tasks.map((t) => (
+            <li key={t.seq} className="flex items-start gap-3">
+              <StatusIcon status={t.status} />
+              <div className="min-w-0">
+                <p className="text-lg">
+                  {t.situationCs}
+                  <span className="block text-base text-ink-muted">
+                    <span className="font-medium text-ink">{TASK_STATUS_CS[t.status]}</span>
+                    {" · "}
+                    {TASK_LEVEL_CS[t.level] ?? "úkol"}
+                  </span>
+                </p>
+                {t.tipCs && (
+                  <p className="mt-2 rounded-xl bg-canvas px-4 py-3 text-base">
+                    <span className="font-semibold">Jak na to: </span>
+                    {t.tipCs}
+                  </p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-3 text-lg">Všechny úkoly jste zvládli. Podívejte se do kurzů níže, kam můžete jít dál.</p>
+      )}
+    </section>
+  );
+}
+
+/** Detailed view: the measuring rule in plain words, the same for everyone. */
+function HowMeasured({ keys }: { keys: TaskFeedback[] }) {
+  return (
+    <section aria-labelledby="how-heading" className="mt-10 rounded-3xl border border-line bg-surface px-6 py-6">
+      <h2 id="how-heading" className="text-xl font-semibold">
+        Jak jsme měřili
+      </h2>
+      <ul className="mt-3 list-disc space-y-2 pl-6 text-lg">
+        {RULES_CS.map((r) => (
+          <li key={r}>{r}</li>
+        ))}
+      </ul>
+      <DetailAvailability keys={keys.map((t) => ({ seq: t.seq, testId: t.taskId, outcome: t.outcome }))} />
+    </section>
+  );
+}
+
+function AreaList({ details, before, hrefBase }: { details: AreaDetails; before?: AreaScores; hrefBase: string }) {
   return (
     <ul className="mt-6 divide-y divide-line rounded-3xl border border-line bg-surface">
       {AREAS.map(({ id, nameCs }) => {
@@ -105,7 +214,7 @@ function AreaList({ details, before }: { details: AreaDetails; before?: AreaScor
         return (
           <li key={id}>
             <a
-              href={level ? `#oblast-${id}` : undefined}
+              href={level ? `${hrefBase}#oblast-${id}` : undefined}
               className="flex flex-col gap-3 px-6 py-5 sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
@@ -167,7 +276,7 @@ function Strengths({ strengths }: { strengths: TaskFeedback[] }) {
   return (
     <section aria-labelledby="strengths-heading" className="mt-10">
       <h2 id="strengths-heading" className="text-2xl font-semibold tracking-tight">
-        Na tomhle můžete stavět
+        Co se vám povedlo
       </h2>
       {strengths.length > 0 ? (
         <ul className="mt-5 space-y-3">
@@ -191,7 +300,7 @@ function Strengths({ strengths }: { strengths: TaskFeedback[] }) {
   );
 }
 
-function AreaDetail({ area }: { area: AreaFeedback }) {
+function AreaDetail({ area, score }: { area: AreaFeedback; score?: AreaScore }) {
   return (
     <article
       id={`oblast-${area.area}`}
@@ -210,12 +319,16 @@ function AreaDetail({ area }: { area: AreaFeedback }) {
       <p className="mt-4 text-lg">
         <span className="font-semibold">{AREA_LEVEL_LABEL_CS[area.level]}.</span> {area.meaningCs}
       </p>
-      <ul className="mt-5 space-y-4">
-        {area.tasks.map((t) => (
-          <TaskRow key={t.taskId + t.level} task={t} />
+      <ol className="mt-5 space-y-5">
+        {area.tasks.map((t, i) => (
+          <TaskRow key={t.seq} task={t} index={i + 1} noteCs={stepNoteCs(area.tasks, i)} />
         ))}
-      </ul>
-      <p className="mt-5 rounded-2xl bg-accent-soft px-5 py-4 text-lg">
+      </ol>
+      <div className="mt-5 rounded-2xl border border-line px-5 py-4">
+        <p className="text-base font-semibold">Proč tato úroveň</p>
+        <p className="mt-1 text-lg">{areaReasonCs(area.tasks, area.level, score?.confidence)}</p>
+      </div>
+      <p className="mt-4 rounded-2xl bg-accent-soft px-5 py-4 text-lg">
         <span className="font-semibold">Další krok: </span>
         {area.nextCs}
       </p>
@@ -223,25 +336,30 @@ function AreaDetail({ area }: { area: AreaFeedback }) {
   );
 }
 
-function TaskRow({ task }: { task: TaskFeedback }) {
+function TaskRow({ task, index, noteCs }: { task: TaskFeedback; index: number; noteCs: string }) {
+  const competence = catalogueEntry(task.taskId)?.competence;
   return (
-    <li className="flex items-start gap-3">
+    <li className="flex items-start gap-3 border-t border-line pt-5 first:border-t-0 first:pt-0">
       <StatusIcon status={task.status} />
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <p className="text-lg">
+          <span className="text-ink-muted">{index}. </span>
           {task.situationCs}
           <span className="block text-base text-ink-muted">
             <span className="font-medium text-ink">{TASK_STATUS_CS[task.status]}</span>
             {" · "}
             {TASK_LEVEL_CS[task.level] ?? "úkol"}
+            {competence && task.competenceCs && ` · DigComp ${competence} ${task.competenceCs}`}
           </span>
         </p>
+        <TaskBreakdown seq={task.seq} testId={task.taskId} outcome={task.outcome} />
         {task.tipCs && (
-          <p className="mt-2 rounded-xl bg-canvas px-4 py-3 text-base">
+          <p className="mt-3 rounded-xl bg-canvas px-4 py-3 text-base">
             <span className="font-semibold">Jak na to: </span>
             {task.tipCs}
           </p>
         )}
+        <p className="mt-2 text-base text-ink-muted">{noteCs}</p>
       </div>
     </li>
   );
@@ -369,13 +487,13 @@ function Chevron() {
   );
 }
 
-export default function ResultsPage() {
+export default function ResultsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <TopBar />
       <Screen>
         <Suspense>
-          <Results />
+          <Results searchParams={searchParams} />
         </Suspense>
       </Screen>
     </>

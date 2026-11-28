@@ -250,6 +250,9 @@ export const TASK_LEVEL_CS: Record<string, string> = {
 };
 
 export type TaskFeedback = {
+  /** Position in the run and the stored outcome: the detailed view matches the tab's report by them. */
+  seq: number;
+  outcome: string;
   taskId: string;
   level: string;
   status: TaskStatus;
@@ -278,6 +281,8 @@ export type ResultFeedback = {
   areas: AreaFeedback[];
   /** Up to 3 solved tasks, hardest first: "na tomhle můžete stavět". */
   strengths: TaskFeedback[];
+  /** Up to 3 tasks not fully solved, easiest first, each with its tip: the quick view's next steps. */
+  growth: TaskFeedback[];
 };
 
 type StoredAnswer = ScoredAnswer & { taskId: string };
@@ -307,12 +312,14 @@ const TONE_OF_BAND: Record<FollowupBand, Tone> = {
 export function buildResultFeedback(answers: StoredAnswer[], details: AreaDetails, role: Role | null): ResultFeedback {
   const r: Role = role ?? "nonmedical";
   const ordered = [...answers].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
-  const tasks: (TaskFeedback & { area: number })[] = ordered.map((a) => {
+  const tasks: (TaskFeedback & { area: number })[] = ordered.map((a, i) => {
     const info = TASK_INFO[a.taskId];
     const status = statusOf(a.outcome);
     const competence = catalogueEntry(a.taskId)?.competence;
     return {
       area: a.area,
+      seq: a.seq ?? i,
+      outcome: a.outcome,
       taskId: a.taskId,
       level: a.level,
       status,
@@ -344,8 +351,16 @@ export function buildResultFeedback(answers: StoredAnswer[], details: AreaDetail
     .slice(0, 3)
     .map(({ area: _area, ...t }) => t);
 
+  // Not solved yet, easiest first: the most reachable next steps lead the quick view.
+  const growth = tasks
+    .filter((t) => t.status !== "solved")
+    .sort((a, b) => LEVEL_ORDER.indexOf(a.level) - LEVEL_ORDER.indexOf(b.level))
+    .slice(0, 3)
+    .map(({ area: _area, ...t }) => t);
+
   return {
     tone: toneOf(details),
+    growth,
     solvedCount: tasks.filter((t) => t.status !== "not_yet").length,
     taskCount: tasks.length,
     areas,

@@ -1,4 +1,5 @@
 import { Heading, Lead, Screen } from "@/components/ui";
+import { ForgetResultDetails } from "@/app/results/task-breakdown";
 import { CodeForm } from "./code-form";
 
 // Step 1: the survey round code (the same for everybody) and the consent to take part.
@@ -7,6 +8,7 @@ import { CodeForm } from "./code-form";
 export default function Home() {
   return (
     <Screen center>
+      <ForgetResultDetails />
       <p className="mb-8 flex items-center gap-4 text-3xl font-semibold text-ink">
         {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG, no optimisation needed */}
         <img src="/myska.svg" alt="" width={72} height={72} />

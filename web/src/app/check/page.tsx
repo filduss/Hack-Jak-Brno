@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ForgetResultDetails } from "@/app/results/task-breakdown";
 import type { Metadata } from "next";
 import { Screen } from "@/components/ui";
 import { requireStep } from "@/lib/session";
@@ -17,6 +18,7 @@ async function Gate() {
 export default function CheckPage() {
   return (
     <Screen center>
+      <ForgetResultDetails />
       <Suspense>
         <Gate />
       </Suspense>
