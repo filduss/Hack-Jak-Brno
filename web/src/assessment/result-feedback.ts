@@ -125,8 +125,8 @@ export const TASK_INFO: Record<string, TaskInfo> = {
     tipCs: same("Soubor chyťte myší a přetáhněte na složku. Pozor na složky s podobným názvem."),
   },
   "A1-L2-search-guideline": {
-    situationCs: same("Najít platnou verzi směrnice"),
-    tipCs: same("Napište do hledání klíčové slovo a pak zapněte filtry (Stav: Platný). Zůstane jen to, co hledáte."),
+    situationCs: same("Zobrazit v seznamu souborů jen jeden typ"),
+    tipCs: same("Nahoře u Typ klikněte na to, co hledáte. Seznam pak ukáže jen to."),
   },
   "A1-L3-check-ai-summary": {
     situationCs: same("Zkontrolovat shrnutí výsledků, které napsala AI"),
@@ -194,7 +194,7 @@ export const TASK_INFO: Record<string, TaskInfo> = {
   "A4-L2-phishing": {
     situationCs: same("Poznat podvodný e-mail"),
     tipCs: same(
-      "Najeďte myší na odesílatele a odkaz, ukáže se skutečná adresa. Když nevede do nemocnice, e-mail nahlaste.",
+      "Podívejte se na adresu odesílatele a odkazů. Nemocniční adresy končí na fnbrno.cz. Když nekončí, e-mail nahlaste.",
     ),
   },
   "A4-L3-secure-send": {

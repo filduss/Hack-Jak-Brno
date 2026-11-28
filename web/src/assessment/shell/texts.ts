@@ -13,6 +13,6 @@ export function testTexts(def: TestDefinition, variant: number, role: Role, layo
     instruction: czechNbsp((m?.instruction ?? def.instruction)(variant, role)),
     hint: rawHint !== undefined ? czechNbsp(rawHint) : undefined,
     help: czechNbsp((m?.help ?? def.help)(variant, role)),
-    retryText: czechNbsp((m?.retryText ?? def.retryText)(variant, role)),
+    retryText: czechNbsp((m?.retryText ?? def.retryText)?.(variant, role) ?? ""),
   };
 }

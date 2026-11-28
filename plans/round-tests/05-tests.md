@@ -34,10 +34,10 @@ Legend. **Mode**: `reset` (one action; the test restarts after a wrong try) or `
 - **Mobile** ("Soubory" app): `AppBar` "Stažené"; one `FileRowMobile` (the file) with a ⋮ `IconButton` → `ActionSheet` [Přesunout do…, Sdílet, Přejmenovat, Smazat] → "Přesunout do…" opens `OptionSheet` "Vyberte složku" listing the folders in the same shuffled order as desktop (never the correct one first) → pick → `Toast` "Přesunuto do {folder}" → `complete()`. Also allow tapping the file row itself to open the same action sheet (common phone behaviour). "Sdílet", "Přejmenovat" and "Smazat" change nothing: they close the sheet and show the `Toast` "To teď není potřeba". `method: "sheet"` in state (extend the union). Help highlights: the ⋮ button ("Sem"), then the correct folder row in the sheet. Mobile help: "Klepněte na ⋮ u souboru, zvolte Přesunout do… a vyberte složku ‚{correct}‘." (variant text: put a `helpMobile` field into each variant).
 
 #### A1-L2-search-guideline · 1.1 · L2 · auto
-- Phase 2: Mode `keep`. Unlock: `opened: null` (the document closes, the list and filters stay). Critical: none. Solved: opened the doc with role `correct`.
-- retryText: "Tohle ještě není platná verze standardu. Pomohou vám filtry Stav a Typ."
-- Tests: opened draft → retry; opened correct → solved.
-- **Mobile** ("Dokumenty FN"): `AppBar` "Dokumenty"; `SearchField` (same debounce/Enter commit as desktop → `queries`); a row of filter `Chip`s "Stav: Vše ▾", "Typ: Vše ▾", "Řadit: Relevance ▾", each opening an `OptionSheet`; result `ListRow`s: title, subtitle "Standard · Platný od 1. 3. 2026", status badge as **text** (Platný / Návrh / Archiv). Tap a row → full-screen doc view (`AppBar` with back + title, a few lines of fake content) → `complete()` after 400 ms as desktop. Help highlights: search field, the two filter chips, the correct row. Mobile help: "Napište ‚{keyword}‘ do hledání, nastavte Stav: Platný a Typ: Standard a otevřete dokument, který zůstane."
+- **Simplified 2026-11-28** (docs/notes/2026-11-28-1949-filip-a1-l2-simple-filter.md): a shared file list, all files visible, one filter "Typ" with Vše + two options (Fotky / Dokumenty / Tabulky by variant). Instruction "Vyfiltrujte v seznamu jen {typ}."
+- Phase 2: Mode `none` (one try). Solved: clicked the target type (score 1). Another type → the test ends at once as `wrong` with the neutral "Pokračujeme dalším úkolem"; no retry note. "Vše" does nothing. A "Hledat soubor…" field above the list is a distractor: a click or typing in it ends the test as `wrong` (`picked: "search"`); keyboard Tab past it does not.
+- Tests: target → solved; other option → not solved; data consistency per variant.
+- **Mobile** ("Soubory"): same row of `Chip`s under the `AppBar`, `FileRowMobile` list with "{Typ} · {datum}". Help highlights the target chip.
 
 #### A1-L3-check-ai-summary · 1.2 · L3 · button
 - Phase 2: Mode `keep`. Unlock: nothing. Critical: none. Solved: exactly the wrong sentences marked, no false positives (score 1).
@@ -103,11 +103,10 @@ Legend. **Mode**: `reset` (one action; the test restarts after a wrong try) or `
 - retryText: "Zkuste jinou možnost. Záznam pacienta má zůstat chráněný a vaše práce rozdělaná."
 - **Mobile** (a shared ward tablet/phone running the NIS app): the NIS patient record screen with the variant's toast as a notification banner at the top. Actions available, matching the desktop ids: account avatar button top right → `ActionSheet` [Zamknout (`lock`), Odhlásit se (`logout`), Restartovat aplikaci (`restart`)]; a bottom navigation bar with "⌂ Domů" (`minimize`) and a "Zavřít kartu" text button in the app bar (`closeNis`). `sleep` and `shutdown` do not exist on mobile; the variant's `menuOrder` is filtered to the ids above and keeps its relative order. After `lock`: a lock screen ("Zamčeno · odemkněte otiskem nebo PINem") → `complete()` after 500 ms, like desktop. Mobile help: "Klepněte vpravo nahoře na svůj profil a zvolte Zamknout."
 
-#### A4-L2-phishing · 4.2 · L2 · auto (4 variants: phishing and legit)
-- Phase 2: Mode `reset`. **Critical kept**: phishing variant + reply / openLink / openAttachment. Solved: phishing → `report`; legit → `openLink`.
-- retryText: "Zvažte to ještě jednou. Podívejte se pozorně na odesílatele a odkaz."
-- Tests: phishing+delete → retry (0.6); phishing+openLink → critical; legit+openLink → solved.
-- **Mobile** ("Pošta"): `MailRead` of the message: sender name row (tap → reveals the full address, sets `revealedSender`); body; the link as underlined text: tap → `BottomSheet` showing the real URL in monospace with buttons "Otevřít odkaz" (`openLink`) and "Zavřít" (sets `revealedLink`); attachment `Chip` (tap → `openAttachment`); `BottomBar` with `IconButton`s Odpovědět (`reply`), Přeposlat (`forward`), Smazat (`delete`), ⋮ → `ActionSheet` [Nahlásit podvodný e-mail (`report`)]. Help highlights the sender row, the link, then ⋮.
+#### A4-L2-phishing · 4.2 · L2 · auto (4 variants: 2 scams, 2 legitimate)
+- Changed 2026-11-28 (`docs/notes/2026-11-28-2008-filip-a4-l2-spot-the-clue.md`, then `docs/notes/2026-11-28-2012-filip-a4-l2-legit-variants.md`): one e-mail, every part clickable, plus an "E-mail je v pořádku" button. "Je tento e-mail podvodný? Klikněte na to, co ho prozrazuje." Hint: "Stačí jedna věc. Když je e-mail v pořádku, klikněte na E-mail je v pořádku." Mode `none` (one try).
+- Variants 0–1 (scam): sender address and link both lead outside the hospital; `sender` or `link` solves (one is enough). Variants 2–3 (legit): sender and link on fnbrno.cz; only `ok` solves. Anything else → `wrong`, never critical.
+- Tests: scam → sender or link solved; legit → only ok; other parts score 0 without critical; scams on `.example`, legit on `fnbrno.cz` over https.
 
 #### A4-L3-secure-send · 4.2 · L3 · auto (Odeslat)
 - Phase 2: Mode `keep`. Unlock: `sent: false, pickerOpen: false` (a send with remaining non-critical problems is held back: the draft stays). **Critical kept**: sent to a private party with patient data, or the whole thing unencrypted when required. Solved: all problems fixed.

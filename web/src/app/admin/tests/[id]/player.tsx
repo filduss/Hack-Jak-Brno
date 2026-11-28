@@ -22,6 +22,7 @@ const END_REASON: Record<EndReason, string> = {
   timeout: "Vypršel čas",
   skipped: "Přeskočeno",
   critical: "Nevratná chyba",
+  wrong: "Jiná volba (jeden pokus)",
 };
 
 const isRole = (v: unknown): v is Role => ROLES.includes(v as Role);

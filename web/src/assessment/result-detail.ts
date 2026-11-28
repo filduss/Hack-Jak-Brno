@@ -21,6 +21,7 @@ import { TASK_LEVEL_CS } from "./result-feedback";
 
 import { VARIANTS as A1L1 } from "./tests/a1-l1-move-file/variants";
 import { VARIANTS as A1L2 } from "./tests/a1-l2-search-guideline/variants";
+import { KIND_PLURAL as A1L2_KIND, type Kind as A1L2Kind } from "./tests/a1-l2-search-guideline/score";
 import { VARIANTS as A1L3 } from "./tests/a1-l3-check-ai-summary/variants";
 import { VARIANTS as A1L4 } from "./tests/a1-l4-source-triage/variants";
 import { VARIANTS as A2L1 } from "./tests/a2-l1-send-file-chat/variants";
@@ -44,7 +45,7 @@ import type { Condition, Actions } from "./tests/a3-l3-mail-rule/score";
 import type { Problem as ChartProblem, Settings as ChartSettings } from "./tests/a3-l4-fix-chart/score";
 import type { Problem as SendProblem } from "./tests/a4-l3-secure-send/score";
 import type { ActionId as LockAction } from "./tests/a4-l1-lock-screen/score";
-import type { Action as MailAction } from "./tests/a4-l2-phishing/score";
+import type { Part as MailPart } from "./tests/a4-l2-phishing/score";
 import type { Settings as DisplaySettings } from "./tests/a5-l2-adjust-setting/score";
 
 /** What the runner keeps in memory for one task (a subset of the engine's TestResult). */
@@ -97,13 +98,14 @@ const LOCK_CS: Record<LockAction, string> = {
   closeNis: "zavřít okno NIS",
   minimize: "zmenšit okno NIS",
 };
-const MAIL_ACTION_CS: Record<MailAction, string> = {
-  report: "nahlásili jako phishing",
-  delete: "smazali",
-  reply: "na něj odpověděli",
-  forward: "ho přeposlali",
-  openLink: "otevřeli odkaz",
-  openAttachment: "otevřeli přílohu",
+const MAIL_PART_CS: Record<MailPart, string> = {
+  sender: "odesílatele",
+  link: "odkaz",
+  subject: "předmět",
+  date: "datum",
+  body: "text e-mailu",
+  signature: "podpis",
+  ok: "E-mail je v pořádku",
 };
 
 const EXPLAIN: Record<string, Explainer> = {
@@ -120,26 +122,13 @@ const EXPLAIN: Record<string, Explainer> = {
 
   "A1-L2-search-guideline": (r, d) => {
     const v = A1L2[r.variant];
-    const target = v.docs.find((x) => x.role === "correct")!.title;
-    const opened = v.docs.find((x) => x.id === d.opened);
-    const out: Check[] = [];
-    if (!opened) out.push(todo(`Žádný dokument jste neotevřeli. Hledaná byla platná směrnice ${q(target)}.`));
-    else if (opened.role === "correct") out.push(ok(`Otevřeli jste platnou směrnici ${q(target)}.`));
-    else {
-      const what =
-        opened.role === "draft"
-          ? "koncept, který ještě neplatí"
-          : opened.role === "archived"
-            ? "starší, archivní verzi"
-            : opened.role === "related"
-              ? "související dokument"
-              : "jiný dokument";
-      out.push(partly(`Otevřeli jste ${q(opened.title)}, to je ${what}. Hledaná byla platná verze ${q(target)}.`));
-    }
-    const filters = Array.isArray(d.filtersUsed) ? (d.filtersUsed as string[]) : [];
-    if (opened?.role !== "correct" && !filters.includes("state:valid"))
-      out.push(info("Filtr Stav: Platný jste nepoužili. S ním by zůstala jen platná verze."));
-    return out;
+    const target = A1L2_KIND[v.target];
+    const picked = typeof d.picked === "string" ? A1L2_KIND[d.picked as A1L2Kind] : undefined;
+    if (d.picked === v.target) return [ok(`Filtrem Typ jste nechali zobrazit jen ${q(target)}.`)];
+    if (d.picked === "search")
+      return [todo(`Místo filtru jste klikli do hledání. Stačilo nahoře u Typ kliknout na ${q(target)}.`)];
+    if (picked) return [todo(`Ve filtru Typ jste vybrali ${q(picked)}. Hledané byly ${q(target)}.`)];
+    return [todo(`Filtr Typ jste nepoužili. Stačilo nahoře kliknout na ${q(target)}.`)];
   },
 
   "A1-L3-check-ai-summary": (r, d) => {
@@ -340,22 +329,19 @@ const EXPLAIN: Record<string, Explainer> = {
 
   "A4-L2-phishing": (r, d) => {
     const v = A4L2[r.variant];
-    const a = d.action as MailAction | null;
-    const realLink = v.link ? ` Odkaz ve skutečnosti vedl na ${v.link.realUrl}.` : "";
-    if (v.type === "phishing") {
-      const intro = `E-mail byl podvodný: přišel z adresy ${v.fromAddress}.${realLink}`;
-      if (a === "report") return [ok(`${intro} Nahlásili jste ho, a tak IT může varovat i ostatní.`)];
-      if (a === "delete") return [partly(`${intro} Smazali jste ho. To je bezpečné, ale IT se o útoku nedozví.`)];
-      if (a === "forward") return [partly(`${intro} Přeposlali jste ho, a tak se podvod dostal k dalším lidem.`)];
-      if (a) return [todo(`${intro} Vy jste ${MAIL_ACTION_CS[a]}. Tím může podvodník získat přístup.`)];
-      return [todo(`${intro} Neudělali jste s ním nic. Podvodný e-mail je dobré nahlásit.`)];
+    const p = d.picked as MailPart | null;
+    const mobile = r.layout === "mobile";
+    const did = (x: MailPart) => (x === "ok" ? `${mobile ? "Klepli" : "Klikli"} jste na ${q("E-mail je v pořádku")}.` : `${mobile ? "Klepli" : "Klikli"} jste na ${MAIL_PART_CS[x]}.`);
+    if (v.kind === "scam") {
+      const intro = `E-mail byl podvodný: adresa ${v.fromAddress} i odkaz ${v.link.url} vedou mimo nemocnici (fnbrno.cz). Stačilo označit jedno z nich.`;
+      if (p === "sender" || p === "link") return [ok(`${intro} ${did(p)}`)];
+      if (p) return [todo(`${intro} ${did(p)}`)];
+      return [todo(`${intro} Nic jste nevybrali.`)];
     }
-    const intro = `E-mail byl pravý: přišel z nemocniční adresy ${v.fromAddress}.`;
-    if (a === "openLink") return [ok(`${intro} Odkaz jste bezpečně otevřeli.`)];
-    if (a === "reply" || a === "forward") return [partly(`${intro} Vy jste ${MAIL_ACTION_CS[a]}. Úkol šel vyřešit rovnou odkazem.`)];
-    if (a === "report") return [partly(`${intro} Nahlásili jste ho. Opatrnost je dobrá, jen to zbytečně zaměstná IT.`)];
-    if (a) return [todo(`${intro} Vy jste ${MAIL_ACTION_CS[a]}. Stačilo bezpečně otevřít odkaz.`)];
-    return [todo(`${intro} Neudělali jste s ním nic. Odkaz šel bezpečně otevřít.`)];
+    const intro = `E-mail byl v pořádku: adresa ${v.fromAddress} i odkaz vedou do nemocnice (fnbrno.cz).`;
+    if (p === "ok") return [ok(`${intro} ${did(p)}`)];
+    if (p) return [todo(`${intro} ${did(p)} Stačilo potvrdit, že je v pořádku.`)];
+    return [todo(`${intro} Nic jste nevybrali.`)];
   },
 
   "A4-L3-secure-send": (r, d) => {
@@ -503,6 +489,9 @@ export function measureTask(r: DetailRecord): Check[] {
       break;
     case "critical":
       out.push(info("Jeden krok byl rizikový pro pacienta nebo pro data, proto úkol hned skončil jako „Ještě ne“."));
+      break;
+    case "wrong":
+      out.push(info("Tento úkol má jen jednu volbu. Po ní se hned pokračuje dalším úkolem."));
       break;
   }
   if ((r.wrongAttempts ?? 0) > 0) {

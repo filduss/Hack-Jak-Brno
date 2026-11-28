@@ -8,13 +8,14 @@ const FORBIDDEN = /špatně|chyba|chybně|neúspěch/i;
 describe("test definitions", () => {
   it("every test defines retry mode, valid copy, and mobile layout for area tests", () => {
     for (const t of ALL_TESTS) {
-      expect(["reset", "keep"]).toContain(t.retry);
+      expect(["reset", "keep", "none"]).toContain(t.retry);
+      if (t.retry !== "none") expect(t.retryText, `${t.id} retryText`).toBeTypeOf("function");
       if (t.area !== 0) {
         expect(t.mobile?.component, `${t.id} mobile component`).toBeTypeOf("function");
       }
       for (let v = 0; v < t.variantCount; v++) {
         for (const r of ROLES) {
-          const retry = t.retryText(v, r).trim();
+          const retry = t.retry === "none" ? "-" : t.retryText!(v, r).trim();
           const instr = t.instruction(v, r).trim();
           const help = t.help(v, r).trim();
           expect(retry.length, `${t.id} v${v} ${r} retryText`).toBeGreaterThan(0);

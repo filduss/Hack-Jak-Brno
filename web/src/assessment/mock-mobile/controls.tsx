@@ -1,6 +1,7 @@
 "use client";
 // Phone list rows, switches, selects, checkboxes, chips, and inputs (all targets >= 44 px, no decorative icons).
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { SearchIcon } from "./icons";
 import { OptionSheet, type SheetOption } from "./sheets";
 
 export function ListRow({
@@ -281,6 +282,7 @@ export function SearchField({
   onSubmit,
   disabled,
   helpId,
+  icon = false,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -288,9 +290,12 @@ export function SearchField({
   onSubmit?: () => void;
   disabled?: boolean;
   helpId?: string;
+  /** Show a magnifier (lupa) at the start of the field. */
+  icon?: boolean;
 }) {
   return (
-    <div data-help-id={helpId}>
+    <div data-help-id={helpId} className={icon ? "relative" : undefined}>
+      {icon && <SearchIcon className="pointer-events-none absolute top-1/2 left-4 z-10 size-5 -translate-y-1/2 text-slate-500" />}
       <MobileInput
         type="search"
         aria-label={placeholder}
@@ -299,7 +304,7 @@ export function SearchField({
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && onSubmit?.()}
-        className="rounded-full bg-slate-100 px-4"
+        className={`rounded-full bg-slate-100 px-4 ${icon ? "pl-11" : ""}`}
       />
     </div>
   );
