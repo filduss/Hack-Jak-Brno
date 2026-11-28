@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { HelpOutline, NisWindow, Screen } from "../../mock-os";
+import { HelpOutline, Screen, Window } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { initialState, score, type State } from "./score";
 import { VARIANTS } from "./variants";
@@ -24,28 +24,24 @@ export default function Component({ variant, report, disabled, helpActive }: Tes
 
   return (
     <Screen taskbar={false}>
-      <NisWindow patient={v.patient} tabs={["Přehled", "Laboratoř", "Medikace"]} activeTab="Laboratoř">
-        <div className="flex h-full gap-4">
+      <Window title={`Tabulky – ${v.file}`}>
+        <div className="flex h-full gap-4 p-3.5">
           <div className="w-[430px] shrink-0">
-            <h3 className="mb-1.5 text-base font-semibold text-slate-900">Laboratorní výsledky</h3>
+            <h3 className="mb-1.5 text-base font-semibold text-slate-900">{v.title}</h3>
             <table className="w-full border-collapse text-[15px]">
               <thead>
                 <tr className="border-b-2 border-slate-500 text-left">
-                  <th className="py-1">Vyšetření</th>
-                  <th>Hodnota</th>
-                  <th>Jedn.</th>
-                  <th>Norma</th>
-                  <th>Příz.</th>
+                  <th className="py-1">{v.columns[0]}</th>
+                  <th className="text-right">{v.columns[1]}</th>
+                  <th className="pl-4">{v.columns[2]}</th>
                 </tr>
               </thead>
               <tbody>
                 {v.rows.map((r) => (
                   <tr key={r.id} data-help-id={"row-" + r.id} className="border-b border-slate-300">
-                    <td className="h-11">{r.test}</td>
-                    <td className="font-semibold">{r.value}</td>
-                    <td>{r.unit}</td>
-                    <td>{r.range}</td>
-                    <td className="font-bold">{r.flag}</td>
+                    <td className="h-11">{r.label}</td>
+                    <td className="text-right font-semibold tabular-nums">{r.a}</td>
+                    <td className="pl-4">{r.b}</td>
                   </tr>
                 ))}
               </tbody>
@@ -63,7 +59,7 @@ export default function Component({ variant, report, disabled, helpActive }: Tes
             </p>
             <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-auto p-2.5">
               <div className="self-end rounded-2xl rounded-br-sm bg-slate-700 px-3 py-1 text-sm text-white">
-                Shrň laboratorní výsledky tohoto pacienta.
+                Shrň mi tuto tabulku.
               </div>
               <ul className="space-y-1.5 rounded-2xl rounded-bl-sm border border-violet-200 bg-white p-1.5">
                 {v.sentences.map((s) => {
@@ -89,7 +85,7 @@ export default function Component({ variant, report, disabled, helpActive }: Tes
             </div>
           </aside>
         </div>
-      </NisWindow>
+      </Window>
       {[...wrongRows].map((id) => (
         <HelpOutline key={id} active={helpActive} helpId={"row-" + id} label="Zkontrolujte" />
       ))}

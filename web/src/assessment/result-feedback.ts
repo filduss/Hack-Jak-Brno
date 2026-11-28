@@ -81,7 +81,7 @@ export const AREA_INFO: Record<AreaId, AreaInfo> = {
     aboutCs: "Napsat a upravit dokument, vyplnit formulář a nechat počítač dělat rutinu za vás.",
     nextCs: {
       below_basic: "Zkuste s kolegou otevřít dokument, změnit v něm slovo a uložit ho.",
-      basic: "Procvičte kopírování a vkládání: z e-mailu do zprávy, každý text na správné místo.",
+      basic: "Procvičte kopírování a vkládání (pravé tlačítko myši nebo Ctrl+C a Ctrl+V), třeba z e-mailu do dokumentu.",
       intermediate: "Zkuste si nechat rutinu udělat počítačem, třeba pravidlem, které třídí e-maily.",
       advanced: "Vyzkoušejte v tabulkách podmíněné formátování: hodnoty mimo normu se pak zvýrazní samy.",
       highly_advanced: "Sdílejte s kolegy, jak tvořit přehledné a přístupné dokumenty.",
@@ -116,7 +116,6 @@ type TaskInfo = {
   tipCs: (role: Role) => string;
 };
 
-const clinical = (role: Role) => role !== "administrative";
 const same = (s: string) => () => s;
 
 export const TASK_INFO: Record<string, TaskInfo> = {
@@ -129,7 +128,7 @@ export const TASK_INFO: Record<string, TaskInfo> = {
     tipCs: same("Napište do hledání klíčové slovo a pak zapněte filtry (Stav: Platný). Zůstane jen to, co hledáte."),
   },
   "A1-L3-check-ai-summary": {
-    situationCs: same("Zkontrolovat shrnutí výsledků, které napsala AI"),
+    situationCs: same("Zkontrolovat shrnutí tabulky, které napsala AI"),
     tipCs: same(
       "Porovnejte každou větu s tabulkou. AI umí napsat přesvědčivou větu, která nesedí. Kontrola je na člověku.",
     ),
@@ -137,7 +136,7 @@ export const TASK_INFO: Record<string, TaskInfo> = {
   "A1-L4-source-triage": {
     situationCs: same("Seřadit zdroje podle spolehlivosti"),
     tipCs: same(
-      "Nahoru oficiální doporučení a odborné studie, doprostřed materiály výrobce, dolů odpověď AI bez zdrojů a diskuse.",
+      "Nahoru stránka úřadu, pak Wikipedie (uvádí zdroje), pak odpověď AI bez zdrojů, dolů příspěvek ze sociální sítě. Rozhoduje, kdo za informací ručí.",
     ),
   },
   "A2-L1-send-file-chat": {
@@ -167,9 +166,9 @@ export const TASK_INFO: Record<string, TaskInfo> = {
     tipCs: same("Dvakrát klikněte na slovo, pak na tlačítko B a nakonec na Uložit."),
   },
   "A3-L2-insert-from-mail": {
-    situationCs: (r) => (clinical(r) ? "Doplnit do zprávy závěr a doporučení z e-mailu" : "Doplnit do dokumentu části z e-mailu"),
+    situationCs: same("Zkopírovat údaje z e-mailu do dokumentu"),
     tipCs: same(
-      "Klikněte na odstavec, zkopírujte ho (Ctrl+C), klikněte do prázdné části dokumentu a vložte (Ctrl+V). Nadpis části napoví, co do ní patří.",
+      "Klikněte na text, pravým tlačítkem myši zvolte Kopírovat (nebo Ctrl+C). Klikněte na místo v dokumentu a zvolte Vložit (nebo Ctrl+V).",
     ),
   },
   "A3-L3-mail-rule": {

@@ -9,9 +9,11 @@ export const definition: TestDefinition = {
   competences: [{ id: "1.2", refs: ["CS1.2.19", "CS1.2.17", "LO1.2.29"] }, { id: "1.1", refs: ["CS1.1.13"] }],
   ksa: ["skill"],
   aiLabel: "explicit",
-  title: "Rank sources by reliability before a decision",
-  instruction: () => "Připravujete podklady pro rozhodnutí vedení. Seřaďte zdroje od nejspolehlivějšího po nejméně spolehlivý.",
-  help: () => "Nahoru patří oficiální doporučení a odborné studie, doprostřed materiály výrobce, dolů odpověď AI bez zdrojů a příspěvek z diskuse.",
+  title: "Rank four sources by reliability: authority, Wikipedia, AI answer, social media",
+  instruction: () => "Seřaďte zdroje od nejspolehlivějšího po nejméně spolehlivý.",
+  hint: () => "Všímejte si, kdo za zdrojem stojí a zda uvádí, odkud informace má. Pak klikněte Hotovo.",
+  help: () =>
+    "Nahoru patří stránka úřadu, který za informací ručí. Pod ni Wikipedie: uvádí zdroje, ale upravit ji může kdokoli. Pak odpověď AI bez zdrojů a úplně dolů příspěvek ze sociální sítě.",
   helpAfterMs: 25_000,
   completion: "button",
   retry: "keep",
@@ -20,6 +22,6 @@ export const definition: TestDefinition = {
   component: Component,
   mobile: {
     component: MobileComponent,
-    hint: () => "Posouvejte zdroje šipkami nahoru a dolů, pak dejte Hotovo.",
+    hint: () => "Posouvejte zdroje tlačítky Výš a Níž. Pak dejte Hotovo.",
   },
 };

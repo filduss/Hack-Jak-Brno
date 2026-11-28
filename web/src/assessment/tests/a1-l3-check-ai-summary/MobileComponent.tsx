@@ -26,14 +26,14 @@ export default function MobileComponent({ variant, report, disabled, helpActive 
 
   return (
     <MobileApp>
-      <AppBar title={v.patient.name} subtitle={`NIS · ${v.patient.id} · ${v.patient.ward}`} />
+      <AppBar title={v.title} subtitle={`Tabulky · ${v.file}`} />
       <div className="shrink-0 border-b border-slate-200 bg-white px-4 py-2.5">
         <Segmented
           value={tab}
           onChange={(next) => setTab(next as "ai" | "labs")}
           options={[
             { value: "ai", label: "✦ Shrnutí od AI" },
-            { value: "labs", label: "Výsledky" },
+            { value: "labs", label: "Tabulka" },
           ]}
         />
       </div>
@@ -51,7 +51,7 @@ export default function MobileComponent({ variant, report, disabled, helpActive 
               </p>
             </div>
             <div className="ml-auto w-fit rounded-2xl rounded-br-sm bg-slate-700 px-3 py-1.5 text-sm text-white">
-              Shrň laboratorní výsledky tohoto pacienta.
+              Shrň mi tuto tabulku.
             </div>
             <div className="space-y-2 rounded-2xl rounded-bl-sm border border-violet-200 bg-white p-2">
               {v.sentences.map((s) => {
@@ -81,13 +81,8 @@ export default function MobileComponent({ variant, report, disabled, helpActive 
             {v.rows.map((r) => (
               <Highlight key={r.id} active={helpActive && wrongRows.has(r.id)} label="Zkontrolujte" badgeSide="right">
                 <ListRow
-                  title={r.test}
-                  subtitle={`Norma: ${r.range}`}
-                  trailing={
-                    <span className="text-right font-semibold text-slate-900">
-                      {r.value} {r.unit} {r.flag}
-                    </span>
-                  }
+                  title={r.label}
+                  subtitle={`${v.columns[1]}: ${r.a} · ${v.columns[2]}: ${r.b}`}
                 />
               </Highlight>
             ))}

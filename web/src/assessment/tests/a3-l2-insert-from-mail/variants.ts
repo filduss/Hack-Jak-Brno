@@ -1,119 +1,62 @@
 import type { Role } from "../../test-types";
 import type { VariantData } from "./score";
 
-// Invented people, places and findings. Every variant: 5 paragraphs (greeting, 2 that belong in the
-// document, 1 unrelated note, signature) and 2 empty slots among already-written sections.
-export const CLINICAL: VariantData[] = [
+// Everyday notices anyone in the hospital understands (hand-test finding 2026-11-28: clinical consult
+// terms confused non-clinical staff). The two empty parts of the document are named so plainly that
+// it is obvious which e-mail paragraph belongs where; the skill measured is the copy-and-paste itself.
+// Every variant: 5 paragraphs (greeting, 2 that belong in the document, 1 unrelated note, signature).
+export const VARIANTS: VariantData[] = [
   {
-    skin: "clinical",
-    mail: { fromName: "MUDr. Tomáš Bureš", fromAddress: "tomas.bures@fnbrno.cz", subject: "Kardiologické konzilium – J. Horák" },
+    mail: { fromName: "Marie Dvořáková", fromAddress: "marie.dvorakova@fnbrno.cz", subject: "Vánoční setkání týmu" },
     paragraphs: [
-      { id: "p0", text: "Dobrý den, paní kolegyně," },
-      { id: "p1", slot: "zaver", text: "Echokardiografie bez známek srdečního selhání, ejekční frakce 58 %. Fibrilace síní je stabilizovaná." },
-      { id: "p2", text: "Mimochodem, zítřejší seminář se přesouvá do knihovny ve 3. patře." },
-      { id: "p3", slot: "doporuceni", text: "Pokračovat v dosavadní medikaci, kontrola v kardiologické ambulanci za 3 měsíce." },
-      { id: "p4", text: "S pozdravem T. Bureš, kardiologie" },
+      { id: "p0", text: "Ahoj všichni," },
+      { id: "p1", slot: "kdy", text: "Vánoční setkání bude ve čtvrtek 18. 12. od 15:00 v jídelně v pavilonu A." },
+      { id: "p2", text: "Mimochodem, v kuchyňce se porouchala myčka, technik přijde v pondělí." },
+      { id: "p3", slot: "sebou", text: "Kdo může, přineste prosím něco malého k ochutnání." },
+      { id: "p4", text: "Díky, Marie" },
     ],
-    docTitle: "Propouštěcí zpráva – Jan Horák",
+    docTitle: "Pozvánka na vánoční setkání",
     sections: [
-      { id: "dg", heading: "Diagnóza", text: "Pneumonie vpravo, fibrilace síní." },
-      { id: "prubeh", heading: "Průběh hospitalizace", text: "Léčen antibiotiky, zlepšení, afebrilní od 3. dne." },
-      { id: "zaver", heading: "Závěr kardiologického konzilia" },
-      { id: "doporuceni", heading: "Doporučení" },
+      { id: "uvod", heading: "Zveme vás", text: "Srdečně zveme celý tým na společné zakončení roku." },
+      { id: "kdy", heading: "Kdy a kde" },
+      { id: "sebou", heading: "Co s sebou" },
+      { id: "prihlasky", heading: "Přihlášky", text: "Zapište se prosím do tabulky na nástěnce do 12. 12." },
     ],
   },
   {
-    skin: "clinical",
-    mail: { fromName: "MUDr. Lucie Marešová", fromAddress: "lucie.maresova@fnbrno.cz", subject: "Neurologické konzilium – K. Kratochvíl" },
+    mail: { fromName: "Tomáš Novotný", fromAddress: "tomas.novotny@fnbrno.cz", subject: "Školení nového programu" },
     paragraphs: [
       { id: "p0", text: "Dobrý den," },
-      { id: "p1", text: "Prosím, vraťte nám na ambulanci zapůjčené neurologické kladívko." },
-      { id: "p2", slot: "zaver", text: "Neurologicky bez ložiskového nálezu, CT mozku bez akutních změn." },
-      { id: "p3", slot: "doporuceni", text: "Rehabilitace chůze, kontrola v neurologické ambulanci za 6 týdnů." },
-      { id: "p4", text: "Hezký den, L. Marešová, neurologie" },
+      { id: "p1", slot: "prinest", text: "Na školení si prosím přineste své přihlašovací jméno a heslo do počítače." },
+      { id: "p2", slot: "kdy", text: "Školení bude v úterý 9. 12. od 9:00 v učebně B ve 2. patře." },
+      { id: "p3", text: "Tiskárnu v kanceláři 2 opravíme během příštího týdne." },
+      { id: "p4", text: "S pozdravem Tomáš Novotný, oddělení IT" },
     ],
-    docTitle: "Propouštěcí zpráva – Karel Kratochvíl",
+    docTitle: "Oznámení o školení",
     sections: [
-      { id: "dg", heading: "Diagnóza", text: "Pád doma, kontuze levého ramene." },
-      { id: "prubeh", heading: "Průběh hospitalizace", text: "Observace 48 hodin, bez komplikací." },
-      { id: "zaver", heading: "Závěr neurologického konzilia" },
-      { id: "doporuceni", heading: "Doporučení" },
+      { id: "co", heading: "O čem školení je", text: "Naučíte se pracovat s novým programem na objednávky." },
+      { id: "kdy", heading: "Kdy a kde" },
+      { id: "prinest", heading: "Co si přinést" },
     ],
   },
   {
-    skin: "clinical",
-    mail: { fromName: "Mgr. Petra Marková", fromAddress: "petra.markova@fnbrno.cz", subject: "Nutriční vyšetření – V. Šindelářová" },
+    mail: { fromName: "Správa areálu", fromAddress: "sprava.arealu@fnbrno.cz", subject: "Oprava parkoviště" },
     paragraphs: [
-      { id: "p0", text: "Dobrý den, posílám výsledek nutričního vyšetření." },
-      { id: "p1", slot: "zaver", text: "Pacientka je v riziku podvýživy, za poslední měsíc zhubla 4 kg." },
-      { id: "p2", slot: "doporuceni", text: "Výživové doplňky 2× denně, vážení jednou týdně." },
-      { id: "p3", text: "V pátek mám dovolenou, zastoupí mě kolegyně Horáková." },
-      { id: "p4", text: "Děkuji, P. Marková, nutriční terapeutka" },
+      { id: "p0", text: "Dobrý den," },
+      { id: "p1", text: "Připomínáme, že od pátku se v jídelně mění nabídka obědů." },
+      { id: "p2", slot: "kdy", text: "Hlavní parkoviště bude zavřené od 5. 1. do 30. 1. kvůli opravě." },
+      { id: "p3", slot: "kde", text: "Po tu dobu parkujte na parkovišti P2 u vrátnice B." },
+      { id: "p4", text: "Děkujeme za pochopení, Správa areálu" },
     ],
-    docTitle: "Propouštěcí zpráva – Věra Šindelářová",
+    docTitle: "Informace pro zaměstnance: parkování",
     sections: [
-      { id: "dg", heading: "Diagnóza", text: "Stav po operaci kyčle vlevo." },
-      { id: "prubeh", heading: "Průběh hospitalizace", text: "Hojení rány bez komplikací, mobilizace s chodítkem." },
-      { id: "zaver", heading: "Závěr nutričního vyšetření" },
-      { id: "doporuceni", heading: "Doporučení" },
+      { id: "uvod", heading: "Co se mění", text: "Upozorňujeme na dočasnou změnu parkování." },
+      { id: "kdy", heading: "Od kdy do kdy" },
+      { id: "kde", heading: "Kde parkovat" },
+      { id: "dotazy", heading: "Dotazy", text: "Volejte na vrátnici, linka 1234." },
     ],
   },
 ];
 
-export const ADMIN: VariantData[] = [
-  {
-    skin: "admin",
-    mail: { fromName: "Ing. Tomáš Novotný", fromAddress: "tomas.novotny@fnbrno.cz", subject: "Školení nového NIS" },
-    paragraphs: [
-      { id: "p0", text: "Dobrý den, paní Králová," },
-      { id: "p1", slot: "termin", text: "Školení proběhne 9. 12. od 9:00 v učebně B, pavilon Z." },
-      { id: "p2", text: "Tiskárnu v kanceláři 2 opravíme během příštího týdne." },
-      { id: "p3", slot: "pripravit", text: "Přineste si přihlašovací údaje do NIS a nabitý služební telefon." },
-      { id: "p4", text: "S pozdravem T. Novotný, oddělení IT" },
-    ],
-    docTitle: "Oběžník – školení NIS",
-    sections: [
-      { id: "uvod", heading: "Úvod", text: "Od ledna přecházíme na nový nemocniční informační systém." },
-      { id: "termin", heading: "Termín a místo" },
-      { id: "pripravit", heading: "Co si připravit" },
-      { id: "kontakt", heading: "Kontakt", text: "Dotazy směřujte na helpdesk IT, linka 2424." },
-    ],
-  },
-  {
-    skin: "admin",
-    mail: { fromName: "Ing. Marie Dvořáková", fromAddress: "marie.dvorakova@fnbrno.cz", subject: "Uzávěrka roku 2026" },
-    paragraphs: [
-      { id: "p0", text: "Dobrý den, kolegové," },
-      { id: "p1", text: "Vánoční setkání úseku bude 18. 12. v jídelně." },
-      { id: "p2", slot: "termin", text: "Faktury za rok 2026 odevzdejte na ekonomický úsek nejpozději 15. 12." },
-      { id: "p3", slot: "postup", text: "Každou fakturu nejdřív zkontrolujte v NIS a pak ji označte jako schválenou." },
-      { id: "p4", text: "Děkuji, M. Dvořáková, ekonomický úsek" },
-    ],
-    docTitle: "Pokyny k uzávěrce roku",
-    sections: [
-      { id: "uvod", heading: "Úvod", text: "Blíží se konec roku a s ním roční uzávěrka." },
-      { id: "termin", heading: "Termín odevzdání" },
-      { id: "postup", heading: "Jak postupovat" },
-    ],
-  },
-  {
-    skin: "admin",
-    mail: { fromName: "Mgr. Eva Králová", fromAddress: "eva.kralova@fnbrno.cz", subject: "Nástup nových kolegů" },
-    paragraphs: [
-      { id: "p0", text: "Dobrý den," },
-      { id: "p1", slot: "prvniden", text: "První den se noví kolegové hlásí v 7:30 na personálním oddělení, pavilon A." },
-      { id: "p2", slot: "nis", text: "Přihlašovací údaje do NIS dostanou od IT do dvou dnů od nástupu." },
-      { id: "p3", text: "Parkovací karty se letos vydávají až od ledna." },
-      { id: "p4", text: "S pozdravem E. Králová, personální oddělení" },
-    ],
-    docTitle: "Informace pro nové zaměstnance",
-    sections: [
-      { id: "vitejte", heading: "Vítejte", text: "Jsme rádi, že posilujete náš tým." },
-      { id: "prvniden", heading: "První den" },
-      { id: "nis", heading: "Přístup do NIS" },
-    ],
-  },
-];
-
-export const isClinical = (role: Role) => role === "medical" || role === "nonmedical";
-export const getVariant = (variant: number, role: Role) => (isClinical(role) ? CLINICAL[variant] : ADMIN[variant]);
+/** Same tasks for every position group (role kept in the signature for callers). */
+export const getVariant = (variant: number, _role?: Role) => VARIANTS[variant];

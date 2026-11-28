@@ -15,7 +15,6 @@ export interface DocSection {
   text?: string;
 }
 export interface VariantData {
-  skin: "clinical" | "admin";
   mail: { fromName: string; fromAddress: string; subject: string };
   paragraphs: Paragraph[];
   docTitle: string;
@@ -67,5 +66,5 @@ export function score(s: State, v: VariantData): TestReport {
     const p = v.paragraphs.find((x) => x.id === s.placement[id]);
     return p?.slot === id;
   }).length;
-  return { score: correct / slots.length, details: { placement: s.placement, correct, pastes: s.pastes, skin: v.skin } };
+  return { score: correct / slots.length, details: { placement: s.placement, correct, pastes: s.pastes } };
 }

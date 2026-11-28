@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import { AppBar, AppBody, IconButton, MobileApp } from "../../mock-mobile";
 import { Highlight } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
-import { initialState, nudge, score, type State } from "./score";
+import { initialState, KIND_CS, nudge, score, type State } from "./score";
 import { VARIANTS } from "./variants";
 
-const TIER_LABEL = { 1: "nahoru", 2: "doprostřed", 3: "dolů" } as const;
+const TIER_LABEL = { 1: "1. nahoru", 2: "2.", 3: "3.", 4: "4. dolů" } as const;
 
 export default function MobileComponent({ variant, report, disabled, helpActive }: TestComponentProps) {
   const v = VARIANTS[variant];
@@ -31,6 +31,7 @@ export default function MobileComponent({ variant, report, disabled, helpActive 
                     <span className="text-slate-500">{i + 1}.</span>
                     <span className="leading-snug">{c.title}</span>
                   </div>
+                  <span className="inline-block rounded-md border border-slate-400 bg-slate-100 px-2 py-0.5 text-xs font-bold tracking-wide text-slate-800 uppercase">{KIND_CS[c.kind]}</span>
                   <p className="text-xs text-slate-500">{c.source}</p>
                   <p className="text-sm leading-snug text-slate-800">{c.snippet}</p>
                 </div>

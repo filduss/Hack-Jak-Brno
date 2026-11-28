@@ -1,9 +1,17 @@
 import type { TestReport } from "../../test-types";
 
-export type Tier = 1 | 2 | 3;
+/** 1 = official source … 4 = social media post. The order is strict: one card per tier. */
+export type Tier = 1 | 2 | 3 | 4;
+export type Kind = "official" | "wiki" | "ai" | "social";
+export const KIND_CS: Record<Kind, string> = {
+  official: "Úřad",
+  wiki: "Wikipedie",
+  ai: "Odpověď AI",
+  social: "Sociální síť",
+};
 export interface Card {
   id: string;
-  icon: string;
+  kind: Kind;
   title: string;
   source: string;
   snippet: string;
@@ -13,7 +21,7 @@ export interface Card {
 export interface VariantData {
   topic: string;
   cards: Card[];
-  initialOrder: string[]; // tier pattern 3,2,3,1,1
+  initialOrder: string[]; // never already sorted
 }
 export interface State {
   order: string[];

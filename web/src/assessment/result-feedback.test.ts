@@ -58,10 +58,10 @@ describe("buildResultFeedback", () => {
     expect(fb.areas[0].tasks[0].tipCs).toBeDefined(); // partly
   });
 
-  it("words the insert-from-mail task for the position group", () => {
-    expect(fb.areas[1].tasks[0].situationCs).toBe("Doplnit do dokumentu části z e-mailu");
+  it("words the copy-from-mail task the same for every position group", () => {
+    expect(fb.areas[1].tasks[0].situationCs).toBe("Zkopírovat údaje z e-mailu do dokumentu");
     const clinical = buildResultFeedback(answers, scoreAreasDetailed(answers), "nonmedical");
-    expect(clinical.areas[1].tasks[0].situationCs).toContain("závěr a doporučení");
+    expect(clinical.areas[1].tasks[0].situationCs).toBe("Zkopírovat údaje z e-mailu do dokumentu");
   });
 
   it("lists strengths hardest first and counts partly solved tasks as progress", () => {

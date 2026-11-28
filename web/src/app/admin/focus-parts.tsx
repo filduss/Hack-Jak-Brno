@@ -16,7 +16,6 @@ import { countCs, Section } from "./parts";
 
 /** Management sees all position groups at once, so the one role-worded task gets a neutral label. */
 function taskLabel(taskId: string): string {
-  if (taskId === "A3-L2-insert-from-mail") return "Doplnit do dokumentu části z e-mailu (zpráva nebo oběžník)";
   return TASK_INFO[taskId]?.situationCs("nonmedical") ?? taskId;
 }
 

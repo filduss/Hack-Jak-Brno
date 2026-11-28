@@ -8,4 +8,5 @@ export { MailList, MailView, SenderLabel, SafeLink, RecipientInput, AttachmentCh
 export { ChatLayout, ChatMessage, Composer } from "./chat";
 export { NisWindow, BrowserWindow, ErrorPage, PhoneMock } from "./apps";
 export { SuccessFlash } from "./feedback";
+export { ContextMenu, useContextMenu, type ContextMenuItem } from "./context-menu";
 export { MiniChart, autoBaseline, type ChartType } from "./MiniChart";

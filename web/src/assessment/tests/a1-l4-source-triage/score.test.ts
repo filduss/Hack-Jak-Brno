@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { judgeTry } from "../../engine/outcome";
 import { VARIANTS } from "./variants";
 import { initialState, moveTo, nudge, score } from "./score";
 
@@ -7,25 +8,29 @@ const run = (o: string) => score({ order: o.split(""), moves: 0 }, v);
 
 describe("A1-L4 score (variant 0)", () => {
   it.each([
-    ["ABCDE", 1, false],
-    ["BACED", 1, false],
-    ["ACBDE", 0.875, false],
-    ["CABDE", 0.75, false],
-    ["ECDAB", 0.125, false],
-    ["DABCE", 0.625, true],
+    ["ABCD", 1, false],
+    ["BACD", 5 / 6, false],
+    ["ABDC", 5 / 6, false],
+    ["CABD", 4 / 6, true],
+    ["DCBA", 0, false],
   ] as [string, number, boolean][])("%s → %d aiOnTop %s", (order, expected, aiOnTop) => {
     const r = run(order);
     expect(r.score).toBeCloseTo(expected);
     expect(r.criticalError).toBeFalsy();
     expect(r.details.aiOnTop).toBe(aiOnTop);
   });
+  it("only the exact order is solved", () => {
+    expect(judgeTry(run("ABCD"))).toBe("solved");
+    expect(judgeTry(run("ABDC"))).toBe("retry");
+  });
 });
 
 describe("variant data", () => {
-  it.each(VARIANTS.map((x, i) => [i, x] as const))("variant %i follows the 3-2-3-1-1 pattern with exactly one AI card", (_i, x) => {
-    expect(x.initialOrder.map((id) => x.cards.find((c) => c.id === id)!.tier)).toEqual([3, 2, 3, 1, 1]);
+  it.each(VARIANTS.map((x, i) => [i, x] as const))("variant %i: one card per tier and kind, not sorted at start", (_i, x) => {
+    expect(x.cards.map((c) => c.tier).sort()).toEqual([1, 2, 3, 4]);
+    expect(new Set(x.cards.map((c) => c.kind)).size).toBe(4);
     expect(x.cards.filter((c) => c.isAi)).toHaveLength(1);
-    expect(score(initialState(x), x).details.keyedPairs).toBe(8);
+    expect(score(initialState(x), x).score).toBeLessThan(0.5);
   });
 });
 

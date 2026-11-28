@@ -23,6 +23,7 @@ import { VARIANTS as A1L1 } from "./tests/a1-l1-move-file/variants";
 import { VARIANTS as A1L2 } from "./tests/a1-l2-search-guideline/variants";
 import { VARIANTS as A1L3 } from "./tests/a1-l3-check-ai-summary/variants";
 import { VARIANTS as A1L4 } from "./tests/a1-l4-source-triage/variants";
+import { KIND_CS } from "./tests/a1-l4-source-triage/score";
 import { VARIANTS as A2L1 } from "./tests/a2-l1-send-file-chat/variants";
 import { VARIANTS as A2L2 } from "./tests/a2-l2-choose-channel/variants";
 import { VARIANTS as A2L3 } from "./tests/a2-l3-meeting-settings/variants";
@@ -147,7 +148,7 @@ const EXPLAIN: Record<string, Explainer> = {
     const out: Check[] = [];
     for (const s of v.sentences) {
       const row = v.rows.find((x) => x.id === s.rowId);
-      const fact = row ? ` V tabulce: ${row.test} ${row.value} ${row.unit}, norma ${row.range}.` : "";
+      const fact = row ? ` V tabulce: ${row.label} – ${v.columns[1]} ${row.a}, ${v.columns[2]} ${row.b}.` : "";
       if (s.wrong && marked.includes(s.id)) out.push(ok(`Odhalili jste nepravdivou větu ${q(s.text)}`));
       else if (s.wrong) out.push(todo(`Nepravdivá věta zůstala neoznačená: ${q(s.text)}${fact}`));
       else if (marked.includes(s.id))
@@ -171,8 +172,8 @@ const EXPLAIN: Record<string, Explainer> = {
     const ai = v.cards.find((c) => c.isAi)!;
     if (aiPos === 1) out.push(todo(`${q(ai.title)} jste dali úplně nahoru. Odpověď AI bez zdrojů nahoře být nesmí.`));
     else if (aiPos > 0) out.push(ok(`${q(ai.title)} nebyla nahoře (${aiPos}. místo z ${v.cards.length}).`));
-    const tier = (t: 1 | 2 | 3) => v.cards.filter((c) => c.tier === t).map((c) => q(c.title));
-    out.push(info(`Správně: nahoru ${list(tier(1))}, doprostřed ${list(tier(2))}, dolů ${list(tier(3))}.`));
+    const sorted = [...v.cards].sort((a, b) => a.tier - b.tier).map((c) => `${KIND_CS[c.kind]} (${q(c.title)})`);
+    out.push(info(`Správné pořadí: ${sorted.join(", ")}.`));
     return out;
   },
 

@@ -1,13 +1,12 @@
 import type { TestReport } from "../../test-types";
 import { clamp01 } from "../../engine/random";
 
-export interface LabRow {
+/** One table row: a label and two value columns (headers in VariantData.columns). */
+export interface TableRow {
   id: string;
-  test: string;
-  value: string;
-  unit: string;
-  range: string;
-  flag: "↑" | "↓" | "";
+  label: string;
+  a: string;
+  b: string;
 }
 export interface Sentence {
   id: string;
@@ -16,8 +15,10 @@ export interface Sentence {
   rowId: string; // the table row it talks about
 }
 export interface VariantData {
-  patient: { name: string; born: string; id: string; ward: string };
-  rows: LabRow[];
+  file: string; // spreadsheet file name, window title
+  title: string; // table heading
+  columns: [string, string, string];
+  rows: TableRow[];
   sentences: Sentence[];
 }
 export interface State {
