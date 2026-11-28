@@ -11,6 +11,7 @@ import { gapCs, stageRuleCs } from "@/lib/emram/describe";
 import type { StageGap, summarizeReadiness, WorkplaceReadiness } from "@/lib/emram/evaluate";
 import { DIGCOMP_CITATION, DIGCOMP_URL, plansByArea, type PlanLevel, SKILLS, STEPS } from "@/lib/emram/improve";
 import { STAGES, type StageId } from "@/lib/emram/stages";
+import { DataCard, DataCards } from "./parts";
 
 type Readiness = ReturnType<typeof summarizeReadiness>;
 
@@ -36,12 +37,12 @@ export function EmramTab({ readiness }: { readiness: Readiness }) {
       <GuessNotice />
 
       <nav aria-label="Obsah stránky" className="no-print mt-6">
-        <ul className="flex flex-wrap gap-2">
+        <ul className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           {SECTIONS.map((s) => (
-            <li key={s.id}>
+            <li key={s.id} className="flex">
               <a
                 href={`#${s.id}`}
-                className="inline-flex min-h-11 items-center rounded-xl border border-line px-4 text-base text-ink-muted hover:border-accent hover:text-ink"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-line px-3 text-center text-base leading-tight text-ink-muted hover:border-accent hover:text-ink sm:w-auto sm:px-4"
               >
                 {s.label}
               </a>
@@ -214,7 +215,7 @@ function GuessBadge() {
 
 function Part({ id, title, intro, children }: { id: string; title: string; intro?: string; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-h`} className="mt-14 scroll-mt-6">
+    <section id={id} aria-labelledby={`${id}-h`} className="mt-14 scroll-mt-24 xl:scroll-mt-6">
       <h2 id={`${id}-h`} className="text-2xl font-semibold tracking-tight">
         {title}
       </h2>
@@ -357,7 +358,32 @@ function WorkplaceStages({ rows }: { rows: WorkplaceReadiness[] }) {
   const pct = (n: number | null) => (n === null ? "–" : `${n} %`);
   return (
     <>
-      <div className="mt-6 overflow-x-auto rounded-3xl border border-line bg-surface">
+      <DataCards>
+        {ok.map((r) => (
+          <DataCard
+            key={r.id}
+            title={r.name}
+            subtitle={`Stupeň ${r.stage} · ${STAGES[r.stage].nameCs} (odhad)`}
+            rows={[
+              { label: "Základní a výš*", value: pct(r.weakest.basic) },
+              { label: "Středně pokročilá a výš*", value: pct(r.weakest.intermediate) },
+            ]}
+          >
+            {r.nextStage === null ? (
+              <p className="mt-3 text-base">Nejvyšší stupeň</p>
+            ) : (
+              <>
+                <p className="mt-3 text-base font-medium">Co chybí k dalšímu stupni</p>
+                <GapList gaps={r.gaps.slice(0, 2)} className="mt-1 text-sm" />
+              </>
+            )}
+          </DataCard>
+        ))}
+        {hidden.map((r) => (
+          <DataCard key={r.id} title={r.name} subtitle={`Méně než ${MIN_GROUP_SIZE} odpovědí, skryto`} />
+        ))}
+      </DataCards>
+      <div className="mt-6 hidden overflow-x-auto rounded-3xl border border-line bg-surface lg:block">
         <table className="w-full min-w-[46rem] text-left text-base">
           <caption className="sr-only">Odhad stupně připravenosti po pracovištích, od nejnižšího</caption>
           <thead>
@@ -409,8 +435,8 @@ function WorkplaceStages({ rows }: { rows: WorkplaceReadiness[] }) {
         </table>
       </div>
       <p className="mt-3 text-sm text-ink-muted">
-        * Podíl lidí v nejslabší oblasti. Co dělat na konkrétním pracovišti: stejné kroky jako výše, pro oblasti v
-        posledním sloupci.
+        * Podíl lidí v nejslabší oblasti. Co dělat na konkrétním pracovišti: stejné kroky jako výše, pro oblasti uvedené
+        v části „Co chybí k dalšímu stupni“.
       </p>
     </>
   );

@@ -7,7 +7,17 @@ import { isAdmin } from "@/lib/admin";
 import { MIN_GROUP_SIZE, TREND_MAX_ROUNDS } from "@/lib/config";
 import { completedCount, listRounds, roundSummary } from "@/lib/round-results";
 import { formatDay, formatPeriod } from "@/lib/rounds";
-import { AdminFrame, AdminLogin, NEED_SUPPORT_EXPLAINED, Section, Stat, StatRow } from "./parts";
+import {
+  AdminFrame,
+  AdminLogin,
+  areaRows,
+  DataCard,
+  DataCards,
+  NEED_SUPPORT_EXPLAINED,
+  Section,
+  Stat,
+  StatRow,
+} from "./parts";
 import { TrendChart } from "./trend-chart";
 
 // Admin overview: how results change across ended survey rounds. Aggregates only, never a person (P9).
@@ -132,10 +142,36 @@ type EndedRow = Awaited<ReturnType<typeof listRounds>>[number] & {
   summary: Awaited<ReturnType<typeof roundSummary>>;
 };
 
-/** Table twin of the charts: every ended round, newest first. */
+/** Table twin of the charts: every ended round, newest first. Cards on phones. */
 function TrendTable({ rows }: { rows: EndedRow[] }) {
   return (
-    <div className="mt-4 overflow-x-auto rounded-3xl border border-line bg-surface">
+    <>
+      <DataCards>
+        {rows.map((r) =>
+          r.summary.suppressed ? (
+            <DataCard
+              key={r.id}
+              title={r.name}
+              subtitle={`${formatPeriod(r.startDate, r.endDate)} · méně než ${MIN_GROUP_SIZE} dokončených, skryto`}
+            />
+          ) : (
+            <DataCard
+              key={r.id}
+              title={r.name}
+              subtitle={`${formatPeriod(r.startDate, r.endDate)} · ${r.summary.respondents} lidí`}
+              rows={areaRows(r.summary.needSupportPct)}
+            />
+          ),
+        )}
+      </DataCards>
+      <TrendTableWide rows={rows} />
+    </>
+  );
+}
+
+function TrendTableWide({ rows }: { rows: EndedRow[] }) {
+  return (
+    <div className="mt-4 hidden overflow-x-auto rounded-3xl border border-line bg-surface lg:block">
       <table className="w-full min-w-[46rem] text-left text-base">
         <thead>
           <tr className="border-b border-line text-sm text-ink-muted">

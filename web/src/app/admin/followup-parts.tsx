@@ -22,8 +22,9 @@ const pct = (n: number, of: number) => Math.round((n / of) * 100);
 function ShareRow({ label, count, total }: { label: string; count: number; total: number }) {
   const p = pct(count, total);
   return (
-    <li className="grid grid-cols-[minmax(8rem,12rem)_1fr_auto] items-center gap-4 px-5 py-3">
-      <span className="text-base">{label}</span>
+    // Phones: label on its own line, bar and share under it. From `sm`: one row.
+    <li className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-3 sm:grid-cols-[minmax(8rem,12rem)_1fr_auto] sm:gap-4">
+      <span className="col-span-2 text-base sm:col-span-1">{label}</span>
       <span aria-hidden className="h-2.5 rounded-full bg-line">
         <span className="block h-full rounded-full bg-accent" style={{ width: `${p}%` }} />
       </span>

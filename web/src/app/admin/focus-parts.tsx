@@ -100,7 +100,7 @@ function PriorityChip({ priority }: { priority: FocusPoint["priority"] }) {
 
 function FocusCard({ point: p, order }: { point: FocusPoint; order: number }) {
   return (
-    <li className="rounded-3xl border border-line bg-surface px-6 py-6 break-inside-avoid">
+    <li className="rounded-3xl border border-line bg-surface px-5 py-5 break-inside-avoid sm:px-6 sm:py-6">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h3 className="text-xl font-semibold">
           <span className="text-ink-muted">{order}. </span>
@@ -179,7 +179,7 @@ function FocusCard({ point: p, order }: { point: FocusPoint; order: number }) {
 
 function PrerequisitesCard({ count }: { count: number }) {
   return (
-    <div className="mt-6 rounded-3xl border border-attention bg-attention-soft px-6 py-5 break-inside-avoid">
+    <div className="mt-6 rounded-3xl border border-attention bg-attention-soft px-5 py-5 break-inside-avoid sm:px-6">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h3 className="text-lg font-semibold text-ink">Nejdřív základy: osobní úvod k počítači</h3>
         <span className="text-base font-semibold text-attention">

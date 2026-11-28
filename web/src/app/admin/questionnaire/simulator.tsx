@@ -83,7 +83,7 @@ export function QuestionnaireSimulator({ bands }: { bands: BandInfo[] }) {
           Simulace: nic se neodešle ani neuloží. Odkaz na SPIS se otevře doopravdy.
         </p>
 
-        <div className="mt-4 rounded-3xl border-2 border-dashed border-line-strong bg-canvas px-5 py-10 sm:px-8">
+        <div className="mt-4 rounded-3xl border-2 border-dashed border-line-strong bg-canvas px-4 py-6 sm:px-8 sm:py-10">
           <div className="mx-auto max-w-xl">
             {done ? (
               <Summary band={band} answers={done} onRestart={() => start(band)} />

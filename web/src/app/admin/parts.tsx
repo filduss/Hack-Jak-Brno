@@ -1,4 +1,4 @@
-// Admin building blocks shared by the overview and round tabs. Server components.
+// Admin building blocks shared by the admin pages: frame with navigation, stats, tables. Server components.
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AREAS } from "@/assessment/areas";
@@ -6,10 +6,10 @@ import { LeaveButton } from "@/components/top-bar";
 import { Heading, Lead, Screen } from "@/components/ui";
 import type { NeedSupport, WorkplaceSummary } from "@/lib/aggregate";
 import { MIN_GROUP_SIZE } from "@/lib/config";
-import type { RoundStatus } from "@/lib/rounds";
 import { adminLogout } from "./actions";
+import { AdminNav, type NavRound } from "./admin-nav";
 import { LoginForm } from "./forms";
-import { TabStrip } from "./tab-strip";
+import { MobileMenu } from "./mobile-menu";
 
 export const NEED_SUPPORT_EXPLAINED =
   "Podíl lidí, kterým v oblasti pomůže kurz nebo podpora (úroveň Základní nebo Začínáte). Čím méně, tím lépe.";
@@ -24,67 +24,51 @@ export function AdminLogin() {
   );
 }
 
-type Tab = { id: string; name: string; status: RoundStatus };
-
-/** Top bar and one tab per round. `active` is "overview", "stages", "questionnaire", "new" or a round id. */
-export function AdminFrame({ rounds, active, children }: { rounds: Tab[]; active: string; children: ReactNode }) {
+function Brand() {
   return (
-    <>
-      <header className="no-print mx-auto flex w-full max-w-4xl flex-wrap items-center gap-3 px-5 pt-6 sm:px-8">
-        <span className="mr-auto flex w-full items-center gap-3 text-2xl font-semibold whitespace-nowrap text-ink sm:w-auto">
-          {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG, no optimisation needed */}
-          <img src="/myska.svg" alt="" width={48} height={48} />
-          <span>
-            <span className="hidden sm:inline">Myška · </span>Správa
-          </span>
-        </span>
-        <Link
-          href="/admin/rounds/new"
-          aria-current={active === "new" ? "page" : undefined}
-          className="inline-flex min-h-14 items-center rounded-2xl px-3 text-lg font-semibold whitespace-nowrap text-accent sm:px-4 sm:text-xl hover:bg-accent-soft"
-        >
-          + Nový průzkum
-        </Link>
-        <form action={adminLogout}>
-          <LeaveButton>Odhlásit</LeaveButton>
-        </form>
-      </header>
-      {/* Too many rounds to fit: arrows page through the tabs (TabStrip); the page never scrolls sideways. */}
-      <nav aria-label="Průzkumy" className="no-print mx-auto mt-3 w-full max-w-4xl px-5 sm:px-8">
-        <TabStrip>
-          <TabLink href="/admin" current={active === "overview"}>
-            Přehled
-          </TabLink>
-          <TabLink href="/admin/stages" current={active === "stages"}>
-            Stupně připravenosti
-          </TabLink>
-          <TabLink href="/admin/questionnaire" current={active === "questionnaire"}>
-            Dotazník po testu
-          </TabLink>
-          {rounds.map((r) => (
-            <TabLink key={r.id} href={`/admin/rounds/${r.id}`} current={active === r.id}>
-              {r.name}
-              {r.status === "running" && <span className="ml-1.5 font-normal text-ok">· probíhá</span>}
-            </TabLink>
-          ))}
-        </TabStrip>
-      </nav>
-      <Screen wide>{children}</Screen>
-    </>
+    <Link
+      href="/admin"
+      className="flex items-center gap-3 rounded-2xl text-xl font-semibold whitespace-nowrap text-ink"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG, no optimisation needed */}
+      <img src="/myska.svg" alt="" width={44} height={44} />
+      {/* Phones show only the logo, so "Nabídka" and "Odhlásit" fit on the same line. */}
+      <span className="sr-only sm:not-sr-only">Myška · Správa</span>
+    </Link>
   );
 }
 
-function TabLink({ href, current, children }: { href: string; current: boolean; children: ReactNode }) {
+function Logout() {
   return (
-    <Link
-      href={href}
-      aria-current={current ? "page" : undefined}
-      className={`inline-flex min-h-12 shrink-0 items-center border-b-2 px-4 text-base whitespace-nowrap ${
-        current ? "border-accent font-semibold text-ink" : "border-transparent text-ink-muted hover:text-ink"
-      }`}
-    >
-      {children}
-    </Link>
+    <form action={adminLogout}>
+      <LeaveButton>Odhlásit</LeaveButton>
+    </form>
+  );
+}
+
+/** Side panel with the admin navigation (a top bar with a menu on narrower screens), then the page.
+ *  `active` is "overview", "stages", "questionnaire", "new" or a round id. */
+export function AdminFrame({ rounds, active, children }: { rounds: NavRound[]; active: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-1 flex-col xl:flex-row">
+      <aside className="no-print sticky top-0 hidden h-dvh w-72 shrink-0 flex-col border-r border-line bg-surface xl:flex">
+        <div className="px-5 pt-6 pb-5">
+          <Brand />
+        </div>
+        <nav aria-label="Správa" className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">
+          <AdminNav rounds={rounds} active={active} />
+        </nav>
+        <div className="border-t border-line p-4">
+          <Logout />
+        </div>
+      </aside>
+      <MobileMenu brand={<Brand />} logout={<Logout />}>
+        <AdminNav rounds={rounds} active={active} />
+      </MobileMenu>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Screen wide>{children}</Screen>
+      </div>
+    </div>
   );
 }
 
@@ -120,7 +104,7 @@ export function AreaMeters({ now, before }: { now: NeedSupport; before?: NeedSup
         const pct = now[id];
         const prev = before?.[id];
         return (
-          <li key={id} className="grid gap-2 px-6 py-4 sm:grid-cols-[1fr_14rem_4.5rem] sm:items-center sm:gap-6">
+          <li key={id} className="grid gap-2 px-5 py-4 sm:grid-cols-[1fr_14rem_4.5rem] sm:items-center sm:gap-6">
             <div>
               <p className="text-lg font-semibold">{nameCs}</p>
               {prev !== undefined && <p className="text-sm text-ink-muted">minule {prev} %</p>}
@@ -150,12 +134,81 @@ function tint(pct: number) {
   return "";
 }
 
+type DataRow = { label: ReactNode; value: ReactNode; className?: string };
+
+/** Card twin of a table row for phones and tablets (the tables need ~830 px, so they show from `lg` up). */
+export function DataCard({
+  title,
+  subtitle,
+  rows = [],
+  children,
+}: {
+  title: ReactNode;
+  subtitle?: ReactNode;
+  rows?: DataRow[];
+  children?: ReactNode;
+}) {
+  return (
+    <li className="rounded-3xl border border-line bg-surface px-5 py-4">
+      <p className="text-lg font-semibold">{title}</p>
+      {subtitle && <p className="text-base text-ink-muted">{subtitle}</p>}
+      {rows.length > 0 && (
+        <dl className="mt-3 divide-y divide-line border-t border-line">
+          {rows.map((r, i) => (
+            <div key={i} className="flex items-center justify-between gap-4 py-2">
+              <dt className="text-base">{r.label}</dt>
+              <dd
+                className={`rounded-lg px-2 text-base font-semibold whitespace-nowrap tabular-nums ${r.className ?? ""}`}
+              >
+                {r.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {children}
+    </li>
+  );
+}
+
+/** The five areas as DataCard rows; `tinted` adds the same tint as the workplace table. */
+export function areaRows(pct: NeedSupport, tinted = false): DataRow[] {
+  return AREAS.map((a) => {
+    const v = pct[a.id];
+    return {
+      label: a.nameCs,
+      value: v === undefined ? "–" : `${v} %`,
+      className: tinted && v !== undefined ? tint(v) : undefined,
+    };
+  });
+}
+
+/** List wrapper for DataCards: one column on phones, two on tablets, hidden from `lg` (the table shows). */
+export function DataCards({ children }: { children: ReactNode }) {
+  return <ul className="mt-6 grid items-start gap-3 sm:grid-cols-2 lg:hidden">{children}</ul>;
+}
+
 export function WorkplaceTable({ rows: all }: { rows: WorkplaceSummary[] }) {
   const rows = all.filter((r) => r.respondents !== 0);
   const empty = all.filter((r) => r.respondents === 0);
   return (
     <>
-      <div className="mt-6 overflow-x-auto rounded-3xl border border-line bg-surface">
+      <DataCards>
+        {rows.map((r) =>
+          r.suppressed ? (
+            <DataCard key={r.id} title={r.name} subtitle={`Méně než ${MIN_GROUP_SIZE} odpovědí, skryto`} />
+          ) : (
+            <DataCard
+              key={r.id}
+              title={r.name}
+              subtitle={`${r.respondents} lidí`}
+              rows={areaRows(r.needSupportPct, true)}
+            />
+          ),
+        )}
+        {rows.length === 0 && <li className="text-base text-ink-muted">Žádné odpovědi.</li>}
+      </DataCards>
+      <div className="mt-6 hidden overflow-x-auto rounded-3xl border border-line bg-surface lg:block">
         <table className="w-full min-w-[46rem] text-left text-base">
           <thead>
             <tr className="border-b border-line text-sm text-ink-muted">
