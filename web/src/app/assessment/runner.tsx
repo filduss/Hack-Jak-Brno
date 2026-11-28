@@ -6,6 +6,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { chooseRole, submitAssessment } from "@/app/actions";
+import { endRun } from "@/app/run-gate";
 import { AssessmentRunner } from "@/assessment/shell/AssessmentRunner";
 import type { AssessmentSummary } from "@/assessment/test-types";
 import { Button, FormError, Heading } from "@/components/ui";
@@ -25,7 +26,10 @@ export function PlatformRunner() {
           summary.results.map((t) => ({ testId: t.testId, outcome: t.outcome, durationMs: t.durationMs })),
         );
         if ("error" in r) setError(r.error);
-        else router.replace(r.next);
+        else {
+          endRun();
+          router.replace(r.next);
+        }
       } catch {
         setError("Odpovědi se nepodařilo uložit. Zkontrolujte připojení a zkuste to znovu.");
       }

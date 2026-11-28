@@ -7,6 +7,7 @@ import { normalizeCode } from "@/lib/codes";
 import { isRole } from "@/lib/roles";
 import { formatDay, roundStatus } from "@/lib/rounds";
 import {
+  abandonRun,
   clearSession,
   currentStep,
   getParticipant,
@@ -38,9 +39,12 @@ export async function enterCode(_prev: FormState, formData: FormData): Promise<F
     return { field: "consent", error: "Pro pokračování prosím zaškrtněte, že souhlasíte s podmínkami účasti." };
   }
 
-  // Same browser, same round: continue where you were. Otherwise a new pseudonymous session.
-  // Either way we record which version of the notice the person agreed to (Art. 7(1)).
+  // Same browser, same round: keep the session (finished runs and results stay), but a run that was
+  // left half-way is dropped, so entering the code always starts the test from Level 0.
+  // Otherwise a new pseudonymous session. Either way we record which version of the notice the
+  // person agreed to (Art. 7(1)).
   const current = await getParticipant();
+  if (current?.roundId === round.id) await abandonRun(current.id);
   const id =
     current?.roundId === round.id
       ? (await prisma.participant.update({ where: { id: current.id }, data: { consentVersion: CONSENT_VERSION } })).id
@@ -66,6 +70,19 @@ export async function completeLevel0(passed: boolean) {
     });
   }
   if (passed) redirect("/workplace");
+}
+
+/**
+ * Called by /workplace and /assessment when the page was not reached straight from the step before
+ * it in this tab (reload, back button, new tab, typed address). The run cannot be resumed: it is
+ * dropped and starts again at Level 0, with workplace and position asked again.
+ */
+export async function restartRun() {
+  const p = await getParticipant();
+  if (!p) redirect("/");
+  if (p.roundOpen) await abandonRun(p.id);
+  const fresh = await loadParticipant(p.id);
+  redirect(fresh ? STEP_PATH[currentStep(fresh)] : "/");
 }
 
 export async function chooseWorkplace(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -193,6 +210,9 @@ export async function deleteMyData() {
 }
 
 export async function logout() {
+  // Leaving drops a run in progress, so whoever uses this computer next starts from Level 0.
+  const p = await getParticipant();
+  if (p?.roundOpen) await abandonRun(p.id);
   await clearSession();
   redirect("/");
 }

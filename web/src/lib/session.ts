@@ -62,6 +62,22 @@ export async function loadParticipant(id: string) {
 export type Participant = NonNullable<Awaited<ReturnType<typeof getParticipant>>>;
 
 /**
+ * Drops the run in progress, so the next run starts again at Level 0 and asks workplace and
+ * position again: an unfinished attempt is deleted (it has no answers yet, they are saved only at
+ * the end) and a Level 0 pass that no finished run used yet is forgotten. A "not_passed" result
+ * stays: the admin counts it (aggregate only). Finished runs are never touched.
+ */
+export async function abandonRun(participantId: string) {
+  await prisma.$transaction([
+    prisma.attempt.deleteMany({ where: { participantId, finishedAt: null } }),
+    prisma.participant.updateMany({
+      where: { id: participantId, level0Status: "passed" },
+      data: { level0Status: null, level0At: null },
+    }),
+  ]);
+}
+
+/**
  * Level 0 opens every run (first attempt and every retake). A pass only counts for the
  * current run: it must be newer than the last finished attempt.
  */

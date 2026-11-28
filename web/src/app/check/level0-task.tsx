@@ -5,6 +5,7 @@
 // Fails after LEVEL0_TIME_LIMIT_S without any interaction. No countdown is shown.
 import { useCallback, useEffect, useRef, useState, useTransition, type PointerEvent } from "react";
 import { completeLevel0, logout } from "@/app/actions";
+import { grantRunStep } from "@/app/run-gate";
 import { Button, Heading, Lead } from "@/components/ui";
 import { LEVEL0_TIME_LIMIT_S } from "@/lib/config";
 
@@ -60,7 +61,10 @@ export function Level0Task() {
       }));
     }
     update("passed");
-    window.setTimeout(() => startTransition(() => completeLevel0(true)), PASS_PAUSE_MS);
+    window.setTimeout(() => {
+      grantRunStep("workplace");
+      startTransition(() => completeLevel0(true));
+    }, PASS_PAUSE_MS);
   }
 
   function isOverTarget() {

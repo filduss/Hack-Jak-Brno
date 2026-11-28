@@ -5,6 +5,7 @@
 // a dropdown would hide the choices, which is harder for people new to computers.
 import { useActionState, useId, useState } from "react";
 import { chooseWorkplace, type FormState } from "@/app/actions";
+import { grantRunStep } from "@/app/run-gate";
 import { Button, FormError } from "@/components/ui";
 
 type Option = { id: string; phrase: string };
@@ -24,7 +25,7 @@ export function WorkplaceForm({ workplaces }: { workplaces: Option[] }) {
         if (!selected) {
           e.preventDefault();
           setClientError("Vyberte prosím, kde pracujete. Stačí klepnout na jednu z možností.");
-        }
+        } else grantRunStep("assessment");
       }}
     >
       {/* One fixed size, so the longest ending still fits on one line on desktop and nothing jumps. */}
