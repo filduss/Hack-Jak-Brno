@@ -22,7 +22,7 @@ Single source of truth for what we are building and how it is judged. Fill in th
 - **Problem in one sentence:** A new NIS fails if staff are not ready, and today nobody knows who needs what kind of help before go-live.
 - **Target user:** every FN Brno employee who will use the NIS (nurses, doctors, admin staff); secondary user: department heads and the NIS project team.
 - **Solution in one sentence:** A 5-minute, game-like assessment of practical hospital situations, mapped to the EU DigComp 3.0 framework, that gives each employee a readiness profile and role-specific training, and gives management a privacy-safe heat map of departments that need support.
-- **Demo flow:** draft, platform built (tasks are placeholders): nurse enters the round code `DEMO` (one code for everybody in a survey round) → Level 0 (drag the circle into the marked spot) → picks workplace → short intro → tasks in a mock NIS → profile of 5 areas + up to 3 courses → switch to `/admin` → overview of how each area changes across past rounds, one tab per round (results only after it ends, small groups suppressed), create / edit / end / delete rounds → retake in the same browser shows "zlepšení od minula". Still missing: readiness pulse, real tasks. Open: 5 vs 10 min cap and no gamification, see `docs/notes/2026-11-27-2155-filip-platform-flow-and-ui.md`.
+- **Demo flow:** draft, platform built (tasks are placeholders): nurse enters the round code `DEMO` (one code for everybody in a survey round) → Level 0 (drag the circle into the marked spot) → picks workplace → short intro → tasks in a mock NIS → profile of 5 areas + up to 3 courses → switch to `/admin` → overview of how each area changes across past rounds, one tab per round (results only after it ends, small groups suppressed), create / edit / end / delete rounds → second tab "Stupně připravenosti": EMRAM-inspired stages 0–7 per workplace and for the hospital, from the newest ended round → retake in the same browser shows "zlepšení od minula". Still missing: readiness pulse, real tasks. Open: 5 vs 10 min cap and no gamification, see `docs/notes/2026-11-27-2155-filip-platform-flow-and-ui.md`.
 - **MVP must-haves:**
   - Level 0 gate at the start of every run (first attempt and retakes) that routes non-users to in-person onboarding.
   - ~10 interactive tasks, 2 per DigComp area, adaptive Basic/Intermediate/Advanced.
@@ -30,7 +30,7 @@ Single source of truth for what we are building and how it is judged. Fill in th
   - Employee profile per area + max 3 role-based recommendations.
   - Manager dashboard: aggregates per department × role, minimum group size 5.
   - Retake with change over time.
-- **Nice-to-haves:** micro-learning modules in-app, EMRAM-style department stages, badges, task variants generator.
+- **Nice-to-haves:** micro-learning modules in-app, ~~EMRAM-style department stages~~ (done: `/admin/stages`), badges, task variants generator.
 - **Out of scope** (decided, with reason): Highly advanced DigComp level (cannot be measured in 5 min); individual results for managers (privacy and anti-stigma requirement in the brief).
 
 Design rules for the assessment live in `.claude/agents/assessment-designer.md`; the DigComp summary in `docs/reference/digcomp-3.0.md`.
