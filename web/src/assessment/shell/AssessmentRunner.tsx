@@ -11,7 +11,7 @@ import { nextLevel, shouldStopArea } from "../engine/staircase";
 import { pickVariant } from "../engine/variants";
 import { ALL_TESTS, findTest } from "../tests/registry";
 import type { AreaId, AssessmentSummary, Level, Role, TestResult } from "../test-types";
-import { AREA_NAMES, ROLE_NAMES } from "./areas";
+import { AREA_NAMES, ROLE_PHRASES } from "./areas";
 import { ResultsSummary } from "./ResultsSummary";
 import { TestFrame } from "./TestFrame";
 
@@ -161,30 +161,49 @@ export function AssessmentRunner({
   };
 
   if (phase.kind === "intro") {
+    // Same pattern as the workplace step: a first-person sentence the chosen card completes.
+    // Real radio buttons give Tab + arrow keys and screen-reader grouping for free.
     return (
-      <div className="mx-auto max-w-xl">
-        <h1 className="text-[2rem] leading-tight font-semibold tracking-tight">Než začnete</h1>
-        <p className="mt-3 text-lg text-ink-muted">
-          Čeká vás několik krátkých úloh z práce na počítači, asi na 5 minut. Nejde o zkoušku.
+      <div className="my-auto w-full">
+        <h1 id="role-heading" className="text-[2rem] leading-tight font-semibold tracking-tight">
+          Pracuji{" "}
+          {role ? (
+            <span className="text-accent">{ROLE_PHRASES[role].phrase}.</span>
+          ) : (
+            <>
+              <span
+                aria-hidden
+                className="inline-block w-36 translate-y-1 border-b-[3px] border-dotted border-line-strong"
+              />
+              <span className="sr-only">…</span>
+            </>
+          )}
+        </h1>
+        <p className="mt-2 text-lg text-ink-muted">
+          Ještě poslední otázka. Pak vás čeká několik krátkých úloh na počítači, asi na 5 minut. Nejde o zkoušku.
         </p>
-        <fieldset className="mt-8">
-          <legend className="text-lg font-medium">Jaká je vaše pozice?</legend>
-          <div className="mt-3 grid gap-3">
-            {(Object.keys(ROLE_NAMES) as Role[]).map((r) => (
-              <button
-                key={r}
-                type="button"
-                aria-pressed={role === r}
-                onClick={() => setRole(r)}
-                className={`min-h-14 rounded-2xl border-2 px-4 text-lg font-semibold ${
-                  role === r ? "border-accent bg-accent-soft" : "border-line-strong bg-surface hover:bg-canvas"
-                }`}
-              >
-                {role === r && <span aria-hidden>✓ </span>}
-                {ROLE_NAMES[r]}
-              </button>
-            ))}
-          </div>
+        <fieldset aria-labelledby="role-heading" className="mt-5 grid max-w-2xl gap-2.5 sm:gap-3.5 tall:mt-8">
+          {(Object.keys(ROLE_PHRASES) as Role[]).map((r) => (
+            <label
+              key={r}
+              className="choice-card px-4 py-3.5 sm:min-h-[4.75rem] sm:gap-5 sm:px-6"
+            >
+              <input
+                type="radio"
+                name="role"
+                value={r}
+                checked={role === r}
+                onChange={() => {
+                  setRole(r);
+                  setIntroError(undefined);
+                }}
+              />
+              <span>
+                <span className="block text-lg leading-snug font-medium sm:text-xl">{ROLE_PHRASES[r].phrase}</span>
+                <span className="mt-1 block text-base leading-snug text-ink-muted">{ROLE_PHRASES[r].hint}</span>
+              </span>
+            </label>
+          ))}
         </fieldset>
         {introError && (
           <p role="alert" className="mt-3 rounded-xl bg-attention-soft px-4 py-3 text-base text-attention">
@@ -193,11 +212,11 @@ export function AssessmentRunner({
         )}
         <button
           type="button"
-          disabled={!role || starting}
-          onClick={start}
-          className="mt-8 inline-flex min-h-14 w-full items-center justify-center rounded-2xl bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong disabled:opacity-40"
+          disabled={starting}
+          onClick={() => (role ? start() : setIntroError("Vyberte prosím svou pozici. Stačí klepnout na jednu z možností."))}
+          className="mt-5 inline-flex min-h-14 w-full items-center justify-center rounded-2xl bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong disabled:opacity-40 sm:max-w-sm tall:mt-8"
         >
-          Začít
+          {starting ? "Ukládám…" : "Začít"}
         </button>
       </div>
     );

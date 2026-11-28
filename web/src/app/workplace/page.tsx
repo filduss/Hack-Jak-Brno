@@ -1,20 +1,22 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Heading, Lead, Screen } from "@/components/ui";
+import { Screen } from "@/components/ui";
 import { TopBar } from "@/components/top-bar";
 import { prisma } from "@/lib/prisma";
 import { requireStep } from "@/lib/session";
+import { phraseFor, sortWorkplaces } from "@/lib/workplace-phrases";
 import { WorkplaceForm } from "./workplace-form";
 
 // Step 3: workplace. Stored on the attempt, used only for aggregated admin views.
+// The heading lives in the form: it is the sentence "Pracuji …" that the chosen option completes.
 
 export const metadata: Metadata = { title: "Pracoviště · Myška" };
 
 async function Form() {
   await requireStep("workplace");
-  const workplaces = (await prisma.workplace.findMany({ select: { id: true, name: true } })).sort((a, b) =>
-    a.name.localeCompare(b.name, "cs"),
-  );
+  const workplaces = sortWorkplaces(
+    await prisma.workplace.findMany({ select: { id: true, code: true, name: true } }),
+  ).map((w) => ({ id: w.id, phrase: phraseFor(w) }));
   // Nothing is preselected, not even on a retake: every run asks workplace and role again.
   return <WorkplaceForm workplaces={workplaces} />;
 }
@@ -23,9 +25,7 @@ export default function WorkplacePage() {
   return (
     <>
       <TopBar />
-      <Screen>
-        <Heading>Kde pracujete?</Heading>
-        <Lead>Vyberte své pracoviště ze seznamu, nebo začněte psát.</Lead>
+      <Screen wide center tight>
         <Suspense>
           <Form />
         </Suspense>
