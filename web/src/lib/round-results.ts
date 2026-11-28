@@ -2,6 +2,7 @@
 import { connection } from "next/server";
 import { scoreAreas } from "@/assessment/scoring";
 import { latestPerParticipant, summarizeRound, summarizeWorkplaces, type LatestResult } from "./aggregate";
+import { DEVICES, type Device } from "./devices";
 import { summarizeFeedback } from "./feedback-summary";
 import { summarizeTasks } from "./focus";
 import { summarizeReadiness } from "./emram/evaluate";
@@ -34,10 +35,10 @@ export function completedCount(roundId: string) {
   return prisma.participant.count({ where: { roundId, attempts: { some: { finishedAt: { not: null } } } } });
 }
 
-/** Each person's latest finished attempt in the round, with its answers. Server only, never shown as is. */
-async function latestAttempts(roundId: string) {
+/** Each person's latest finished attempt on that device in the round, with its answers. Server only, never shown as is. */
+async function latestAttempts(roundId: string, device: Device) {
   const attempts = await prisma.attempt.findMany({
-    where: { finishedAt: { not: null }, participant: { roundId } },
+    where: { finishedAt: { not: null }, device, participant: { roundId } },
     orderBy: { finishedAt: "desc" },
     select: {
       participantId: true,
@@ -54,26 +55,38 @@ function workplaceIdsOf(a: { workplaceId: string; workplaces: { workplaceId: str
   return [...new Set([a.workplaceId, ...a.workplaces.map((w) => w.workplaceId)])];
 }
 
-async function latestResults(roundId: string): Promise<LatestResult[]> {
-  return (await latestAttempts(roundId)).map((a) => ({ workplaceIds: workplaceIdsOf(a), scores: scoreAreas(a.answers) }));
+async function latestResults(roundId: string, device: Device): Promise<LatestResult[]> {
+  return (await latestAttempts(roundId, device)).map((a) => ({
+    workplaceIds: workplaceIdsOf(a),
+    scores: scoreAreas(a.answers),
+  }));
 }
 
-/** Whole-round summary only (for comparisons across rounds). */
-export async function roundSummary(roundId: string) {
-  return summarizeRound(await latestResults(roundId));
+/** Whole-round summary for one device part (for comparisons across rounds). */
+export async function roundSummary(roundId: string, device: Device) {
+  return summarizeRound(await latestResults(roundId, device));
 }
 
-/** Everything the round tab shows once the round has ended. */
-export async function roundResults(roundId: string) {
+/** Finished people per part of an ended round; null when below MIN_GROUP_SIZE (the exact small count is not shown). */
+export async function partSizes(roundId: string): Promise<Record<Device, number | null>> {
+  const [desktop, mobile] = await Promise.all(DEVICES.map((d) => roundSummary(roundId, d)));
+  return {
+    desktop: desktop.suppressed ? null : desktop.respondents,
+    mobile: mobile.suppressed ? null : mobile.respondents,
+  };
+}
+
+/** Everything the round tab shows for one device part once the round has ended. */
+export async function roundResults(roundId: string, device: Device) {
   const [attempts, level0NotPassed, workplaces] = await Promise.all([
-    latestAttempts(roundId),
+    latestAttempts(roundId, device),
     prisma.participant.count({ where: { roundId, level0Status: "not_passed" } }),
     prisma.workplace.findMany({ select: { id: true, name: true } }),
   ]);
   const results = attempts.map((a) => ({ workplaceIds: workplaceIdsOf(a), scores: scoreAreas(a.answers) }));
   return {
     summary: summarizeRound(results),
-    // Per-task counts over the whole round (never per workplace), each hidden below MIN_GROUP_SIZE.
+    // Per-task counts over the whole part (never per workplace), each hidden below MIN_GROUP_SIZE.
     tasks: summarizeTasks(attempts.map((a) => a.answers)),
     level0NotPassed,
     workplaces: summarizeWorkplaces(
@@ -108,9 +121,9 @@ export async function roundMentors(roundId: string) {
  * Readiness stages of an ended round (plan: plans/admin-emram.md). Aggregate-only: the output holds
  * no head counts. Callers must not use it for a round that still runs.
  */
-export async function roundReadiness(roundId: string) {
+export async function roundReadiness(roundId: string, device: Device) {
   const [results, workplaces] = await Promise.all([
-    latestResults(roundId),
+    latestResults(roundId, device),
     prisma.workplace.findMany({ select: { id: true, name: true } }),
   ]);
   return {

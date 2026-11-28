@@ -5,6 +5,7 @@ import { AREAS } from "@/assessment/areas";
 import { LeaveButton } from "@/components/top-bar";
 import { Button, Heading, Lead, Screen } from "@/components/ui";
 import type { NeedSupport, WorkplaceSummary } from "@/lib/aggregate";
+import { DEVICE_LABEL_CS, DEVICES, type Device } from "@/lib/devices";
 import { entraEnabled } from "@/lib/entra";
 import { MIN_GROUP_SIZE } from "@/lib/config";
 import { adminLogout } from "./actions";
@@ -20,6 +21,59 @@ export const NEED_SUPPORT_EXPLAINED =
 /** Czech plural for a count: countCs(3, ["člověk", "lidé", "lidí"]) is "3 lidé". */
 export function countCs(n: number, [one, few, many]: [string, string, string]) {
   return `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
+}
+
+/** Počítač | Telefon. Links keep the other search params. `sizes`: optional head counts (null = below MIN_GROUP_SIZE). */
+export function DeviceSwitch({
+  active,
+  path,
+  params = {},
+  sizes,
+}: {
+  active: Device;
+  path: string;
+  params?: Record<string, string>;
+  sizes?: Record<Device, number | null>;
+}) {
+  return (
+    <>
+      <nav aria-label="Zařízení" className="no-print mt-6 flex flex-wrap gap-2">
+        {DEVICES.map((d) => {
+          const sp = new URLSearchParams(params);
+          if (d === "mobile") sp.set("device", "mobile");
+          else sp.delete("device");
+          const qs = sp.toString();
+          const href = qs ? `${path}?${qs}` : path;
+          const isCurrent = d === active;
+          return (
+            <Link
+              key={d}
+              href={href}
+              aria-current={isCurrent ? "page" : undefined}
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-4 text-base ${
+                isCurrent
+                  ? "border-accent bg-accent-soft font-semibold text-ink"
+                  : "border-line text-ink-muted hover:text-ink"
+              }`}
+            >
+              <span>{DEVICE_LABEL_CS[d]}</span>
+              {sizes && (
+                <span className="font-normal text-ink-muted">
+                  ·{" "}
+                  {sizes[d] !== null
+                    ? countCs(sizes[d], ["člověk", "lidé", "lidí"])
+                    : `méně než ${MIN_GROUP_SIZE}`}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </nav>
+      <p className="mt-2 text-sm text-ink-muted">
+        Na počítači a na telefonu jsou úkoly jinak uspořádané, proto výsledky ukazujeme zvlášť.
+      </p>
+    </>
+  );
 }
 
 export function AdminLogin() {
