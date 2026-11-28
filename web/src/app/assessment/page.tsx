@@ -19,7 +19,7 @@ export default function AssessmentPage() {
   return (
     <>
       <TopBar />
-      <Screen wide>
+      <Screen wide tight>
         <Suspense>
           <Runner />
         </Suspense>

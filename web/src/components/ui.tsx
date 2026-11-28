@@ -2,19 +2,24 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
-/** Centred single-column page. `center` vertically centres short screens (code, Level 0). */
+/**
+ * Centred single-column page. `center` vertically centres short screens (code, Level 0).
+ * `tight` trims the vertical padding for screens that must fit a 1366×768 laptop without scrolling.
+ */
 export function Screen({
   children,
   center = false,
   wide = false,
+  tight = false,
 }: {
   children: ReactNode;
   center?: boolean;
   wide?: boolean;
+  tight?: boolean;
 }) {
   return (
     <main
-      className={`mx-auto flex w-full flex-1 flex-col px-5 py-10 sm:px-8 sm:py-16 ${
+      className={`mx-auto flex w-full flex-1 flex-col px-5 sm:px-8 ${tight ? "py-6" : "py-10 sm:py-16"} ${
         wide ? "max-w-4xl" : "max-w-xl"
       } ${center ? "justify-center" : ""}`}
     >

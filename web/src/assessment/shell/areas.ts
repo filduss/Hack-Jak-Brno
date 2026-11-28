@@ -16,3 +16,13 @@ export const ROLE_NAMES: Record<Role, string> = {
   nonmedical: "Nelékařské pozice",
   administrative: "Administrativní pozice",
 };
+
+/**
+ * How each position group finishes the sentence "Pracuji …" on the intro screen (same pattern
+ * as the workplace step), with a short hint so people can place themselves.
+ */
+export const ROLE_PHRASES: Record<Role, { phrase: string; hint: string }> = {
+  medical: { phrase: "na lékařské pozici", hint: "lékaři a lékařky" },
+  nonmedical: { phrase: "na nelékařské pozici", hint: "sestry, sanitáři, laboranti a další zdravotníci" },
+  administrative: { phrase: "na administrativní pozici", hint: "kancelář, ekonomika, personalistika, IT" },
+};
