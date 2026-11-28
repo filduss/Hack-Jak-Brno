@@ -1,12 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Screen } from "@/components/ui";
 import { TopBar } from "@/components/top-bar";
 import { requireStep } from "@/lib/session";
 import { PlatformRunner } from "./runner";
 
-// Step 4: the assessment. The adaptive task engine; tests live in src/assessment/tests.
-// A reload starts the run again (answers are saved together when it ends).
+// Step 4: the assessment, Stage by Stage (src/assessment/stages). Each Stage owns the full,
+// white, non-scrolling page through StageLayout. A reload starts the run again.
 
 export const metadata: Metadata = { title: "Posouzení · Digital Ready" };
 
@@ -17,13 +16,11 @@ async function Runner() {
 
 export default function AssessmentPage() {
   return (
-    <>
+    <div className="flex flex-1 flex-col bg-surface">
       <TopBar />
-      <Screen wide>
-        <Suspense>
-          <Runner />
-        </Suspense>
-      </Screen>
-    </>
+      <Suspense>
+        <Runner />
+      </Suspense>
+    </div>
   );
 }
