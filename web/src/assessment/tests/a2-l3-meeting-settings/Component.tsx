@@ -64,10 +64,10 @@ export default function Component({ variant, report, complete, disabled, helpAct
             <div className="mt-1 flex flex-wrap gap-2">
               {v.participants.filter((p) => state.participants.includes(p.id)).map((p) => (
                 <Highlight key={p.id} active={helpActive && unsafe.has("remove-" + p.id)} label="Odebrat">
-                  <span data-help-id={"participant-" + p.id} className="inline-flex min-h-9 items-center gap-1 rounded bg-sky-100 pl-2 text-sm">
+                  <span data-help-id={"participant-" + p.id} className="inline-flex min-h-10 items-center gap-1.5 rounded bg-sky-100 pl-2.5 text-sm">
                     {p.label}
-                    {p.external && <span className="rounded bg-amber-200 px-1 text-xs font-bold">externí</span>}
-                    <button type="button" aria-label={`Odebrat ${p.label}`} disabled={disabled} onClick={() => set({ participants: state.participants.filter((x) => x !== p.id) })} className="size-9 rounded hover:bg-sky-300">
+                    {p.external && <span className="rounded bg-amber-200 px-1.5 text-[13px] font-bold">externí</span>}
+                    <button type="button" aria-label={`Odebrat ${p.label}`} disabled={disabled} onClick={() => set({ participants: state.participants.filter((x) => x !== p.id) })} className="size-10 rounded hover:bg-sky-300">
                       ×
                     </button>
                   </span>

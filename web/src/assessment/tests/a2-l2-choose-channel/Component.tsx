@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { hashString, seededShuffle } from "../../engine/random";
-import { DragDropProvider, Draggable, DropZone, Highlight, Screen } from "../../mock-os";
+import { DragDropProvider, Draggable, DropZone, Highlight, Screen, Window } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { useAutoComplete } from "../_shared";
 import { initialState, place, score, type Channel, type State } from "./score";
@@ -28,37 +28,47 @@ export default function Component({ variant, report, complete, disabled, helpAct
 
   const card = (id: string, text: string, compact = false) => (
     <Draggable id={id} data-help-id={"sit-" + v.situations.find((x) => x.id === id)!.correct} className="block">
-      <div className={`rounded-lg border-2 border-slate-500 bg-white shadow-sm ${compact ? "px-2 py-1 text-sm" : "w-[440px] p-3 text-base"}`}>{text}</div>
+      <div className={`rounded-lg border-2 border-slate-500 bg-white shadow-sm ${compact ? "px-2.5 py-1.5 text-sm" : "w-full p-3 text-base"}`}>
+        {text}
+      </div>
     </Draggable>
   );
 
   return (
-    <Screen taskbar={false}>
-      <DragDropProvider disabled={disabled} onDrop={doPlace}>
-        <h3 className="absolute top-4 left-10 text-xl font-semibold">Kam to pošlete?</h3>
-        <div className="absolute top-14 left-10 flex flex-col gap-3">
-          {cards.filter((s) => state.placement[s.id] === null).map((s) => (
-            <div key={s.id} className="min-h-[110px]">
-              {card(s.id, s.text)}
+    <Screen>
+      <Window title="Rozdělení zpráv" icon="💬" x={20} y={18} width={920} height={515}>
+        <DragDropProvider disabled={disabled} onDrop={doPlace}>
+          <div className="flex h-full gap-6 p-4">
+            <div className="flex min-w-0 flex-1 flex-col">
+              <h3 className="mb-3 text-lg font-semibold text-slate-900">Kam to pošlete?</h3>
+              <div className="flex flex-col gap-3">
+                {cards
+                  .filter((s) => state.placement[s.id] === null)
+                  .map((s) => (
+                    <div key={s.id} className="min-h-[96px]">
+                      {card(s.id, s.text)}
+                    </div>
+                  ))}
+              </div>
             </div>
-          ))}
-        </div>
-        <div className="absolute top-14 left-[560px] flex flex-col gap-3">
-          {channels.map((ch) => {
-            const placed = v.situations.find((s) => state.placement[s.id] === ch.id);
-            return (
-              <Highlight key={ch.id} active={helpActive} label={ch.helpLabel}>
-                <DropZone id={ch.id} data-help-id={"ch-" + ch.id}>
-                  <div className="h-[140px] w-[360px] rounded-lg border-2 border-dashed border-slate-600 bg-white/80 p-3">
-                    <p className="text-lg font-semibold">{ch.label}</p>
-                    {placed && <div className="mt-1">{card(placed.id, placed.text, true)}</div>}
-                  </div>
-                </DropZone>
-              </Highlight>
-            );
-          })}
-        </div>
-      </DragDropProvider>
+            <div className="flex w-[390px] shrink-0 flex-col gap-3">
+              {channels.map((ch) => {
+                const placed = v.situations.find((s) => state.placement[s.id] === ch.id);
+                return (
+                  <Highlight key={ch.id} active={helpActive} label={ch.helpLabel}>
+                    <DropZone id={ch.id} data-help-id={"ch-" + ch.id}>
+                      <div className="h-[132px] w-full rounded-lg border-2 border-dashed border-slate-600 bg-slate-50 p-3">
+                        <p className="text-lg font-semibold text-slate-900">{ch.label}</p>
+                        {placed && <div className="mt-1.5">{card(placed.id, placed.text, true)}</div>}
+                      </div>
+                    </DropZone>
+                  </Highlight>
+                );
+              })}
+            </div>
+          </div>
+        </DragDropProvider>
+      </Window>
     </Screen>
   );
 }
