@@ -37,6 +37,7 @@ export type SimulatedAnswers = {
   rating: number | null;
   comment: string;
   mentorName: string | null;
+  mentorConsent: boolean;
   spisShown: boolean;
 };
 
@@ -80,7 +81,8 @@ export function FollowupForm({
         changeFeeling: feeling,
         rating,
         comment: finalComment,
-        mentorName: band === "share" ? mentorName : null,
+        mentorName: band === "share" && mentorConsent ? mentorName : null,
+        mentorConsent: band === "share" && mentorConsent,
         spisShown: showSpis,
       });
       return;

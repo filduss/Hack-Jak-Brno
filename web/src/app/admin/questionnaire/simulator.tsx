@@ -101,7 +101,7 @@ export function QuestionnaireSimulator({ bands }: { bands: BandInfo[] }) {
 function Summary({ band, answers, onRestart }: { band: FollowupBand; answers: SimulatedAnswers; onRestart: () => void }) {
   const input = parseFollowupInput(answers);
   const feedback = hasFeedback(input);
-  const mentor = band === "share" ? input.mentorName : null;
+  const mentor = band === "share" && input.mentorConsent ? input.mentorName : null;
   const feeling = FEELING_OPTIONS.find((o) => o.value === input.changeFeeling)?.label;
 
   return (
