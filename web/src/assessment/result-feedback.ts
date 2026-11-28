@@ -225,10 +225,10 @@ export const TASK_INFO: Record<string, TaskInfo> = {
       "Podívejte se vpravo dole: ikona sítě (letadlo, síť pro hosty?) a hodiny (sedí datum?). Tam bývá příčina.",
     ),
   },
-  "A5-L4-assistive-match": {
-    situationCs: same("Vybrat kolegům pomůcky podle jejich potřeb"),
+  "A5-L4-helpdesk-ticket": {
+    situationCs: same("Nahlásit problém z pracoviště na IT"),
     tipCs: same(
-      "Slabý zrak → lupa nebo čtečka, psaní jednou rukou → diktování, sluch → titulky, oslnění → tmavý režim.",
+      "IT potřebuje přesné znění hlášky, číslo počítače nebo přihlašovací jméno, co už jste zkusili a zda to jinde funguje. Heslo ani údaje o pacientech či kolezích nikdy neposílejte.",
     ),
   },
 };

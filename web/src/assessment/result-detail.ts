@@ -37,7 +37,8 @@ import { VARIANTS as A4L3 } from "./tests/a4-l3-review-mail/variants";
 import { getVariant as a5l1Variant } from "./tests/a5-l1-print-queue/variants";
 import { VARIANTS as A5L2 } from "./tests/a5-l2-adjust-setting/variants";
 import { VARIANTS as A5L3 } from "./tests/a5-l3-nis-wont-load/variants";
-import { VARIANTS as A5L4 } from "./tests/a5-l4-assistive-match/variants";
+import { VARIANTS as A5L4 } from "./tests/a5-l4-helpdesk-ticket/variants";
+import { URGENCY_CS, type Urgency } from "./tests/a5-l4-helpdesk-ticket/score";
 import { KIND as MFA_KIND, LABELS as MFA_LABELS, type OptionId } from "./tests/a4-l4-mfa-vishing/score";
 import type { Channel } from "./tests/a2-l2-choose-channel/score";
 import type { Perm, Expiry } from "./tests/a2-l4-share-permissions/score";
@@ -435,19 +436,21 @@ const EXPLAIN: Record<string, Explainer> = {
     return [todo(`NIS se zatím nenačetl.${checked} Příčina: ${cause}.`)];
   },
 
-  "A5-L4-assistive-match": (r, d) => {
+  "A5-L4-helpdesk-ticket": (r, d) => {
     const v = A5L4[r.variant];
-    const assigned = (d.assigned ?? {}) as Record<string, string[]>;
-    const tool = (id: string) => v.tools.find((t) => t.id === id)?.label ?? id;
-    return v.profiles.map((p) => {
-      const a = assigned[p.id] ?? [];
-      const got = a.length ? list(a.map((t) => q(tool(t)))) : "nic";
-      const good = a.some((t) => p.correct.includes(t));
-      const bad = a.filter((t) => p.wrong.includes(t));
-      if (good && !bad.length) return ok(`${p.name}: ${got}.`);
-      if (good) return partly(`${p.name}: ${got}. ${q(tool(bad[0]))} se nehodí.`);
-      return todo(`${p.name}: ${got}. Hodilo by se ${list(p.correct.map((t) => q(tool(t))))}.`);
-    });
+    const picked = Array.isArray(d.picked) ? (d.picked as string[]) : [];
+    const out: Check[] = [];
+    for (const f of v.facts) {
+      const on = picked.includes(f.id);
+      if (f.kind === "needed") out.push(on ? ok(`Uvedli jste ${q(f.text)}. ${f.why}`) : todo(`Nezaškrtli jste ${q(f.text)}. ${f.why}`));
+      else if (on && f.kind === "secret") out.push(todo(`Do požadavku jste dali ${q(f.text)}. ${f.why}`));
+      else if (on) out.push(partly(`${q(f.text)} do požadavku nepatří. ${f.why}`));
+    }
+    const u = d.urgency as Urgency | null | undefined;
+    const want = URGENCY_CS[v.urgency].label;
+    if (u === v.urgency) out.push(ok(`Naléhavost ${want}. ${v.urgencyWhy}`));
+    else out.push(todo(`Naléhavost ${u ? URGENCY_CS[u].label : "nebyla vybrána"}. Hodila se ${want}: ${v.urgencyWhy}`));
+    return out;
   },
 };
 

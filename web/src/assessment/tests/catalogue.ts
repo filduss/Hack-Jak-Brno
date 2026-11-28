@@ -34,7 +34,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   { id: "A5-L1-print-queue", area: 5, level: 1, competence: "5.1" },
   { id: "A5-L2-adjust-setting", area: 5, level: 2, competence: "5.2" },
   { id: "A5-L3-nis-wont-load", area: 5, level: 3, competence: "5.1" },
-  { id: "A5-L4-assistive-match", area: 5, level: 4, competence: "5.2" },
+  { id: "A5-L4-helpdesk-ticket", area: 5, level: 4, competence: "5.1" },
 ];
 
 export function catalogueEntry(id: string): CatalogueEntry | undefined {

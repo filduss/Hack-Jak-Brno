@@ -20,7 +20,7 @@ import { definition as a1l4 } from "./a1-l4-source-triage/definition";
 import { definition as a2l4 } from "./a2-l4-share-permissions/definition";
 import { definition as a3l4 } from "./a3-l4-conditional-format/definition";
 import { definition as a4l4 } from "./a4-l4-mfa-vishing/definition";
-import { definition as a5l4 } from "./a5-l4-assistive-match/definition";
+import { definition as a5l4 } from "./a5-l4-helpdesk-ticket/definition";
 
 export const ALL_TESTS: TestDefinition[] = [l0Gate, a1l1, a2l1, a3l1, a4l1, a5l1, a1l2, a2l2, a3l2, a4l2, a5l2, a1l3, a2l3, a3l3, a4l3, a5l3, a1l4, a2l4, a3l4, a4l4, a5l4];
 
