@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import MobileComponent from "./MobileComponent";
 
 export const definition: TestDefinition = {
   id: "A1-L3-check-ai-summary",
@@ -18,4 +19,9 @@ export const definition: TestDefinition = {
   retryText: () => "Zatím to úplně nesedí. Porovnejte každou větu s tabulkou a pak dejte znovu Hotovo.",
   variantCount: 3,
   component: Component,
+  mobile: {
+    component: MobileComponent,
+    hint: () => "Shrnutí napsal asistent AI. Pak dejte Hotovo.",
+    help: () => "Přepínejte mezi Shrnutím AI a Výsledky, označte nesprávné věty a pak dejte Hotovo.",
+  },
 };

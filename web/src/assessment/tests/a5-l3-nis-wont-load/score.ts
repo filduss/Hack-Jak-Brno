@@ -7,6 +7,7 @@ export interface VariantData {
   intranetWorks: boolean; // what the Intranet tab shows before the fix
   wrongClock: string; // taskbar clock text before the fix
   help: string;
+  helpMobile: string;
 }
 export type Wifi = "FN-HOST" | "FN-ZAMESTNANCI" | "Kavarna-Free" | null;
 export interface Env {

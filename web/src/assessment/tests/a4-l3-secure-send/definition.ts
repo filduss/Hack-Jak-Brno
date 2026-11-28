@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import MobileComponent from "./MobileComponent";
 
 export const definition: TestDefinition = {
   id: "A4-L3-secure-send",
@@ -17,4 +18,7 @@ export const definition: TestDefinition = {
   retryText: () => "E-mail ještě není připravený k odeslání. Zkontrolujte adresáty, přílohu a zabezpečení.",
   variantCount: 3,
   component: Component,
+  mobile: {
+    component: MobileComponent,
+  },
 };

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BrowserWindow, Dialog, ErrorPage, Highlight, PcButton, Screen, SuccessFlash, Toggle } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
 import { useAutoComplete } from "../_shared";
+import { step } from "./logic";
 import { initialState, isFixed, score, type State, type Wifi } from "./score";
 import { CORRECT_CLOCK, VARIANTS } from "./variants";
 
@@ -37,29 +38,26 @@ export default function Component({ variant, report, complete, disabled, helpAct
 
   const env = state.env;
   const fixed = isFixed(env);
-  const log = (a: string) => setState((s) => ({ ...s, actions: [...s.actions, a] }));
-  const clue = (c: string) => setState((s) => (s.cluesChecked.includes(c) ? s : { ...s, cluesChecked: [...s.cluesChecked, c] }));
+  const dispatch = useCallback((action: Parameters<typeof step>[1]) => setState((s) => step(s, action)), []);
 
   const reload = useCallback(() => {
     if (disabled) return;
-    setState((s) => ({ ...s, actions: [...s.actions, "reload"] }));
-    if (fixed) later(() => setState((s) => ({ ...s, nisLoaded: true })), 600);
+    dispatch({ type: "reload" });
+    if (fixed) later(() => dispatch({ type: "nisLoaded" }), 600);
     else {
       setBlink(true);
       later(() => setBlink(false), 250);
     }
-  }, [disabled, fixed, later]);
+  }, [disabled, dispatch, fixed, later]);
 
   // After the cause is fixed: auto-reload after 1 s.
   useEffect(() => {
     if (!fixed || state.nisLoaded || disabled) return;
-    const t = window.setTimeout(() => setState((s) => ({ ...s, nisLoaded: true })), 1000);
+    const t = window.setTimeout(() => dispatch({ type: "nisLoaded" }), 1000);
     return () => window.clearTimeout(t);
-  }, [fixed, state.nisLoaded, disabled]);
+  }, [fixed, state.nisLoaded, disabled, dispatch]);
 
   useAutoComplete(state.nisLoaded, [], complete, 600);
-
-  const setEnv = (patch: Partial<State["env"]>) => setState((s) => ({ ...s, env: { ...s.env, ...patch } }));
 
   const network: "wifi" | "airplane" | "offline" | "guest" = env.airplane ? "airplane" : env.wifi === "FN-ZAMESTNANCI" ? "wifi" : env.wifi ? "guest" : "offline";
   const helpTargets = helpActive ? (v.cause === "clock" ? { clock: "datum!" } : { network: "síť" }) : undefined;
@@ -104,14 +102,12 @@ export default function Component({ variant, report, complete, disabled, helpAct
       onClockClick={() => {
         if (disabled) return;
         setFlyout((f) => (f === "clock" ? null : "clock"));
-        log("openClock");
-        clue("clock");
+        dispatch({ type: "openClock" });
       }}
       onNetworkClick={() => {
         if (disabled) return;
         setFlyout((f) => (f === "network" ? null : "network"));
-        log("openNetwork");
-        clue("network");
+        dispatch({ type: "openNetwork" });
       }}
       helpTargets={helpTargets}
     >
@@ -124,10 +120,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
         onTabChange={(id) => {
           if (disabled) return;
           setTab(id as "nis" | "intranet");
-          if (id === "intranet") {
-            log("intranetTab");
-            clue("intranet");
-          }
+          if (id === "intranet") dispatch({ type: "intranetTab" });
         }}
         url={tab === "nis" ? "https://nis.fnbrno.cz" : "https://intranet.fnbrno.cz"}
         onReload={reload}
@@ -144,7 +137,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
                   className="min-h-11 w-full px-3 text-left text-sm hover:bg-sky-100"
                   onClick={() => {
                     setMenuOpen(false);
-                    log("restartBrowser");
+                    dispatch({ type: "restartBrowser" });
                     setSpinner(true);
                     later(() => setSpinner(false), 1500);
                   }}
@@ -157,7 +150,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
                   className="min-h-11 w-full px-3 text-left text-sm hover:bg-sky-100"
                   onClick={() => {
                     setMenuOpen(false);
-                    log("clearCache");
+                    dispatch({ type: "clearCache" });
                     setToast("Mezipaměť vymazána");
                     later(() => setToast(""), 1500);
                   }}
@@ -207,10 +200,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
                     label="Nastavit čas automaticky"
                     checked={env.clockAuto}
                     disabled={disabled}
-                    onChange={(clockAuto) => {
-                      log("toggleClockAuto");
-                      setEnv({ clockAuto });
-                    }}
+                    onChange={(clockAuto) => dispatch({ type: "toggleClockAuto", clockAuto })}
                   />
                 </Highlight>
               </>
@@ -223,9 +213,8 @@ export default function Component({ variant, report, complete, disabled, helpAct
                     checked={env.airplane}
                     disabled={disabled}
                     onChange={(airplane) => {
-                      log("toggleAirplane");
-                      setEnv({ airplane, ...(airplane ? { wifi: null } : {}) });
-                      if (!airplane) later(() => setEnv({ wifi: "FN-ZAMESTNANCI" }), 500);
+                      dispatch({ type: "toggleAirplane", airplane });
+                      if (!airplane) later(() => dispatch({ type: "reconnectAfterAirplane" }), 500);
                     }}
                   />
                 </Highlight>
@@ -244,10 +233,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
                         <PcButton
                           data-help-id={"connect-" + n.ssid}
                           disabled={disabled || env.wifi === n.ssid}
-                          onClick={() => {
-                            log("connect:" + n.ssid);
-                            setEnv({ wifi: n.ssid });
-                          }}
+                          onClick={() => dispatch({ type: "connect", ssid: n.ssid })}
                         >
                           Připojit
                         </PcButton>
@@ -273,7 +259,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
               disabled={disabled}
               onClick={() => {
                 setHelpdeskOpen(false);
-                setState((s) => ({ ...s, helpdeskCalled: true, actions: [...s.actions, "helpdesk"] }));
+                dispatch({ type: "helpdesk" });
                 setToast("Hovor předán helpdesku");
                 later(complete, 600);
               }}

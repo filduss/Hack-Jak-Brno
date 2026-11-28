@@ -1,5 +1,6 @@
 import type { TestDefinition } from "../../test-types";
 import Component from "./Component";
+import MobileComponent from "./MobileComponent";
 
 export const definition: TestDefinition = {
   id: "A2-L3-meeting-settings",
@@ -17,4 +18,7 @@ export const definition: TestDefinition = {
   retryText: () => "Schůzka ještě není úplně bezpečná. Projděte nastavení a účastníky znovu.",
   variantCount: 3,
   component: Component,
+  mobile: {
+    component: MobileComponent,
+  },
 };
