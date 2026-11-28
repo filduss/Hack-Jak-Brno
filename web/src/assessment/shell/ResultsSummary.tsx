@@ -21,7 +21,7 @@ function LevelBar({ level, scale8 }: { level: number; scale8: number }) {
   );
 }
 
-export function ResultsSummary({ summary, role = "other" }: { summary: AssessmentSummary; role?: Role }) {
+export function ResultsSummary({ summary, role = "administrative" }: { summary: AssessmentSummary; role?: Role }) {
   return (
     <div className="mx-auto max-w-2xl">
       <h1 className="text-[2rem] leading-tight font-semibold tracking-tight">Váš profil</h1>

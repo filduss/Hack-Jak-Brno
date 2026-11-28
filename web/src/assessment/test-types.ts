@@ -5,7 +5,8 @@ import type { ComponentType } from "react";
 
 export type AreaId = 1 | 2 | 3 | 4 | 5;
 export type Level = 1 | 2 | 3 | 4; // DigComp Basic..Highly advanced
-export type Role = "nurse" | "doctor" | "admin" | "other";
+// Position group, see src/lib/roles.ts: lékařské / nelékařské / administrativní pozice.
+export type Role = "medical" | "nonmedical" | "administrative";
 export type Outcome = "pass" | "ok" | "fail";
 export type Ksa = "knowledge" | "skill" | "attitude";
 

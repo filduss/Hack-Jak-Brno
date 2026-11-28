@@ -2,10 +2,10 @@
 // The real assessment: the adaptive task engine (src/assessment/shell/AssessmentRunner) with the
 // 20 tests of plans/tests. Level 0 already ran on /check. When the run ends, only test id,
 // outcome and duration go to the server (submitAssessment); then we open /results.
-// Role is asked on the intro screen to word the tasks; it stays in the browser, never stored.
+// The position group (role) is asked on the intro screen and stored on the attempt (chooseRole).
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { submitAssessment } from "@/app/actions";
+import { chooseRole, submitAssessment } from "@/app/actions";
 import { AssessmentRunner } from "@/assessment/shell/AssessmentRunner";
 import type { AssessmentSummary } from "@/assessment/test-types";
 import { Button, FormError, Heading } from "@/components/ui";
@@ -44,5 +44,12 @@ export function PlatformRunner() {
     );
   }
 
-  return <AssessmentRunner skipGate showResults={false} onDone={save} />;
+  return (
+    <AssessmentRunner
+      skipGate
+      showResults={false}
+      onRoleChosen={async (role) => (await chooseRole(role)).error}
+      onDone={save}
+    />
+  );
 }

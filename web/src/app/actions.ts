@@ -4,6 +4,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { normalizeCode } from "@/lib/codes";
+import { isRole } from "@/lib/roles";
 import { formatDay, roundStatus } from "@/lib/rounds";
 import {
   clearSession,
@@ -71,6 +72,20 @@ export async function chooseWorkplace(_prev: FormState, formData: FormData): Pro
   redirect("/assessment");
 }
 
+/**
+ * Stores the position group on the open attempt (asked on the intro screen, right before the
+ * tasks). Returns an error text instead of redirecting, so the intro can show it in place.
+ */
+export async function chooseRole(role: string): Promise<{ error?: string }> {
+  const p = await getParticipant();
+  if (!p) redirect("/");
+  if (!p.roundOpen || !p.openAttempt) redirect(STEP_PATH[currentStep(p)]);
+  if (!isRole(role)) return { error: "Vyberte prosím jednu z možností." };
+
+  await prisma.attempt.update({ where: { id: p.openAttempt.id }, data: { role } });
+  return {};
+}
+
 const OUTCOMES = ["pass", "ok", "fail"] as const;
 type EngineOutcome = (typeof OUTCOMES)[number];
 /** At most MAX_TESTS_PER_AREA tests in each of the 5 areas. */
@@ -89,6 +104,8 @@ export async function submitAssessment(
   // After the round ends nothing more is recorded: its results are final once the admin sees them.
   if (!p.roundOpen || !p.openAttempt) return { next: STEP_PATH[currentStep(p)] };
   const attemptId = p.openAttempt.id;
+  // The role is saved on the intro before the tasks start; a run without it is not a valid run.
+  if (!p.openAttempt.role) return { error: "Vyberte prosím své pozice a začněte znovu." };
 
   const rows = (Array.isArray(input) ? input : []).slice(0, MAX_ANSWERS).flatMap((r) => {
     const test = catalogueEntry(String(r?.testId));
