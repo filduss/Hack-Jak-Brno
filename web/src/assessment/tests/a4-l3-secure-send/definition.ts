@@ -12,8 +12,9 @@ export const definition: TestDefinition = {
   instruction: () => "Než e-mail s výsledky odešlete, zkontrolujte ho a opravte, co je potřeba.",
   help: () => "Zkontrolujte, komu e-mail jde (má to být pracovní adresa), kdo je v kopii, jaká je příloha (jen tento pacient) a zda zpráva mimo nemocnici jde šifrovaně. Ukazujeme vám, co upravit.",
   helpAfterMs: 25_000,
-  passTimeMs: 25_000,
   completion: "auto",
+  retry: "keep",
+  retryText: () => "E-mail ještě není připravený k odeslání. Zkontrolujte adresáty, přílohu a zabezpečení.",
   variantCount: 3,
   component: Component,
 };

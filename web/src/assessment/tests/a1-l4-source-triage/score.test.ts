@@ -13,10 +13,11 @@ describe("A1-L4 score (variant 0)", () => {
     ["CABDE", 0.75, false],
     ["ECDAB", 0.125, false],
     ["DABCE", 0.625, true],
-  ] as [string, number, boolean][])("%s → %d critical %s", (order, expected, critical) => {
+  ] as [string, number, boolean][])("%s → %d aiOnTop %s", (order, expected, aiOnTop) => {
     const r = run(order);
     expect(r.score).toBeCloseTo(expected);
-    expect(!!r.criticalError).toBe(critical);
+    expect(r.criticalError).toBeFalsy();
+    expect(r.details.aiOnTop).toBe(aiOnTop);
   });
 });
 

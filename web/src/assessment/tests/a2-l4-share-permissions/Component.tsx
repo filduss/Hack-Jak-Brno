@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { ChatMessage, Highlight, PcButton, Screen, Select, SuccessFlash, Toggle, Window } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
+import { useRetryUnlock } from "../_shared";
 import { initialState, mismatches, score, type Expiry, type Perm, type State } from "./score";
 import { TODAY, VARIANTS } from "./variants";
 
@@ -18,9 +19,11 @@ const EXPIRY: { value: Expiry; label: string }[] = [
   { value: "nextMonth", label: "Do konce příštího měsíce" },
 ];
 
-export default function Component({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function Component({ variant, report, complete, disabled, helpActive, attempt }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(() => initialState(v));
+
+  useRetryUnlock(attempt, () => setState((s) => ({ ...s, saved: false })));
 
   useEffect(() => {
     report(score(state, v));

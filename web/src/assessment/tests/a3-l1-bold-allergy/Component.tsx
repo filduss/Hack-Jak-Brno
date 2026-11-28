@@ -2,13 +2,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { Highlight, PcButton, Screen, SuccessFlash, Window } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
+import { useRetryUnlock } from "../_shared";
 import { initialState, score, type State } from "./score";
 import { TokenEditor } from "./TokenEditor";
 import { VARIANTS } from "./variants";
 
-export default function Component({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function Component({ variant, report, complete, disabled, helpActive, attempt }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
+
+  useRetryUnlock(attempt, () => setState((s) => ({ ...s, saved: false })));
 
   useEffect(() => {
     report(score(state, v));

@@ -13,8 +13,9 @@ export const definition: TestDefinition = {
   instruction: (v) => VARIANTS[v].instruction,
   help: (v) => VARIANTS[v].help,
   helpAfterMs: 25_000,
-  passTimeMs: 25_000,
   completion: "auto",
+  retry: "keep",
+  retryText: () => "Pravidlo ještě nedělá přesně to, co je v zadání. Náhled ukáže, které zprávy zachytí.",
   variantCount: 3,
   component: Component,
 };

@@ -17,6 +17,8 @@ export const definition: TestDefinition = {
       : "Najeďte myší na odesílatele a na odkaz: ukáže se skutečná adresa. Když vše vede do nemocnice (fnbrno.cz), můžete odkaz bezpečně otevřít.",
   helpAfterMs: 20_000,
   completion: "auto",
+  retry: "reset",
+  retryText: () => "Zvažte to ještě jednou. Podívejte se pozorně na odesílatele a odkaz.",
   variantCount: 4,
   component: Component,
 };

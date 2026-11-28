@@ -12,8 +12,9 @@ export const definition: TestDefinition = {
   instruction: () => "Připravujete podklady pro rozhodnutí vedení. Seřaďte zdroje od nejspolehlivějšího po nejméně spolehlivý.",
   help: () => "Nahoru patří oficiální doporučení a odborné studie, doprostřed materiály výrobce, dolů odpověď AI bez zdrojů a příspěvek z diskuse.",
   helpAfterMs: 25_000,
-  passTimeMs: 25_000,
   completion: "button",
+  retry: "keep",
+  retryText: () => "Pořadí ještě není úplně ono. Zvažte, kdo za kterým zdrojem stojí.",
   variantCount: 3,
   component: Component,
 };

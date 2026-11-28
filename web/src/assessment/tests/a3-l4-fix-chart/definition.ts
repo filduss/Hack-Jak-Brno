@@ -12,8 +12,9 @@ export const definition: TestDefinition = {
   instruction: () => "Graf půjde vedení. Upravte, co je na něm zavádějící, a vložte ho do zprávy.",
   help: () => "Sloupcový graf má mít osu Y od nuly, měsíce či týdny mají jít po sobě, titulek musí odpovídat datům a vývoj v čase se neukazuje koláčem. Zvýraznili jsme, co upravit.",
   helpAfterMs: 25_000,
-  passTimeMs: 25_000,
   completion: "auto",
+  retry: "keep",
+  retryText: () => "Graf ještě něco zkresluje. Projděte ho znovu, než ho vložíte.",
   variantCount: 3,
   component: Component,
 };

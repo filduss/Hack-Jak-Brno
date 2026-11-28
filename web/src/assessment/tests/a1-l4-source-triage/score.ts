@@ -54,7 +54,13 @@ export function score(s: State, v: VariantData): TestReport {
   const aiCard = v.cards.find((c) => c.isAi)!.id;
   return {
     score: keyed ? correct / keyed : 0,
-    criticalError: s.order[0] === aiCard,
-    details: { order: s.order, keyedPairsCorrect: correct, keyedPairs: keyed, aiPosition: s.order.indexOf(aiCard) + 1, moves: s.moves },
+    details: {
+      order: s.order,
+      keyedPairsCorrect: correct,
+      keyedPairs: keyed,
+      aiPosition: s.order.indexOf(aiCard) + 1,
+      aiOnTop: s.order[0] === aiCard,
+      moves: s.moves,
+    },
   };
 }

@@ -12,8 +12,9 @@ export const definition: TestDefinition = {
   instruction: () => "Nastavte sdílení složky přesně podle zprávy vedoucí projektu.",
   help: () => "Čtěte zprávu řádek po řádku a u každé skupiny nastavte právě to, co je ve zprávě. Dodavateli nastavte i platnost a vypněte odkaz pro kohokoli.",
   helpAfterMs: 25_000,
-  passTimeMs: 25_000,
   completion: "auto",
+  retry: "keep",
+  retryText: () => "Sdílení ještě neodpovídá zprávě. Porovnejte ji řádek po řádku.",
   variantCount: 3,
   component: Component,
 };

@@ -36,7 +36,7 @@ export function Stage2({ role, seed, onDone }: Stage2Props) {
       variant={variant}
       role={role}
       onFinish={onFinish}
-      progress={{ step: index, total: STAGE2_TESTS.length }}
+      progress={{ kind: "steps", step: index, total: STAGE2_TESTS.length }}
     />
   );
 }

@@ -13,6 +13,8 @@ export const definition: TestDefinition = {
   help: () => "Nastavená tiskárna teď netiskne. Rozbalte seznam tiskáren, vyberte tu s označením ‚připravená‘ a klikněte Tisknout. Ukazujeme vám, kam kliknout.",
   helpAfterMs: 20_000,
   completion: "auto",
+  retry: "reset",
+  retryText: () => "Zpráva zatím není vytištěná na papír. Zkuste to ještě jednou.",
   variantCount: 3,
   component: Component,
 };

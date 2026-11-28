@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Checkbox, Highlight, MailList, PcButton, Screen, SuccessFlash, TextInput, Window, type MailMessage } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
+import { useRetryUnlock } from "../_shared";
 import { initialState, matchedIds, score, type Actions, type Condition, type FieldKey, type Op, type State } from "./score";
 import { VARIANTS } from "./variants";
 
@@ -28,9 +29,11 @@ const FOLDERS = [
   { value: "archiv", label: "Archiv" },
 ];
 
-export default function Component({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function Component({ variant, report, complete, disabled, helpActive, attempt }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
+
+  useRetryUnlock(attempt, () => setState((s) => ({ ...s, saved: false })));
 
   useEffect(() => {
     report(score(state, v));
@@ -39,8 +42,8 @@ export default function Component({ variant, report, complete, disabled, helpAct
   const matched = matchedIds(state.conditions, v.inbox);
   const messages: MailMessage[] = v.inbox.map((m) => ({ id: m.id, fromName: m.from, fromAddress: m.from, subject: m.subject, date: "dnes", body: m.body }));
 
-  const setCond = (i: number, patch: Partial<Condition>) => !disabled && setState((s) => ({ ...s, conditions: s.conditions.map((c, j) => (j === i ? { ...c, ...patch } : c)) }));
-  const setAct = (patch: Partial<Actions>) => !disabled && setState((s) => ({ ...s, actions: { ...s.actions, ...patch } }));
+  const setCond = (i: number, patch: Partial<Condition>) => !disabled && !state.saved && setState((s) => ({ ...s, conditions: s.conditions.map((c, j) => (j === i ? { ...c, ...patch } : c)) }));
+  const setAct = (patch: Partial<Actions>) => !disabled && !state.saved && setState((s) => ({ ...s, actions: { ...s.actions, ...patch } }));
 
   const save = () => {
     if (disabled || state.saved) return;

@@ -32,7 +32,6 @@ export function score(s: State, v: VariantData): TestReport {
   const urgent = v.situations.find((x) => x.urgent)!;
   return {
     score: correct / v.situations.length,
-    criticalError: s.placement[urgent.id] === "email",
-    details: { placement: s.placement, correct, changes: s.changes },
+    details: { placement: s.placement, correct, urgentByEmail: s.placement[urgent.id] === "email", changes: s.changes },
   };
 }

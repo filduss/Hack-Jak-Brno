@@ -2,27 +2,30 @@
 import { useEffect, useState } from "react";
 import { Dialog, Highlight, PcButton, Screen, Select, SettingsPanel, SuccessFlash, Toggle } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
+import { useRetryUnlock } from "../_shared";
 import { initialState, keyedItems, score, type State } from "./score";
 import { VARIANTS } from "./variants";
 
-export default function Component({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function Component({ variant, report, complete, disabled, helpActive, attempt }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(() => initialState(v));
+
+  useRetryUnlock(attempt, () => setState((s) => ({ ...s, saved: false, cancelled: false })));
 
   useEffect(() => {
     report(score(state, v));
   }, [state, v, report]);
 
-  const set = (patch: Partial<State>) => !disabled && !state.saved && setState((s) => ({ ...s, ...patch }));
+  const set = (patch: Partial<State>) => !disabled && !state.saved && !state.cancelled && setState((s) => ({ ...s, ...patch }));
   const unsafe = new Set(keyedItems(state, v).filter((i) => !i.safe).map((i) => i.key));
 
   const save = () => {
-    if (disabled || state.saved) return;
+    if (disabled || state.saved || state.cancelled) return;
     setState((s) => ({ ...s, saved: true }));
     complete();
   };
   const cancel = () => {
-    if (disabled || state.saved) return;
+    if (disabled || state.saved || state.cancelled) return;
     setState((s) => ({ ...s, cancelled: true }));
     complete();
   };

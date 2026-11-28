@@ -2,12 +2,15 @@
 import { useEffect, useState } from "react";
 import { Highlight, MiniChart, PcButton, Screen, Select, SettingsPanel, SuccessFlash, TextInput, Toggle, Window } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
+import { useRetryUnlock } from "../_shared";
 import { initialState, problemsIn, score, type ChartType, type State } from "./score";
 import { VARIANTS } from "./variants";
 
-export default function Component({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function Component({ variant, report, complete, disabled, helpActive, attempt }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(() => initialState(v));
+
+  useRetryUnlock(attempt, () => setState((st) => ({ ...st, inserted: false })));
 
   useEffect(() => {
     report(score(state, v));

@@ -11,9 +11,10 @@
 // Tone: formal "vy", never "špatně" / "chyba"; a part not done says what was expected instead.
 // Decision note: docs/notes/2026-11-28-1448-honza-quick-and-detailed-results.md
 import { AREA_LEVEL_LABEL_CS } from "./areas";
-import { HELP_SCORE_FACTOR, OK_SCORE, PASS_SCORE } from "./config";
+import { DEFAULT_PASS_TIME_MS, HELP_SCORE_FACTOR, OK_SCORE, PASS_SCORE } from "./config";
+import type { EndReason } from "./engine/outcome";
 import type { AreaLevel } from "./types";
-import type { Role } from "./test-types";
+import type { Layout, Role } from "./test-types";
 import type { TaskStatus } from "./result-feedback";
 import { TASK_LEVEL_CS } from "./result-feedback";
 
@@ -51,13 +52,14 @@ export type DetailRecord = {
   variant: number;
   role: Role;
   rawScore: number;
-  score: number;
   criticalError: boolean;
   outcome: string;
   durationMs: number;
   skipped: boolean;
   helpUsed: boolean;
-  passTimeMs: number;
+  endReason?: EndReason;
+  wrongAttempts?: number;
+  layout?: Layout;
   details: Record<string, unknown>;
 };
 
@@ -474,19 +476,20 @@ const factor = String(HELP_SCORE_FACTOR).replace(".", ",");
 /** How the outcome of one task was computed, in the order the rule applies (engine/outcome.ts). */
 export function measureTask(r: DetailRecord): Check[] {
   const out: Check[] = [];
+  const effective = r.helpUsed ? r.rawScore * HELP_SCORE_FACTOR : r.rawScore;
   out.push(info(`Správně jste měli ${pct(r.rawScore)} úkolu.`));
   if (r.helpUsed)
     out.push(
       info(
         r.rawScore > 0
-          ? `Použili jste nápovědu. Počítá se proto ${pct(r.score)} (×${factor}) a úkol může být nejvýš „Zčásti“.`
+          ? `Použili jste nápovědu. Počítá se proto ${pct(effective)} (×${factor}) a úkol může být nejvýš „Zčásti“.`
           : "Použili jste nápovědu. S ní může být úkol nejvýš „Zčásti“.",
       ),
     );
   if (r.skipped) out.push(info("Úkol jste přeskočili, proto „Ještě ne“. To je v pořádku, ukazuje to, co se vyplatí procvičit."));
-  else if (r.durationMs > r.passTimeMs && r.score >= PASS_SCORE && !r.helpUsed && !r.criticalError)
-    out.push(info(`Úkol trval ${sec(r.durationMs)}. Pro „Zvládnuto“ je potřeba do ${sec(r.passTimeMs)}, proto „Zčásti“.`));
-  else out.push(info(`Úkol trval ${sec(r.durationMs)} (pro „Zvládnuto“ do ${sec(r.passTimeMs)}).`));
+  else if (r.durationMs > DEFAULT_PASS_TIME_MS && effective >= PASS_SCORE && !r.helpUsed && !r.criticalError)
+    out.push(info(`Úkol trval ${sec(r.durationMs)}. Pro „Zvládnuto“ je potřeba do ${sec(DEFAULT_PASS_TIME_MS)}, proto „Zčásti“.`));
+  else out.push(info(`Úkol trval ${sec(r.durationMs)} (pro „Zvládnuto“ do ${sec(DEFAULT_PASS_TIME_MS)}).`));
   if (r.criticalError)
     out.push(info("Jeden krok byl rizikový pro pacienta nebo pro data. Proto „Ještě ne“, i když zbytek mohl být v pořádku."));
   return out;

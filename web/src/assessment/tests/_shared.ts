@@ -17,3 +17,15 @@ export function useAutoComplete(ready: boolean, deps: unknown[], complete: () =>
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, delayMs, ...deps]);
 }
+
+/** Keep-mode retry: call `unlock` each time the shell starts a new try (attempt > 0 changed),
+ *  e.g. to clear a `saved` / `sent` / `inserted` flag so the person can fix their work. */
+export function useRetryUnlock(attempt: number, unlock: () => void) {
+  const ref = useRef(unlock);
+  useEffect(() => {
+    ref.current = unlock;
+  });
+  useEffect(() => {
+    if (attempt > 0) ref.current();
+  }, [attempt]);
+}

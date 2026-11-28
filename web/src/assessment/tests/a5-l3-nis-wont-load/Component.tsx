@@ -188,7 +188,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
       <div role="status" className="absolute bottom-3 left-3 z-10 rounded-lg border-2 border-slate-500 bg-white px-4 py-2 text-base shadow-lg">
         💬 Marie: U mě NIS normálně jede.
       </div>
-      {toast && <div role="status" className="absolute bottom-16 left-3 z-10 rounded border-2 border-emerald-700 bg-emerald-50 px-3 py-1 text-base">{toast}</div>}
+      {toast && <div role="status" className="absolute bottom-16 left-3 z-10 rounded bg-slate-800 px-3 py-1 text-base text-white shadow-lg">{toast}</div>}
 
       {flyout && (
         <>

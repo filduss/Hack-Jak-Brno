@@ -196,7 +196,7 @@ export function AssessmentRunner({
       variant={phase.variant}
       role={role ?? "administrative"}
       onFinish={(r) => onTestFinish(r, phase.area, phase.level)}
-      progress={{ step: phase.area - 1, total: AREAS.length }}
+      progress={{ kind: "steps", step: phase.area - 1, total: AREAS.length }}
     />
   );
 }

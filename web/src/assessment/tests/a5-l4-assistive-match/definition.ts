@@ -13,8 +13,9 @@ export const definition: TestDefinition = {
   instruction: () => "Pomozte třem kolegům. Každému přiřaďte jeden nebo dva nástroje, které mu nejvíc pomohou, a klikněte Hotovo.",
   help: (v) => VARIANTS[v].help,
   helpAfterMs: 25_000,
-  passTimeMs: 25_000,
   completion: "button",
+  retry: "keep",
+  retryText: () => "U některého kolegy by pomohlo něco jiného. Přečtěte si znovu, co potřebuje.",
   variantCount: 3,
   component: Component,
 };

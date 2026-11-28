@@ -5,7 +5,7 @@ import type { TestComponentProps } from "../../test-types";
 import { initialState, KIND, LABELS, score, toggle, type OptionId, type State } from "./score";
 import { VARIANTS } from "./variants";
 
-export default function Component({ variant, report, disabled, helpActive }: TestComponentProps) {
+export default function Component({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
   const t0 = useRef(0);
@@ -19,6 +19,7 @@ export default function Component({ variant, report, disabled, helpActive }: Tes
   const set = (id: OptionId, on: boolean) => {
     if (disabled) return;
     setState((s) => toggle(s, id, on, Math.round(performance.now() - t0.current)));
+    if (on && (id === "approve" || id === "shareCode")) complete();
   };
   const approved = state.ticked.includes("approve");
   const denied = state.ticked.includes("deny");

@@ -11,12 +11,10 @@ import { useRef, useState, useTransition } from "react";
 import { chooseRole, submitAssessment } from "@/app/actions";
 import { rememberResultDetails } from "@/app/results/detail-store";
 import { endRun } from "@/app/run-gate";
-import { DEFAULT_PASS_TIME_MS } from "@/assessment/config";
 import type { DetailRecord } from "@/assessment/result-detail";
 import { RoleQuestion } from "@/assessment/shell/RoleQuestion";
 import { Stage1 } from "@/assessment/stages/stage1/Stage1";
 import { Stage2 } from "@/assessment/stages/stage2/Stage2";
-import { ALL_TESTS } from "@/assessment/tests/registry";
 import type { Role, TestResult } from "@/assessment/test-types";
 import { TopBar } from "@/components/top-bar";
 import { Button, FormError, Heading, Screen } from "@/components/ui";
@@ -99,19 +97,19 @@ export function PlatformRunner() {
 
 /** What the detailed result view needs from one task report (see src/assessment/result-detail.ts). */
 function toDetailRecord(t: TestResult): DetailRecord {
-  const def = ALL_TESTS.find((x) => x.id === t.testId);
   return {
     testId: t.testId,
     variant: t.variant,
     role: t.role,
     rawScore: t.rawScore,
-    score: t.score,
     criticalError: t.criticalError,
     outcome: t.outcome,
     durationMs: t.durationMs,
     skipped: t.skipped,
     helpUsed: t.helpUsed,
-    passTimeMs: def?.passTimeMs ?? DEFAULT_PASS_TIME_MS,
+    endReason: t.endReason,
+    wrongAttempts: t.wrongAttempts,
+    layout: t.layout,
     details: t.details,
   };
 }

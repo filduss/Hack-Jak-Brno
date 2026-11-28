@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { BrowserWindow, Highlight, Screen } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
+import { useRetryUnlock } from "../_shared";
 import { filterDocs, initialState, MIN_QUERY, score, type DocState, type DocType, type State } from "./score";
 import { VARIANTS } from "./variants";
 
@@ -10,11 +11,16 @@ const TYPES: [DocType | "all", string][] = [["all", "Vše"], ["standard", "Stand
 const STATES: [DocState | "all", string][] = [["all", "Vše"], ["valid", "Platný"], ["archive", "Archiv"], ["draft", "Koncept"]];
 const TYPE_LABEL: Record<DocType, string> = { standard: "Standard", form: "Formulář", presentation: "Prezentace" };
 
-export default function Component({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function Component({ variant, report, complete, disabled, helpActive, attempt }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(initialState);
   const [preview, setPreview] = useState<string | null>(null);
   const debounce = useRef<number | null>(null);
+
+  useRetryUnlock(attempt, () => {
+    setState((s) => ({ ...s, opened: null }));
+    setPreview(null);
+  });
 
   useEffect(() => {
     report(score(state, v));

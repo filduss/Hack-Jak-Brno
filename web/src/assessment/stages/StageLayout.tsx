@@ -1,14 +1,14 @@
 "use client";
-// The one page structure of every Stage and Step (Stage 1 warm-up and Stage 2 mock-PC tasks):
+// The one page structure of every Stage and Step (Stage 1 warm-up and round mock-PC tasks):
 //   - top row: mouse logo top left, "Odejít" + progress top right, the assignment ("Úkol") bar
 //     centred between them, as wide as the task frame and of fixed height (two title lines);
 //   - the task frame right under it: the largest 960×600 (16:10) box that fits, white with one
-//     border. Stage 2 renders the mock PC scaled into it (children as a function of the scale);
+//     border. Tests render the mock PC scaled into it (children as a function of the scale);
 //     a Stage 1 Step is centred in the very same box, so every task has the same size and place;
 //   - help, under the logo on the left: an orange "Nápověda" button, always there; after the
 //     task's timeout it expands ("Klikněte sem pro nápovědu"). A click (any time) opens the hint
-//     (orange too) with "Přeskočit krok". It sits
-//     in the left margin, so on a standard monitor (1920×1080) it never covers the frame;
+//     (orange too) with "Přeskočit krok". It sits in the left margin, so on a standard monitor
+//     (1920×1080) it never covers the frame;
 //   - the task's own button ("Hotovo") beside the frame, bottom right.
 // On wide screens SIDE_PX stays free on both sides of the frame for help and "Hotovo"; it only
 // costs frame size where the width, not the height, is the limit (e.g. 5:4 monitors).
@@ -27,14 +27,18 @@ const GAP_PX = 16;
 const HELP_MIN_PX = 240;
 const HELP_MAX_PX = 360;
 
+export type ProgressInfo =
+  | { kind: "steps"; step: number; total: number }
+  | { kind: "rounds"; round: number; task: number };
+
 export interface StageLayoutProps {
-  /** Steps completed so far (0..total). */
-  step: number;
-  total: number;
+  progress: ProgressInfo;
   title: string;
   hint?: string;
-  /** Shown in the assignment bar once the task is done (e.g. "Výborně"). */
-  feedback?: string;
+  /** Calm retry note shown after a wrong try (priority: feedback > note > hint). */
+  note?: { text: string; n: number };
+  /** Shown in the assignment bar once the task is done. */
+  feedback?: { text: string; tone: "done" | "neutral" };
   /** The task's help: the button, expanded once `offered` (help timeout passed), then (open) the hint. */
   help?: { text: string; offered: boolean; open: boolean; onOpen: () => void; onSkip: () => void };
   /** While true the task stays visible (the user sees the result) but can't be changed. */
@@ -45,7 +49,7 @@ export interface StageLayoutProps {
   children?: ReactNode | ((scale: number) => ReactNode);
 }
 
-export function StageLayout({ step, total, title, hint, feedback, help, locked = false, actions, children }: StageLayoutProps) {
+export function StageLayout({ progress, title, hint, note, feedback, help, locked = false, actions, children }: StageLayoutProps) {
   // The frame is the largest 16:10 box that fits the area under the top row. It is absolutely
   // positioned, so it never sizes the area it is measured from.
   const areaRef = useRef<HTMLDivElement>(null);
@@ -68,6 +72,7 @@ export function StageLayout({ step, total, title, hint, feedback, help, locked =
   const frameH = FRAME_HEIGHT * scale + 2 * BORDER_PX;
   const frameLeft = (area.w - frameW) / 2;
   const helpWidth = Math.min(HELP_MAX_PX, Math.max(HELP_MIN_PX, frameLeft - GAP_PX));
+  const showOkBorder = locked && feedback?.tone === "done";
 
   return (
     <main className="flex min-h-0 w-full flex-1 flex-col bg-surface px-4 pt-3 pb-4 sm:px-6">
@@ -79,7 +84,7 @@ export function StageLayout({ step, total, title, hint, feedback, help, locked =
           </div>
           <div className="pointer-events-auto flex flex-col items-end gap-2">
             <LeaveForm small />
-            <Progress step={step} total={total} />
+            <Progress progress={progress} />
           </div>
         </div>
         <section
@@ -88,13 +93,24 @@ export function StageLayout({ step, total, title, hint, feedback, help, locked =
           className="mx-auto mt-2 flex min-h-28 max-w-full flex-col justify-center rounded-2xl bg-accent-soft px-6 py-2 text-center lg:mt-0 lg:max-w-[calc(100%-30rem)]"
         >
           <h1 className="text-xl leading-tight font-semibold tracking-tight text-balance sm:text-2xl">{title}</h1>
-          {/* Hint and feedback share one slot that always keeps its height (one line even without
-              a hint): feedback is laid over the hidden hint, so finishing a task moves nothing. */}
+          {/* Hint, retry note and feedback share one slot that always keeps its height (one line
+              even without a hint): priority feedback > note > hint, so nothing jumps. */}
           <div className="relative mt-1 text-lg">
-            <p className={`text-ink-muted ${feedback ? "invisible" : ""}`}>{hint ?? " "}</p>
+            <p className={`text-ink-muted ${feedback || note ? "invisible" : ""}`}>{hint ?? " "}</p>
+            {!feedback && note && (
+              <p key={note.n} role="status" className="absolute inset-0 flex items-center justify-center gap-2 font-medium text-ink">
+                <RetryIcon />
+                <span>{note.text}</span>
+              </p>
+            )}
             {feedback && (
-              <p role="status" className="absolute inset-0 flex items-center justify-center font-semibold text-ok">
-                ✓ {feedback}
+              <p
+                role="status"
+                className={`absolute inset-0 flex items-center justify-center font-semibold ${
+                  feedback.tone === "done" ? "text-ok" : "text-ink-muted"
+                }`}
+              >
+                {feedback.tone === "done" ? `✓ ${feedback.text}` : feedback.text}
               </p>
             )}
           </div>
@@ -111,7 +127,7 @@ export function StageLayout({ step, total, title, hint, feedback, help, locked =
               left: frameLeft,
               visibility: scale ? "visible" : "hidden",
             }}
-            className={`absolute top-0 overflow-hidden rounded-lg border-2 bg-surface transition-colors ${locked ? "border-ok" : "border-line-strong"}`}
+            className={`absolute top-0 overflow-hidden rounded-lg border-2 bg-surface transition-colors ${showOkBorder ? "border-ok" : "border-line-strong"}`}
           >
             {typeof children === "function" ? (
               children(scale || 1)
@@ -134,7 +150,36 @@ export function StageLayout({ step, total, title, hint, feedback, help, locked =
   );
 }
 
-function Progress({ step, total }: { step: number; total: number }) {
+function Progress({ progress }: { progress: ProgressInfo }) {
+  if (progress.kind === "rounds") {
+    return (
+      <div className="pointer-events-none flex items-center gap-2 select-none">
+        <div
+          role="progressbar"
+          aria-label="Postup"
+          aria-valuemin={1}
+          aria-valuemax={4}
+          aria-valuenow={progress.round}
+          aria-valuetext={`Kolo ${progress.round} ze 4, úkol ${progress.task}`}
+          className="flex w-24 gap-1"
+        >
+          {[1, 2, 3, 4].map((r) => (
+            <span
+              key={r}
+              aria-hidden
+              className={`h-1.5 flex-1 rounded-full ${
+                r < progress.round ? "bg-line-strong" : r === progress.round ? "bg-accent" : "bg-line"
+              }`}
+            />
+          ))}
+        </div>
+        <span aria-hidden className="text-sm text-ink-muted">
+          Kolo {progress.round} · úkol {progress.task}
+        </span>
+      </div>
+    );
+  }
+  const { step, total } = progress;
   return (
     <div className="pointer-events-none flex items-center gap-2 select-none">
       <div
@@ -154,6 +199,15 @@ function Progress({ step, total }: { step: number; total: number }) {
         {Math.min(step + 1, total)} / {total}
       </span>
     </div>
+  );
+}
+
+export function RetryIcon() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5" />
+    </svg>
   );
 }
 

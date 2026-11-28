@@ -13,8 +13,9 @@ export const definition: TestDefinition = {
   hint: () => "Shrnutí napsal asistent AI. Pak klikněte Hotovo.",
   help: () => "Porovnejte každou větu s řádkem v tabulce. Ukazujeme vám řádky, na které se vyplatí podívat. Nakonec klikněte Hotovo.",
   helpAfterMs: 25_000,
-  passTimeMs: 25_000,
   completion: "button",
+  retry: "keep",
+  retryText: () => "Zatím to úplně nesedí. Porovnejte každou větu s tabulkou a pak dejte znovu Hotovo.",
   variantCount: 3,
   component: Component,
 };

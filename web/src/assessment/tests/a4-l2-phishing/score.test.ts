@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { judgeTry } from "../../engine/outcome";
 import { VARIANTS } from "./variants";
 import { initialState, score, type Action } from "./score";
 
@@ -19,6 +20,11 @@ describe("A4-L2 score", () => {
     const r = score({ ...initialState(), action }, VARIANTS[variant]);
     expect(r.score).toBe(expected);
     expect(!!r.criticalError).toBe(critical);
+  });
+  it("judges phishing+delete as retry, phishing+openLink as critical, legit+openLink as solved", () => {
+    expect(judgeTry(score({ ...initialState(), action: "delete" }, VARIANTS[0]))).toBe("retry");
+    expect(judgeTry(score({ ...initialState(), action: "openLink" }, VARIANTS[0]))).toBe("critical");
+    expect(judgeTry(score({ ...initialState(), action: "openLink" }, VARIANTS[3]))).toBe("solved");
   });
   it("no action → 0, not critical", () => {
     for (const v of VARIANTS) {

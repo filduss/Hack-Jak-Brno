@@ -14,6 +14,8 @@ export const definition: TestDefinition = {
   help: () => "Co je naléhavé, řešte telefonem. Informaci pro celý tým dejte do týmového chatu. Formální žádost s přílohou pošlete e-mailem. Ukazujeme vám, kam která patří.",
   helpAfterMs: 20_000,
   completion: "auto",
+  retry: "keep",
+  retryText: () => "U některé zprávy by se hodil jiný způsob. Co je naléhavé a co formální?",
   variantCount: 3,
   component: Component,
 };

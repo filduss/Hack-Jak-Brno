@@ -104,7 +104,7 @@ export default function Component({ variant, report, complete, disabled, helpAct
           <StatusBar />
         </div>
         {state.action && END_TEXT[state.action] && (
-          <div role="status" className="absolute right-6 bottom-12 z-20 rounded-lg border-2 border-emerald-700 bg-emerald-50 px-5 py-3 text-lg font-medium">
+          <div role="status" className="absolute right-6 bottom-12 z-20 rounded-lg bg-slate-800 px-5 py-3 text-lg font-medium text-white shadow-lg">
             {END_TEXT[state.action]}
           </div>
         )}

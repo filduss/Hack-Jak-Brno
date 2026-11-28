@@ -12,8 +12,9 @@ export const definition: TestDefinition = {
   instruction: () => "Zvoní vám telefon a zároveň přišla tato žádost. Zaškrtněte všechno, co uděláte, a klikněte Hotovo.",
   help: () => "Přihlášení jste sami nezačali, takže ho odmítněte. Pak to nahlaste IT bezpečnosti a změňte si heslo. Kód ani schválení nikomu nedávejte, ani ‚IT‘ – hlas může být napodobený pomocí AI.",
   helpAfterMs: 25_000,
-  passTimeMs: 25_000,
   completion: "button",
+  retry: "keep",
+  retryText: () => "Ještě něco chybí nebo přebývá. Co uděláte, když jste přihlášení sami nezačali?",
   variantCount: 3,
   component: Component,
 };

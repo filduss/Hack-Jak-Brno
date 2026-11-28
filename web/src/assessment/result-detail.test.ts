@@ -34,13 +34,11 @@ function untouchedRecords(): DetailRecord[] {
           variant,
           role,
           rawScore: rep.score,
-          score: rep.score,
           criticalError: !!rep.criticalError,
           outcome: "fail",
           durationMs: 30_000,
           skipped: true,
           helpUsed: true,
-          passTimeMs: 20_000,
           details: rep.details,
         });
       }
@@ -82,20 +80,18 @@ describe("measureTask", () => {
     variant: 0,
     role: "nonmedical",
     rawScore: 1,
-    score: 1,
     criticalError: false,
     outcome: "ok",
-    durationMs: 18_000,
+    durationMs: 22_000,
     skipped: false,
     helpUsed: false,
-    passTimeMs: 15_000,
     details: { action: "lock" },
   };
   it("explains a slow but correct task as the reason for Zčásti", () => {
     expect(measureTask(base).map((c) => c.textCs).join(" ")).toContain("proto „Zčásti“");
   });
   it("explains the help factor", () => {
-    expect(measureTask({ ...base, helpUsed: true, score: 0.6 }).map((c) => c.textCs).join(" ")).toContain("60 %");
+    expect(measureTask({ ...base, helpUsed: true }).map((c) => c.textCs).join(" ")).toContain("60 %");
   });
 });
 

@@ -2,12 +2,15 @@
 import { useEffect, useState } from "react";
 import { AttachmentChip, FilePicker, Highlight, PcButton, RecipientInput, Screen, SuccessFlash, TextInput, Toggle, Window } from "../../mock-os";
 import type { TestComponentProps } from "../../test-types";
+import { useRetryUnlock } from "../_shared";
 import { initialState, problemsIn, score, type State } from "./score";
 import { VARIANTS } from "./variants";
 
-export default function Component({ variant, report, complete, disabled, helpActive }: TestComponentProps) {
+export default function Component({ variant, report, complete, disabled, helpActive, attempt }: TestComponentProps) {
   const v = VARIANTS[variant];
   const [state, setState] = useState<State>(() => initialState(v));
+
+  useRetryUnlock(attempt, () => setState((s) => ({ ...s, sent: false, pickerOpen: false })));
 
   useEffect(() => {
     report(score(state, v));

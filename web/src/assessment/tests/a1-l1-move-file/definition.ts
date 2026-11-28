@@ -14,6 +14,8 @@ export const definition: TestDefinition = {
   help: (v) => VARIANTS[v].help,
   helpAfterMs: 20_000,
   completion: "auto",
+  retry: "reset",
+  retryText: () => "Tahle složka to není. Porovnejte ještě jednou název souboru a složek.",
   variantCount: 3,
   component: Component,
 };

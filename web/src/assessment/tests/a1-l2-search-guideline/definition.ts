@@ -17,6 +17,8 @@ export const definition: TestDefinition = {
   help: (v) => `Napište do pole Hledat ‚${VARIANTS[v].keyword}‘. Pak nahoře vyberte Stav: Platný a Typ: Standard a otevřete dokument, který zůstane. Ukazujeme vám, kam kliknout.`,
   helpAfterMs: 20_000,
   completion: "auto",
+  retry: "keep",
+  retryText: () => "Tohle ještě není platná verze standardu. Pomohou vám filtry Stav a Typ.",
   variantCount: 3,
   component: Component,
 };

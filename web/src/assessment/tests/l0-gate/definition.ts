@@ -13,6 +13,8 @@ export const definition: TestDefinition = {
   help: () => "Stačí udělat, co říká velký nápis. Ukazujeme vám, kam klepnout.",
   helpAfterMs: 20_000,
   completion: "auto",
+  retry: "reset",
+  retryText: () => "Zkuste to prosím ještě jednou.",
   variantCount: 3,
   component: Component,
 };

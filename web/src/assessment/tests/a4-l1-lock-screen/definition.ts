@@ -16,8 +16,9 @@ export const definition: TestDefinition = {
   instruction: (v) => VARIANTS[v].instruction,
   help: () => "Klikněte vlevo dole na Start (⊞) a zvolte Zamknout. Záznam pacienta tak nikdo neuvidí a po návratu se rychle přihlásíte. Ukazujeme vám, kam kliknout.",
   helpAfterMs: 15_000,
-  passTimeMs: 15_000,
   completion: "auto",
+  retry: "reset",
+  retryText: () => "Zkuste jinou možnost. Záznam pacienta má zůstat chráněný a vaše práce rozdělaná.",
   variantCount: 3,
   component: Component,
 };

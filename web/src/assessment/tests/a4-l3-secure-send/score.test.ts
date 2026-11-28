@@ -19,6 +19,7 @@ const rows: [number, Partial<State>, number, boolean][] = [
   [1, { cc: [], subject: "Výsledky – pan Kratochvíl", sent: true }, 1, false],
   [1, { cc: [], sent: true }, 0.5, false],
   [2, { attachments: ["f2"], encrypted: true, sent: true }, 1, false],
+  [2, { attachments: ["f2"], encrypted: true, subject: "Výsledky 460312/0000", sent: true }, 0.5, false],
   [2, { sent: true }, 0, true],
   [2, { attachments: ["f2"], sent: true }, 0.5, false],
 ];

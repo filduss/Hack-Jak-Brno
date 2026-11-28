@@ -13,8 +13,9 @@ export const definition: TestDefinition = {
   instruction: () => "NIS se vám nenačte. Zjistěte proč a opravte to.",
   help: (v) => VARIANTS[v].help,
   helpAfterMs: 25_000,
-  passTimeMs: 25_000,
   completion: "auto",
+  retry: "keep",
+  retryText: () => "Zkuste to ještě jednou.",
   variantCount: 3,
   component: Component,
 };

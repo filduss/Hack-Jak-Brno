@@ -18,8 +18,9 @@ export const definition: TestDefinition = {
       ? "S = co se děje teď, B = co bylo předtím, A = co si o tom myslíte, R = co potřebujete od kolegy. Ukazujeme vám, kam patří první poznámka."
       : "Téma = o čem se jednalo, Co zaznělo = názory a informace, Rozhodnutí = na čem se shodli, Úkol = kdo co do kdy udělá. Ukazujeme vám, kam patří první poznámka.",
   helpAfterMs: 25_000,
-  passTimeMs: 25_000,
   completion: "auto",
+  retry: "keep",
+  retryText: () => "Některá poznámka patří do jiného pole. Podívejte se na popisky polí.",
   variantCount: 3,
   component: Component,
 };

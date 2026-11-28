@@ -18,7 +18,7 @@ export function Stage1({ onFinish }: { onFinish?: () => void }) {
   }, [index, total, onFinish]);
 
   if (index >= total) {
-    return <StageLayout step={total} total={total} title="Hotovo. První část máte za sebou." hint="Děkujeme." />;
+    return <StageLayout progress={{ kind: "steps", step: total, total }} title="Hotovo. První část máte za sebou." hint="Děkujeme." />;
   }
   // key: each Step starts with fresh done/help state and timers.
   return <StepRun key={index} step={STAGE1_STEPS[index]} index={index} total={total} onNext={next} />;
@@ -45,11 +45,10 @@ function StepRun({ step, index, total, onNext }: { step: StepDef; index: number;
   const Step = step.component;
   return (
     <StageLayout
-      step={done ? index + 1 : index}
-      total={total}
+      progress={{ kind: "steps", step: done ? index + 1 : index, total }}
       title={step.title}
       hint={step.hint}
-      feedback={done ? "Výborně" : undefined}
+      feedback={done ? { text: "Výborně", tone: "done" } : undefined}
       help={{ text: step.help, offered: helpOffered, open: helpOpen, onOpen: () => setHelpOpen(true), onSkip: onNext }}
       locked={done}
     >

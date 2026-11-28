@@ -17,6 +17,8 @@ export const definition: TestDefinition = {
   help: (v) => `${VARIANTS[v].help} Ukazujeme vám, kam kliknout.`,
   helpAfterMs: 20_000,
   completion: "auto",
+  retry: "keep",
+  retryText: () => "Zkontrolujte, co je tučně, a uložte znovu.",
   variantCount: 3,
   component: Component,
 };

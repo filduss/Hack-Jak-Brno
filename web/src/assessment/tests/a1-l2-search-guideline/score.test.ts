@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { judgeTry } from "../../engine/outcome";
 import { normalize } from "../_shared";
 import { VARIANTS } from "./variants";
 import { filterDocs, initialState, score } from "./score";
@@ -16,6 +17,10 @@ describe("A1-L2 score (variant 0)", () => {
     [null, 0],
   ] as const)("opened %s → %d", (opened, expected) => {
     expect(score({ ...initialState(), opened }, v0).score).toBe(expected);
+  });
+  it("judges draft as retry and correct as solved", () => {
+    expect(judgeTry(score({ ...initialState(), opened: "d3" }, v0))).toBe("retry");
+    expect(judgeTry(score({ ...initialState(), opened: "d4" }, v0))).toBe("solved");
   });
 });
 
