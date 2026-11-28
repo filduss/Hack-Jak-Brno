@@ -109,7 +109,7 @@
           align: (left + horizon, left + horizon, right + horizon),
           image("/myska.svg", width: 13pt, height: 13pt),
           text(size: 8pt, weight: "bold", fill: c-muted)[Myška · Správa průzkumů · Fakultní nemocnice Brno],
-          text(size: 8pt, fill: c-muted)[#d.round.name · #d.round.period],
+          text(size: 8pt, fill: c-muted)[#d.round.name · #d.round.period#if d.mode == "ended" [ · Část: #d.deviceLabel]],
         )
       ]
     }
@@ -160,6 +160,7 @@
       #text(size: 9pt, fill: c-muted)[
         Období: #d.round.period
         #if d.round.endedEarly != none [ · ukončen ručně #d.round.endedEarly ]
+        #if d.mode == "ended" [ · Část: #d.deviceLabel ]
       ]
     ],
     status-pill(d.round.status, d.round.statusLabel),
@@ -287,7 +288,7 @@
     #v(14pt)
     #card(fill: c-att-soft, stroke-col: c-att, inset: 15pt)[
       #text(size: 11pt, weight: "bold", fill: c-att)[
-        Průzkum dokončilo méně než #str(d.minGroupSize) lidí
+        #d.deviceLabel: průzkum #d.deviceOn dokončilo méně než #str(d.minGroupSize) lidí
       ]
       #v(4pt)
       #text(size: 9.5pt, fill: c-ink)[
@@ -571,7 +572,7 @@
     // 5. Zpětná vazba a IT mentoři
     #section-heading(
       "Zpětná vazba k posouzení a IT mentoři",
-      intro: "Odpovědi z nepovinného dotazníku po testu nejsou propojené s výsledky ani s pracovištěm.",
+      intro: "Odpovědi z nepovinného dotazníku po testu nejsou propojené s výsledky ani s pracovištěm. Dotazník je společný pro počítač i telefon.",
     )
 
     #if d.feedback.suppressed [
