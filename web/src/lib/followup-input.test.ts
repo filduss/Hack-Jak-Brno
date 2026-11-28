@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COMMENT_MAX_LENGTH, hasFeedback, NAME_MAX_LENGTH, parseFollowupInput } from "./followup-input";
+import { COMMENT_MAX_LENGTH, hasFeedback, isValidContact, NAME_MAX_LENGTH, parseFollowupInput } from "./followup-input";
 
 describe("parseFollowupInput", () => {
   it("turns anything unexpected into null", () => {
@@ -8,13 +8,17 @@ describe("parseFollowupInput", () => {
       rating: null,
       comment: null,
       mentorName: null,
+      mentorContact: null,
       mentorConsent: false,
     });
-    expect(parseFollowupInput({ changeFeeling: "angry", rating: 7, comment: 3, mentorName: {}, mentorConsent: "yes" })).toEqual({
+    expect(
+      parseFollowupInput({ changeFeeling: "angry", rating: 7, comment: 3, mentorName: {}, mentorConsent: "yes" }),
+    ).toEqual({
       changeFeeling: null,
       rating: null,
       comment: null,
       mentorName: null,
+      mentorContact: null,
       mentorConsent: false,
     });
   });
@@ -51,5 +55,30 @@ describe("hasFeedback", () => {
   it("ignores the mentor name (stored elsewhere)", () => {
     expect(hasFeedback(parseFollowupInput({ mentorName: "Jana" }))).toBe(false);
     expect(hasFeedback(parseFollowupInput({ rating: 4 }))).toBe(true);
+  });
+});
+
+describe("mentor contact", () => {
+  it("accepts an e-mail or a phone number", () => {
+    for (const ok of [
+      "jmeno@fnbrno.cz",
+      "a.b@example.com",
+      "532 23 1111",
+      "+420 777 123 456",
+      "777123456",
+      "(+420) 532-231-111",
+    ])
+      expect(isValidContact(ok), ok).toBe(true);
+  });
+
+  it("rejects free text and too short or too long numbers", () => {
+    for (const bad of ["zavolejte mi", "jmeno@fnbrno", "12345", "1234567890123456", "777 12 34 56 nebo e-mail", ""])
+      expect(isValidContact(bad), bad).toBe(false);
+  });
+
+  it("stores only a valid contact, trimmed", () => {
+    expect(parseFollowupInput({ mentorContact: "  jmeno@fnbrno.cz " }).mentorContact).toBe("jmeno@fnbrno.cz");
+    expect(parseFollowupInput({ mentorContact: "kdykoli po obědě" }).mentorContact).toBeNull();
+    expect(parseFollowupInput({ mentorContact: 777123456 }).mentorContact).toBeNull();
   });
 });

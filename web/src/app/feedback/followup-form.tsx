@@ -14,8 +14,14 @@ import { useEffect, useId, useRef, useState, useTransition, type ReactNode } fro
 import { submitFollowup } from "@/app/actions";
 import type { FollowupBand } from "@/assessment/followup";
 import { Button, FormError, INPUT_CLASS } from "@/components/ui";
-import { SPIS_URL } from "@/lib/config";
-import { COMMENT_MAX_LENGTH, NAME_MAX_LENGTH, type ChangeFeeling } from "@/lib/followup-input";
+import { SupportContacts } from "@/components/support-contacts";
+import {
+  COMMENT_MAX_LENGTH,
+  CONTACT_MAX_LENGTH,
+  isValidContact,
+  NAME_MAX_LENGTH,
+  type ChangeFeeling,
+} from "@/lib/followup-input";
 
 type Step = "feeling" | "spis" | "share" | "mentor" | "rating" | "comment";
 
@@ -37,6 +43,7 @@ export type SimulatedAnswers = {
   rating: number | null;
   comment: string;
   mentorName: string | null;
+  mentorContact: string | null;
   mentorConsent: boolean;
   spisShown: boolean;
 };
@@ -56,6 +63,7 @@ export function FollowupForm({
   const [feeling, setFeeling] = useState<ChangeFeeling | null>(null);
   const [showSpis, setShowSpis] = useState(false);
   const [mentorName, setMentorName] = useState("");
+  const [mentorContact, setMentorContact] = useState("");
   const [mentorConsent, setMentorConsent] = useState(false);
   const [nameError, setNameError] = useState<string>();
   const [rating, setRating] = useState<number | null>(null);
@@ -82,6 +90,7 @@ export function FollowupForm({
         rating,
         comment: finalComment,
         mentorName: band === "share" && mentorConsent ? mentorName : null,
+        mentorContact: band === "share" && mentorConsent ? mentorContact : null,
         mentorConsent: band === "share" && mentorConsent,
         spisShown: showSpis,
       });
@@ -94,6 +103,7 @@ export function FollowupForm({
           rating,
           comment: finalComment,
           mentorName: band === "share" && mentorConsent ? mentorName : null,
+          mentorContact: band === "share" && mentorConsent ? mentorContact : null,
           mentorConsent: band === "share" && mentorConsent,
         });
         if ("error" in r) setError(r.error);
@@ -147,7 +157,7 @@ export function FollowupForm({
       return (
         <Question
           title={title("Na změny nemusíte být sami")}
-          lead="V nemocnici funguje SPIS: důvěrná podpora od proškolených kolegů. Je pro každého, koho něco v práci tíží, i kvůli změnám. Nikdo se nedozví, že jste se ozvali."
+          lead="SPIS je důvěrná podpora od proškolených kolegů, peerů. Je pro každého, koho něco v práci tíží, i kvůli změnám. Nikdo se nedozví, že jste se ozvali."
           primary={
             showSpis ? (
               <Button onClick={() => setStep("rating")}>Pokračovat</Button>
@@ -164,19 +174,9 @@ export function FollowupForm({
           }
         >
           {showSpis ? (
-            <div className="mt-8 rounded-3xl border border-line bg-surface p-6" role="status">
-              <p className="text-lg font-semibold">SPIS – psychosociální podpora</p>
-              <p className="mt-2 text-lg text-ink-muted">
-                Ozvat se můžete kdykoli. Rozhovor je důvěrný a nikam se nezapisuje.
-              </p>
-              <a
-                href={SPIS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 inline-flex min-h-11 items-center text-lg font-medium text-accent underline underline-offset-4"
-              >
-                Jak se spojit se SPIS (otevře se v novém okně)
-              </a>
+            <div className="mt-8 rounded-3xl border border-line bg-canvas p-6" role="status">
+              <p className="mb-3 text-lg font-semibold">SPIS – psychosociální podpora</p>
+              <SupportContacts />
             </div>
           ) : (
             <p className="mt-8 text-lg">Chcete vědět, jak SPIS kontaktovat?</p>
@@ -210,8 +210,12 @@ export function FollowupForm({
                   setNameError("Napište prosím své jméno, nebo zvolte „Raději ne“.");
                   return;
                 }
+                if (mentorContact.trim() && !isValidContact(mentorContact)) {
+                  setNameError("Napište e-mail, nebo telefonní číslo. Kontakt můžete také nechat prázdný.");
+                  return;
+                }
                 if (!mentorConsent) {
-                  setNameError("Zaškrtněte prosím souhlas s uložením jména, nebo zvolte „Raději ne“.");
+                  setNameError("Zaškrtněte prosím souhlas s uložením údajů, nebo zvolte „Raději ne“.");
                   return;
                 }
                 setStep("rating");
@@ -225,6 +229,7 @@ export function FollowupForm({
               variant="quiet"
               onClick={() => {
                 setMentorName("");
+                setMentorContact("");
                 setMentorConsent(false);
                 setNameError(undefined);
                 setStep("rating");
@@ -238,6 +243,11 @@ export function FollowupForm({
             name={mentorName}
             onName={(v) => {
               setMentorName(v);
+              setNameError(undefined);
+            }}
+            contact={mentorContact}
+            onContact={(v) => {
+              setMentorContact(v);
               setNameError(undefined);
             }}
             consent={mentorConsent}
@@ -419,6 +429,8 @@ function Stars({ value, onChange }: { value: number | null; onChange: (v: number
 function MentorFields({
   name,
   onName,
+  contact,
+  onContact,
   consent,
   onConsent,
   error,
@@ -426,12 +438,16 @@ function MentorFields({
 }: {
   name: string;
   onName: (v: string) => void;
+  contact: string;
+  onContact: (v: string) => void;
   consent: boolean;
   onConsent: (v: boolean) => void;
   error?: string;
   workplaceName: string;
 }) {
   const id = useId();
+  const contactId = useId();
+  const contactHint = useId();
   const consentId = useId();
   return (
     <div className="mt-8">
@@ -447,6 +463,23 @@ function MentorFields({
         aria-invalid={!!error}
         className={`${INPUT_CLASS} mt-2 min-h-14`}
       />
+      <label htmlFor={contactId} className="mt-5 block text-lg font-medium">
+        E-mail nebo telefon <span className="font-normal text-ink-muted">(nepovinné)</span>
+      </label>
+      <p id={contactHint} className="text-base text-ink-muted">
+        Ozveme se vám rychleji. Stačí pracovní e-mail nebo klapka.
+      </p>
+      <input
+        id={contactId}
+        value={contact}
+        onChange={(e) => onContact(e.target.value)}
+        maxLength={CONTACT_MAX_LENGTH}
+        autoComplete="off"
+        inputMode="email"
+        aria-describedby={contactHint}
+        aria-invalid={!!error && !!contact.trim() && !isValidContact(contact)}
+        className={`${INPUT_CLASS} mt-2 min-h-14`}
+      />
       {workplaceName && <p className="mt-4 text-lg">Pracoviště: {workplaceName}</p>}
       <label
         htmlFor={consentId}
@@ -460,14 +493,14 @@ function MentorFields({
           className="mt-0.5 size-7 shrink-0 cursor-pointer accent-accent"
         />
         <span className="text-lg">
-          Souhlasím, aby Fakultní nemocnice Brno uložila mé jméno a pracoviště a projektový tým mě kvůli mentorství
-          kontaktoval.
+          Souhlasím, aby Fakultní nemocnice Brno uložila mé jméno, pracoviště a kontakt, pokud jsem ho vyplnil(a), a
+          projektový tým mě kvůli mentorství kontaktoval.
         </span>
       </label>
       <FormError>{error}</FormError>
       <p className="mt-4 text-base text-ink-muted">
-        Jméno se uloží zvlášť, ne k vašim výsledkům. Uvidí ho jen projektový tým nového systému. Souhlas můžete kdykoli
-        odvolat u projektového týmu a jméno smažeme.
+        Jméno a kontakt se uloží zvlášť, ne k vašim výsledkům. Uvidí je jen projektový tým nového systému. Souhlas
+        můžete kdykoli odvolat u projektového týmu a údaje smažeme.
       </p>
     </div>
   );

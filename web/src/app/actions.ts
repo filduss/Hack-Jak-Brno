@@ -189,7 +189,9 @@ export async function submitFollowup(raw: FollowupInput): Promise<{ next: string
         ]
       : []),
     ...(band === "share" && input.mentorName && input.mentorConsent
-      ? [prisma.mentorVolunteer.create({ data: { roundId, workplaceId: attempt.workplaceId, name: input.mentorName } })]
+      ? [prisma.mentorVolunteer.create({
+            data: { roundId, workplaceId: attempt.workplaceId, name: input.mentorName, contact: input.mentorContact },
+          })]
       : []),
     prisma.attempt.update({ where: { id: attempt.id }, data: { followupDone: true } }),
   ]);

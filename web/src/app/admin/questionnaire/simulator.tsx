@@ -102,6 +102,7 @@ function Summary({ band, answers, onRestart }: { band: FollowupBand; answers: Si
   const input = parseFollowupInput(answers);
   const feedback = hasFeedback(input);
   const mentor = band === "share" && input.mentorConsent ? input.mentorName : null;
+  const mentorContact = mentor ? input.mentorContact : null;
   const feeling = FEELING_OPTIONS.find((o) => o.value === input.changeFeeling)?.label;
 
   return (
@@ -124,8 +125,12 @@ function Summary({ band, answers, onRestart }: { band: FollowupBand; answers: Si
       </SummaryBlock>
 
       {band === "share" && (
-        <SummaryBlock title="Seznam IT mentorů" note="Jméno a pracoviště, bez vazby na výsledky.">
-          <p className="text-base">{mentor ? `${mentor} · ${SAMPLE_WORKPLACE}` : "Nic. Zaměstnanec se nepřihlásil."}</p>
+        <SummaryBlock title="Seznam IT mentorů" note="Jméno, pracoviště a nepovinný kontakt, bez vazby na výsledky.">
+          <p className="text-base">
+            {mentor
+              ? [mentor, SAMPLE_WORKPLACE, mentorContact ?? "bez kontaktu"].join(" · ")
+              : "Nic. Zaměstnanec se nepřihlásil."}
+          </p>
         </SummaryBlock>
       )}
 

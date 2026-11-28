@@ -21,8 +21,27 @@ export const ROUND_DEFAULT_DAYS = 14;
 export const TREND_MAX_ROUNDS = 6;
 
 /**
- * SPIS (confidential peer support for health workers), offered after the test. Link only:
- * nothing about the person's interest is stored. TODO(FN Brno): the hospital's own SPIS contact.
+ * Support contacts shown after the test (questionnaire SPIS screen, result screen). Links and
+ * phone numbers only: nothing about whether someone uses them is stored.
+ * Sources checked 2026-11-28 (decision note docs/notes/2026-11-28-1330-honza-mentor-contact-and-support-contacts.md):
+ * - FN Brno switchboard: footer of https://www.fnbrno.cz/
+ * - SPIS anonymous peer-support line: https://mzd.gov.cz/zapojeni-spis-do-pomoci-obcanum-ukrajinske-narodnosti
+ *   (page last updated 2022; still to be confirmed as current).
+ * TODO(FN Brno): the hospital's own SPIS peer team (name, phone, e-mail) and a staff-support page.
  */
-export const SPIS_URL =
-  "https://mzd.gov.cz/category/osetrovatelstvi-a-nelekarska-povolani/osetrovatelstvi/system-psychosocialni-intervencni-sluzby-spis/";
+export const SUPPORT = {
+  /** FN Brno staff-care department page, the nearest official FN Brno page on staff support. */
+  fnBrnoUrl: "https://www.fnbrno.cz/oddeleni-vzdelavani-a-pece-o-zamestnance/t1802",
+  fnBrnoPhone: { label: "532 23 1111", tel: "+420532231111" },
+  spisPeerLine: { label: "530 331 122", tel: "+420530331122" },
+} as const;
+
+// Round evaluation "Na co se zaměřit" (src/lib/focus.ts). Shares are of people at Začínáte / Základní.
+/** An area is a main priority from this share up. */
+export const FOCUS_HIGH_PCT = 40;
+/** An area is recommended for support from this share up; below it, it is a strength. */
+export const FOCUS_MEDIUM_PCT = 20;
+/** A change against the previous round this big (percentage points) is called out. */
+export const FOCUS_TREND_DELTA = 10;
+/** A workplace is named for an area when its share is this many points above the hospital's (or at least HIGH). */
+export const FOCUS_WORKPLACE_GAP = 10;

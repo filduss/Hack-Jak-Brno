@@ -93,7 +93,7 @@ export async function FollowupResults({ roundId }: { roundId: string }) {
 
       <Section
         title="Zájemci o roli IT mentora"
-        intro="Lidé, kteří se sami přihlásili, že chtějí kolegům pomáhat s novým systémem. Jméno zadali dobrovolně se souhlasem a není propojené s jejich výsledky. Když někdo souhlas odvolá, odeberte ho."
+        intro="Lidé, kteří se sami přihlásili, že chtějí kolegům pomáhat s novým systémem. Jméno a případně kontakt zadali dobrovolně se souhlasem a není propojené s jejich výsledky. Když někdo souhlas odvolá, odeberte ho."
       >
         {mentors.length > 0 ? (
           <ul className="mt-6 divide-y divide-line rounded-3xl border border-line bg-surface">
@@ -102,12 +102,20 @@ export async function FollowupResults({ roundId }: { roundId: string }) {
                 <span>
                   <span className="block text-lg font-medium">{m.name}</span>
                   <span className="block text-base text-ink-muted">{m.workplace}</span>
+                  {m.contact && (
+                    <a
+                      href={m.contact.includes("@") ? `mailto:${m.contact}` : `tel:${m.contact.replace(/[^\d+]/g, "")}`}
+                      className="inline-flex min-h-11 items-center text-base font-medium text-accent underline underline-offset-4"
+                    >
+                      {m.contact}
+                    </a>
+                  )}
                 </span>
                 <ConfirmAction
                   action={removeMentor}
                   id={m.id}
                   label="Odebrat"
-                  question={`Odebrat ${m.name} ze seznamu mentorů? Jméno se smaže a nejde to vrátit.`}
+                  question={`Odebrat ${m.name} ze seznamu mentorů? Jméno i kontakt se smažou a nejde to vrátit.`}
                   confirmLabel="Odebrat"
                 />
               </li>

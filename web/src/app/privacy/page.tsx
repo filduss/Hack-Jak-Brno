@@ -40,7 +40,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
   },
   {
     title: "Co neukládáme",
-    body: "Jméno (jedinou výjimkou je přihláška mentora níže, kterou vyplníte sami), e-mail, rodné číslo ani adresu vašeho počítače. Ani konkrétní profesi: skupina pozic jen upraví znění úloh. Kód je pro všechny stejný, takže z něj nikdo nepozná, kdo jste. Nezjišťujeme nic o vašem zdraví.",
+    body: "Jméno ani kontakt (jedinou výjimkou je přihláška mentora níže, kterou vyplníte sami), e-mail, rodné číslo ani adresu vašeho počítače. Ani konkrétní profesi: skupina pozic jen upraví znění úloh. Kód je pro všechny stejný, takže z něj nikdo nepozná, kdo jste. Nezjišťujeme nic o vašem zdraví.",
   },
   {
     title: "Dotazník na konci",
@@ -48,7 +48,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
   },
   {
     title: "Přihláška IT mentora",
-    body: "Když se sami přihlásíte jako IT mentor pro kolegy a zaškrtnete souhlas, uložíme vaše jméno a pracoviště, aby se vám projektový tým mohl ozvat. Ukládáme je odděleně od vašich výsledků a tým je uvidí až po skončení průzkumu. Souhlas můžete kdykoli odvolat u projektového týmu nebo u pověřence a jméno smažeme.",
+    body: "Když se sami přihlásíte jako IT mentor pro kolegy a zaškrtnete souhlas, uložíme vaše jméno, pracoviště a pracovní e-mail nebo telefon, pokud ho vyplníte (je nepovinný), aby se vám projektový tým mohl ozvat. Ukládáme je odděleně od vašich výsledků a tým je uvidí až po skončení průzkumu. Souhlas můžete kdykoli odvolat u projektového týmu nebo u pověřence a jméno i kontakt smažeme.",
   },
   {
     title: "Kdo co vidí",
@@ -130,7 +130,7 @@ const DATA_MAP: { what: string; why: string; howLong: string }[] = [
     howLong: "Do smazání průzkumu",
   },
   {
-    what: "Jméno a pracoviště IT mentora",
+    what: "Jméno, pracoviště a nepovinný kontakt IT mentora",
     why: "Kontakt kvůli mentorství",
     howLong: "Do odvolání souhlasu, nejdéle do smazání průzkumu",
   },
@@ -167,7 +167,7 @@ export default function PrivacyPage() {
       </ul>
 
       <p className="mt-10 text-base text-ink-muted">
-        Verze podmínek z {Number(CONSENT_VERSION.slice(8))}. {Number(CONSENT_VERSION.slice(5, 7))}.{" "}
+        Verze podmínek z {Number(CONSENT_VERSION.slice(8, 10))}. {Number(CONSENT_VERSION.slice(5, 7))}.{" "}
         {CONSENT_VERSION.slice(0, 4)}.
       </p>
       <ButtonLink href="/" variant="secondary" className="mt-8">

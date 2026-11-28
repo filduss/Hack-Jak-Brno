@@ -123,6 +123,9 @@ model MentorVolunteer {
   roundId     String
   round       Round     @relation(fields: [roundId], references: [id], onDelete: Cascade)
   name        String // max 80 chars
+  // Optional e-mail or phone the volunteer typed so the project team can reach them (max 120).
+  // Same consent box as the name. Decision: docs/notes/2026-11-28-1330-honza-mentor-contact-and-support-contacts.md
+  contact     String?
   workplaceId String
   workplace   Workplace @relation(fields: [workplaceId], references: [id])
 
