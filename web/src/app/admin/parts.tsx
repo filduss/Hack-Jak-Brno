@@ -26,7 +26,7 @@ export function AdminLogin() {
 
 type Tab = { id: string; name: string; status: RoundStatus };
 
-/** Top bar and one tab per round. `active` is "overview", "stages", "new" or a round id. */
+/** Top bar and one tab per round. `active` is "overview", "stages", "questionnaire", "new" or a round id. */
 export function AdminFrame({ rounds, active, children }: { rounds: Tab[]; active: string; children: ReactNode }) {
   return (
     <>
@@ -57,6 +57,9 @@ export function AdminFrame({ rounds, active, children }: { rounds: Tab[]; active
           </TabLink>
           <TabLink href="/admin/stages" current={active === "stages"}>
             Stupně připravenosti
+          </TabLink>
+          <TabLink href="/admin/questionnaire" current={active === "questionnaire"}>
+            Dotazník po testu
           </TabLink>
           {rounds.map((r) => (
             <TabLink key={r.id} href={`/admin/rounds/${r.id}`} current={active === r.id}>

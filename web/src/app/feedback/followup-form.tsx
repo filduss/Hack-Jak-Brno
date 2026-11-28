@@ -6,6 +6,9 @@
 // support band: how they see the change -> SPIS offer -> stars -> comment
 // share band:   would they help colleagues -> (yes) IT mentor sign-up -> stars -> comment
 // middle band:  stars -> comment
+//
+// With `simulate` (the admin preview, /admin/questionnaire) nothing goes to the server: the
+// answers are handed to the callback instead, so staff and management can try every path.
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
 import { submitFollowup } from "@/app/actions";
@@ -18,7 +21,7 @@ type Step = "feeling" | "spis" | "share" | "mentor" | "rating" | "comment";
 
 const FIRST_STEP: Record<FollowupBand, Step> = { support: "feeling", share: "share", middle: "rating" };
 
-const FEELING_OPTIONS: { value: ChangeFeeling; label: string }[] = [
+export const FEELING_OPTIONS: { value: ChangeFeeling; label: string }[] = [
   { value: "looking_forward", label: "Těším se na něj" },
   { value: "calm", label: "Jsem v klidu" },
   { value: "some_worries", label: "Mám trochu obavy" },
@@ -26,9 +29,27 @@ const FEELING_OPTIONS: { value: ChangeFeeling; label: string }[] = [
   { value: "unsure", label: "Zatím nevím" },
 ];
 
-const RATING_LABEL = ["", "Vůbec", "Moc ne", "Ujde to", "Líbilo", "Moc líbilo"];
+export const RATING_LABEL = ["", "Vůbec", "Moc ne", "Ujde to", "Líbilo", "Moc líbilo"];
 
-export function FollowupForm({ band, workplaceName }: { band: FollowupBand; workplaceName: string }) {
+/** What the form would send, plus the SPIS answer (in the real form it never leaves the browser). */
+export type SimulatedAnswers = {
+  changeFeeling: ChangeFeeling | null;
+  rating: number | null;
+  comment: string;
+  mentorName: string | null;
+  spisShown: boolean;
+};
+
+export function FollowupForm({
+  band,
+  workplaceName,
+  simulate,
+}: {
+  band: FollowupBand;
+  workplaceName: string;
+  /** Admin preview: called at the end instead of saving; headings drop to h2 under the admin page's h1. */
+  simulate?: (answers: SimulatedAnswers) => void;
+}) {
   const router = useRouter();
   const [step, setStep] = useState<Step>(FIRST_STEP[band]);
   const [feeling, setFeeling] = useState<ChangeFeeling | null>(null);
@@ -53,6 +74,16 @@ export function FollowupForm({ band, workplaceName }: { band: FollowupBand; work
 
   function send(finalComment: string) {
     setError(undefined);
+    if (simulate) {
+      simulate({
+        changeFeeling: feeling,
+        rating,
+        comment: finalComment,
+        mentorName: band === "share" ? mentorName : null,
+        spisShown: showSpis,
+      });
+      return;
+    }
     startSaving(async () => {
       try {
         const r = await submitFollowup({
@@ -69,10 +100,11 @@ export function FollowupForm({ band, workplaceName }: { band: FollowupBand; work
     });
   }
 
+  const Title = simulate ? "h2" : "h1";
   const title = (text: string) => (
-    <h1 ref={heading} tabIndex={-1} className="text-[2rem] leading-tight font-semibold tracking-tight focus:outline-none sm:text-[2.4rem]">
+    <Title ref={heading} tabIndex={-1} className="text-[2rem] leading-tight font-semibold tracking-tight focus:outline-none sm:text-[2.4rem]">
       {text}
-    </h1>
+    </Title>
   );
 
   switch (step) {
