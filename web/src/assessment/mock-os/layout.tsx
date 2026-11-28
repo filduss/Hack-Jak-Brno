@@ -426,7 +426,8 @@ export function Dialog({ open, title, children, footer, width = 480, onClose }: 
 /* ───────────── MenuBar ───────────── */
 
 interface MenuBarProps {
-  menus: { id: string; label: string; items: { id: string; label: string; checked?: boolean }[] }[];
+  /** A menu with `action` is a plain menubar button (no dropdown), e.g. „Nastavení“ opening a panel. */
+  menus: { id: string; label: string; items: { id: string; label: string; checked?: boolean }[]; action?: () => void }[];
   onSelect: (menuId: string, itemId: string) => void;
 }
 
@@ -454,11 +455,16 @@ export function MenuBar({ menus, onSelect }: MenuBarProps) {
         <div key={m.id} className="relative">
           <button
             type="button"
-            aria-haspopup="menu"
-            aria-expanded={openId === m.id}
-            onClick={() => setOpenId(openId === m.id ? null : m.id)}
-            className={`h-7 min-w-11 rounded-sm px-3 font-medium transition-colors ${
-              openId === m.id ? "bg-canvas text-ink" : "text-ink-muted hover:bg-canvas hover:text-ink"
+            aria-haspopup={m.action ? undefined : "menu"}
+            aria-expanded={m.action ? undefined : openId === m.id}
+            onClick={() => {
+              if (m.action) {
+                setOpenId(null);
+                m.action();
+              } else setOpenId(openId === m.id ? null : m.id);
+            }}
+            className={`h-7 min-w-11 rounded-md px-3 font-medium transition-colors ${
+              openId === m.id ? "bg-slate-200/80 text-slate-900" : "text-slate-700 hover:bg-slate-200/60"
             }`}
           >
             {m.label}

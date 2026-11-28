@@ -61,35 +61,14 @@ export default function Component({ variant, report, fail, disabled }: TestCompo
               <MenuBar
                 menus={[
                   { id: "file", label: "Soubor", items: [{ id: "print", label: "Tisk" }] },
-                  {
-                    id: "view",
-                    label: "Zobrazit",
-                    items: [
-                      { id: "zoom100", label: "Lupa 100 %", checked: x.zoom === 100 },
-                      { id: "zoom125", label: "Lupa 125 %", checked: x.zoom === 125 },
-                      { id: "zoom150", label: "Lupa 150 %", checked: x.zoom === 150 },
-                      { id: "zoom200", label: "Lupa 200 %", checked: x.zoom === 200 },
-                      { id: "dark", label: "Tmavý režim", checked: x.dark },
-                    ],
-                  },
+                  { id: "edit", label: "Úpravy", items: [{ id: "copy", label: "Kopírovat" }, { id: "paste", label: "Vložit" }] },
+                  { id: "settings", label: "Nastavení", items: [], action: () => setPanelOpen((o) => !o) },
                 ]}
                 onSelect={(_m, id) => {
-                  if (id.startsWith("zoom")) change({ zoom: Number(id.slice(4)) }, "menu");
-                  else if (id === "dark") change({ dark: !x.dark }, "menu");
-                  else if (id === "print" && !disabled) fail("print"); // marked wrong button (score.ts WRONG_ACTIONS)
+                  if (id === "print" && !disabled) fail("print"); // marked wrong button (score.ts WRONG_ACTIONS)
                 }}
               />
             </div>
-          }
-          titleExtra={
-            <button
-              type="button"
-              aria-label="Nastavení zobrazení"
-              onClick={() => setPanelOpen((o) => !o)}
-              className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
-            >
-              Nastavení
-            </button>
           }
         >
           <div className="pr-3 pl-1">

@@ -10,7 +10,7 @@ import { WRONG_ACTIONS as A2L3 } from "./a2-l3-share-document/score";
 import { WRONG_ACTIONS as A2L4 } from "./a2-l4-share-permissions/score";
 import { WRONG_ACTIONS as A3L1 } from "./a3-l1-bold-allergy/score";
 import { WRONG_ACTIONS as A3L2 } from "./a3-l2-insert-from-mail/score";
-import { WRONG_ACTIONS as A3L3 } from "./a3-l3-mail-rule/score";
+import { WRONG_ACTIONS as A3L3 } from "./a3-l3-sum-formula/score";
 import { WRONG_ACTIONS as A3L4 } from "./a3-l4-conditional-format/score";
 import { WRONG_ACTIONS as A4L1 } from "./a4-l1-lock-screen/score";
 import { WRONG_ACTIONS as A4L2 } from "./a4-l2-phishing/score";
@@ -32,7 +32,7 @@ export const WRONG_ACTIONS_BY_TEST: Readonly<Record<string, Readonly<Record<stri
   "A2-L4-share-permissions": A2L4,
   "A3-L1-bold-allergy": A3L1,
   "A3-L2-insert-from-mail": A3L2,
-  "A3-L3-mail-rule": A3L3,
+  "A3-L3-sum-formula": A3L3,
   "A3-L4-conditional-format": A3L4,
   "A4-L1-lock-screen": A4L1,
   "A4-L2-phishing": A4L2,
