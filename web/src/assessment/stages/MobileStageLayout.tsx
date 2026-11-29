@@ -108,7 +108,7 @@ export function MobileStageLayout({
                 <svg
                   aria-hidden
                   viewBox="0 0 24 24"
-                  className="size-5 shrink-0"
+                  className="hidden size-5 shrink-0 min-[360px]:block"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth={2}

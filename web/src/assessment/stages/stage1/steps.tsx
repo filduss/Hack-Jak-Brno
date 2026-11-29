@@ -79,16 +79,16 @@ const TOOLS = [
 /** 1. Icon-only buttons, as in every modern app: hovering shows the name. */
 function ToolbarStep({ onDone }: StepProps) {
   return (
-    <div className={`${PANEL} flex gap-3 p-3`} role="toolbar" aria-label="Nástroje">
+    <div className={`${PANEL} flex gap-2 p-2 sm:gap-3 sm:p-3`} role="toolbar" aria-label="Nástroje">
       {TOOLS.map((t) => (
         <button
           key={t.id}
           type="button"
           aria-label={t.label}
           onClick={() => t.id === "print" && onDone()}
-          className="group relative flex size-20 items-center justify-center rounded-xl text-ink transition-colors hover:bg-accent-soft focus-visible:bg-accent-soft"
+          className="group relative flex size-14 items-center justify-center rounded-xl text-ink min-[360px]:size-16 sm:size-20 transition-colors hover:bg-accent-soft focus-visible:bg-accent-soft"
         >
-          <Icon name={t.id} className="size-10" />
+          <Icon name={t.id} className="size-9 sm:size-10" />
           <Tooltip>{t.label}</Tooltip>
         </button>
       ))}
@@ -106,14 +106,17 @@ function SwitchStep({ onDone }: StepProps) {
     if (!on) onDone();
   };
   return (
-    <div className={`${PANEL} flex w-[min(30rem,100%)] items-center gap-4 px-6 py-5`}>
-      <Icon name="bell" className="size-9 shrink-0 text-ink-muted" />
-      <span id="notif-label" className="flex-1 text-2xl font-medium">
-        Oznámení
-      </span>
-      <span aria-hidden className="w-24 text-right text-lg text-ink-muted">
-        {on ? "Zapnuto" : "Vypnuto"}
-      </span>
+    <div className={`${PANEL} flex w-[min(30rem,100%)] items-center gap-3 px-4 py-5 sm:gap-4 sm:px-6`}>
+      <Icon name="bell" className="size-8 shrink-0 text-ink-muted sm:size-9" />
+      {/* On a phone the state goes under the label, so the row fits next to the switch. */}
+      <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-4">
+        <span id="notif-label" className="text-xl font-medium sm:flex-1 sm:text-2xl">
+          Oznámení
+        </span>
+        <span aria-hidden className="text-lg text-ink-muted sm:w-24 sm:text-right">
+          {on ? "Zapnuto" : "Vypnuto"}
+        </span>
+      </div>
       <button
         type="button"
         role="switch"
@@ -227,7 +230,7 @@ function DoubleClickStep({ onDone }: StepProps) {
   };
 
   return (
-    <div className="relative flex h-72 w-[min(36rem,100%)] items-start gap-4 rounded-2xl border border-line bg-canvas p-5">
+    <div className="relative flex h-72 w-[min(36rem,100%)] items-start gap-2 rounded-2xl border border-line bg-canvas p-3 sm:gap-4 sm:p-5">
       {DESKTOP.map((d) => (
         <button
           key={d.id}
@@ -240,11 +243,11 @@ function DoubleClickStep({ onDone }: StepProps) {
             open(d.id);
           }}
           aria-pressed={selected === d.id}
-          className={`flex w-36 flex-col items-center gap-2 rounded-xl border-2 p-3 text-lg leading-tight select-none ${
+          className={`flex min-w-0 flex-1 flex-col items-center gap-2 rounded-xl border-2 p-2 text-center text-base leading-tight break-words select-none sm:w-36 sm:flex-none sm:p-3 sm:text-lg ${
             selected === d.id ? "border-accent bg-accent-soft" : "border-transparent hover:bg-surface"
           }`}
         >
-          <Icon name={d.icon} className="size-14 text-accent" strokeWidth={1.6} />
+          <Icon name={d.icon} className="size-12 text-accent sm:size-14" strokeWidth={1.6} />
           {d.label}
         </button>
       ))}
@@ -353,7 +356,7 @@ function FileDragStep({ onDone }: StepProps) {
     <FrameScaleContext.Provider value={{ scale: 1, frameRef: ref, frame: el }}>
       <div ref={setFrame} className="relative flex w-full flex-wrap items-center justify-center gap-4 sm:gap-8">
         <DragDropProvider onDrop={onDrop} disabled={moved}>
-          <div tabIndex={0} aria-label="Soubory" className={`${PANEL} h-64 w-full max-w-80 overflow-y-auto p-2`}>
+          <div tabIndex={0} aria-label="Soubory" className={`${PANEL} h-52 w-full max-w-80 overflow-y-auto p-2 sm:h-64`}>
             {FILES.map((f) =>
               f === TARGET_FILE ? (
                 !moved && (
@@ -374,11 +377,11 @@ function FileDragStep({ onDone }: StepProps) {
           </div>
           <DropZone id="folder">
             <div
-              className={`flex h-44 w-52 flex-col items-center justify-center gap-2 rounded-2xl border-4 border-dashed text-xl ${
+              className={`flex h-32 w-52 flex-col items-center justify-center gap-1 rounded-2xl border-4 sm:h-44 sm:gap-2 border-dashed text-xl ${
                 moved ? "border-ok bg-ok-soft" : "border-line-strong"
               }`}
             >
-              <Icon name="folder" className="size-16 text-accent" strokeWidth={1.6} />
+              <Icon name="folder" className="size-12 text-accent sm:size-16" strokeWidth={1.6} />
               Dokumenty
               {moved && <span className="text-base text-ok">{TARGET_FILE}</span>}
             </div>

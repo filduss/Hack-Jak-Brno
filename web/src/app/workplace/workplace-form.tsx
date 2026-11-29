@@ -30,8 +30,13 @@ export function WorkplaceForm({ workplaces, mode }: { workplaces: Option[]; mode
         } else grantRunStep("assessment");
       }}
     >
-      {/* One fixed size, so the longest ending still fits on one line on desktop and nothing jumps. */}
-      <h1 id={headingId} className="text-[2rem] leading-tight font-semibold tracking-tight">
+      {/* One fixed size, so the longest ending still fits on one line on desktop and nothing jumps.
+          On a phone the ending wraps to up to three lines, so that height is reserved up front:
+          otherwise ticking a card grows the heading and the list jumps under the finger. */}
+      <h1
+        id={headingId}
+        className="min-h-[3.75em] text-[1.625rem] leading-tight font-semibold tracking-tight sm:min-h-0 sm:text-[2rem]"
+      >
         {mode === "sentence" ? "Pracuji " : "Moje pracoviště: "}
         {selected.length > 0 ? (
           <span className="text-accent">

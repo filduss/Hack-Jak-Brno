@@ -89,27 +89,28 @@ export function Slider({
 }: { label: string; min: number; max: number; step: number; value: number; unit?: string; onChange(v: number): void; disabled?: boolean } & HelpProp) {
   const id = useId();
   return (
-    <div className="flex min-h-11 items-center justify-between gap-4 py-1" {...rest}>
-      <label htmlFor={id} className="text-base font-medium text-ink">
-        {label}
-      </label>
-      <div className="flex items-center gap-3">
-        <input
-          id={id}
-          type="range"
-          min={min}
-          max={max}
-          step={step}
-          value={value}
-          disabled={disabled}
-          onChange={(e) => onChange(Number(e.target.value))}
-          className="h-11 w-44 accent-accent"
-        />
-        <span className="w-14 text-right text-sm font-medium text-ink-muted tabular-nums">
+    // Label and value on top, the slider full width below: fits a narrow settings panel at any text size.
+    <div className="py-1" {...rest}>
+      <div className="flex items-baseline justify-between gap-3">
+        <label htmlFor={id} className="text-base font-medium text-ink">
+          {label}
+        </label>
+        <span className="shrink-0 text-sm font-medium text-ink-muted tabular-nums">
           {value}
           {unit ?? ""}
         </span>
       </div>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="block h-11 w-full accent-accent"
+      />
     </div>
   );
 }
