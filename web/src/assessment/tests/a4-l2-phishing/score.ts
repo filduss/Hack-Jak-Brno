@@ -8,7 +8,7 @@ export type Part = "sender" | "link" | "subject" | "date" | "body" | "signature"
 export interface VariantData {
   kind: "scam" | "legit";
   fromName: string;
-  fromAddress: string; // scam: obviously not @fnbrno.cz, reserved .example TLD; legit: @fnbrno.cz
+  fromAddress: string; // scam: obviously not @fnbrno.cz (made-up look-alike, e.g. nys.xy); legit: @fnbrno.cz
   subject: string;
   date: string;
   paragraphs: string[]; // calm, ordinary wording: the clue is the address, not the tone

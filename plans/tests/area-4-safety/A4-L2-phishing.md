@@ -121,6 +121,6 @@ export const definition: TestDefinition = {
 
 ## Acceptance checklist
 - [ ] Sender address and link URL are revealed on hover **and** keyboard focus.
-- [ ] No real `href`; malicious domains end in `.example`.
+- [ ] No real `href`; scam sender and link are outside `fnbrno.cz` (made-up look-alikes such as `nys.xy`, `xy.io`; decided by Filip 2026-11-29, replaces the earlier `.example` rule).
 - [ ] Legit variant scores as in the table.
 - [ ] Help highlights in the right order for both variant types.

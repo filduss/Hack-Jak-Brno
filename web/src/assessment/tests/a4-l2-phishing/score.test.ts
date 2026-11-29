@@ -33,12 +33,14 @@ describe("A4-L2 score", () => {
   it("no pick → 0", () => {
     for (let i = 0; i < VARIANTS.length; i++) expect(at(null, i).score).toBe(0);
   });
-  it("scams use the reserved .example TLD; legit e-mails stay on fnbrno.cz", () => {
+  // The clue is "not the hospital's domain". The mock never navigates (no href), so the made-up
+  // look-alike domains (nys.xy, xy.io) are safe; what must hold is that no scam sits on fnbrno.cz.
+  it("scams come from outside fnbrno.cz; legit e-mails stay on fnbrno.cz", () => {
     for (const v of VARIANTS) {
       const host = new URL(v.link.url).hostname;
       if (v.kind === "scam") {
-        expect(v.fromAddress.endsWith(".example")).toBe(true);
-        expect(host.endsWith(".example")).toBe(true);
+        expect(v.fromAddress.endsWith("fnbrno.cz")).toBe(false);
+        expect(host.endsWith("fnbrno.cz")).toBe(false);
       } else {
         expect(v.fromAddress.endsWith("@fnbrno.cz")).toBe(true);
         expect(host.endsWith("fnbrno.cz")).toBe(true);
