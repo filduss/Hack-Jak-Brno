@@ -6,7 +6,7 @@ Written for an implementer (human or a smaller model) who did not take part in t
 
 Before coding also read: `CLAUDE.md` (privacy, UI principles, documentation duties), `web/AGENTS.md` (this Next.js version has breaking changes; the docs are in `web/node_modules/next/dist/docs/`), and `docs/notes/2026-11-27-2320-filip-regulatory-and-guidance-sources.md`.
 
----
+--- 
 
 ## 1. What we are building (one paragraph)
 
