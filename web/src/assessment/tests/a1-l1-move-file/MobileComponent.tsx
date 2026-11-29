@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { ActionSheet, AppBar, AppBody, FileRowMobile, IconButton, MobileApp, OptionSheet, Section, Toast } from "../../mock-mobile";
+import { ActionSheet, AppBar, AppBody, FileRowMobile, MobileApp, OptionSheet, Section, Toast } from "../../mock-mobile";
 import type { TestComponentProps } from "../../test-types";
 import { folderOrder, initialState, score, type State, type WrongAction } from "./score";
 import { VARIANTS } from "./variants";
@@ -35,13 +35,13 @@ export default function MobileComponent({ variant, report, complete, fail, disab
               name={v.file.name}
               kind={v.file.kind}
               meta="Dnes · staženo"
+              // The whole row opens the file menu, as a long press does on a phone: people tap the
+              // file itself, not only the small "⋯" at its end (a button inside a button is not allowed).
+              onClick={() => !disabled && setMenuOpen(true)}
               trailing={
-                <IconButton
-                  label="Možnosti souboru"
-                  icon="Akce"
-                  disabled={disabled}
-                  onClick={() => !disabled && setMenuOpen(true)}
-                />
+                <span aria-hidden className="flex size-11 items-center justify-center text-2xl leading-none font-bold text-sky-700">
+                  ⋯
+                </span>
               }
             />
           ) : (
