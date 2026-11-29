@@ -23,19 +23,6 @@ export function RoundIntro({ onContinue }: { onContinue: () => void }) {
       <TopBar />
       <Screen center wide tight>
         <div className="mx-auto w-full max-w-xl rounded-3xl border border-line bg-surface p-7 shadow-[0_8px_30px_rgba(29,29,31,0.05)] sm:p-10">
-          <div className="mb-5 inline-flex items-center gap-2.5 rounded-full border border-line bg-canvas px-3.5 py-1.5">
-            <div aria-hidden className="flex w-16 gap-1">
-              {[1, 2, 3, 4].map((r) => (
-                <span
-                  key={r}
-                  className={`h-1.5 flex-1 rounded-full ${
-                    r < round ? "bg-accent/45" : r === round ? "bg-accent" : "bg-line"
-                  }`}
-                />
-              ))}
-            </div>
-            <span className="text-sm font-medium text-ink-muted tabular-nums">Kolo {round} ze 4</span>
-          </div>
           <h1
             ref={headingRef}
             tabIndex={-1}
