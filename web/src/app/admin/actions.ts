@@ -3,7 +3,14 @@
 // Every action checks the admin cookie itself; pages are not the only gate.
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ADMIN_COOKIE, ADMIN_COOKIE_OPTIONS, isAdmin, newAdminSession, passwordMatches } from "@/lib/admin";
+import {
+  ADMIN_COOKIE,
+  ADMIN_COOKIE_OPTIONS,
+  demoLoginEnabled,
+  isAdmin,
+  newAdminSession,
+  passwordMatches,
+} from "@/lib/admin";
 import { normalizeCode } from "@/lib/codes";
 import { CODE_MAX_LENGTH, CODE_MIN_LENGTH } from "@/lib/config";
 import { prisma } from "@/lib/prisma";
@@ -19,6 +26,13 @@ export async function adminLogin(_prev: LoginState, formData: FormData): Promise
     return { error: "Heslo nesouhlasí." };
   }
   (await cookies()).set(ADMIN_COOKIE, session, ADMIN_COOKIE_OPTIONS);
+  redirect("/admin");
+}
+
+/** Demo only (ADMIN_DEMO_LOGIN=1): into admin without signing in. The flag is checked here, not just in the UI. */
+export async function adminDemoLogin() {
+  const session = demoLoginEnabled() ? newAdminSession() : null;
+  if (session) (await cookies()).set(ADMIN_COOKIE, session, ADMIN_COOKIE_OPTIONS);
   redirect("/admin");
 }
 

@@ -29,6 +29,15 @@ export function adminPassword(): string | null {
   return process.env.ADMIN_PASSWORD || (process.env.NODE_ENV !== "production" ? DEV_FALLBACK_PASSWORD : null);
 }
 
+/**
+ * Demo shortcut: shows "Vstoupit bez přihlášení" on the admin sign-in screen, so the jury can open admin without a
+ * Microsoft account. Hard-coded ON for the hackathon demo: anyone with the link gets admin. Synthetic data only;
+ * switch this to `false` (or remove it) before any real use.
+ */
+export function demoLoginEnabled(): boolean {
+  return true;
+}
+
 function sessionKey(): string | null {
   return entraSettings()?.clientSecret ?? adminPassword();
 }

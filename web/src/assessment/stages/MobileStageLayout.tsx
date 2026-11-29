@@ -29,6 +29,9 @@ export interface MobileStageLayoutProps {
   hideLeave?: boolean;
 }
 
+/** Titles longer than this (characters) use 18 px instead of 20 px. */
+const LONG_TITLE = 64;
+
 export function MobileStageLayout({
   title,
   hint,
@@ -53,7 +56,13 @@ export function MobileStageLayout({
         className="relative mx-3 mb-2 shrink-0 overflow-hidden rounded-2xl border border-line bg-surface px-4 py-2.5 shadow-[0_2px_8px_rgba(29,29,31,0.04)]"
       >
         <div className={`text-center transition-opacity ${feedback ? "opacity-0" : ""}`}>
-          <h1 className="line-clamp-3 text-xl leading-snug font-semibold tracking-tight text-ink text-balance">{title}</h1>
+          {/* Never clamp: the whole assignment must stay readable. Long ones get 18 px (still the base
+              size) so they fit in about three lines even on a 320 px phone; the card grows if not. */}
+          <h1
+            className={`${title.length > LONG_TITLE ? "text-lg" : "text-xl"} leading-snug font-semibold tracking-tight text-ink text-balance`}
+          >
+            {title}
+          </h1>
           {hint && <p className="mt-0.5 text-sm leading-snug text-ink-muted">{hint}</p>}
         </div>
         {feedback && (

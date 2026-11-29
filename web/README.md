@@ -79,6 +79,8 @@ Two uses of one app registration, each gated by an Entra **app role** that the h
 
 Without the `ENTRA_*` variables, `/admin` uses the shared `ADMIN_PASSWORD` (prototype, demo) and the mentor step shows only the typed sign-up. With them, `/admin` uses the hospital's Microsoft work accounts (the password is switched off) and the mentor step also offers "Přihlásit se účtem Microsoft". Who may do what is managed **in Entra by the hospital's IT**, not in the app: there is no user list in Myška. Code: `src/lib/entra.ts`, `src/app/admin/login/`, `src/app/admin/callback/`, `src/app/mentor/`.
 
+**Demo shortcut:** the admin sign-in screen has a secondary "Vstoupit bez přihlášení (ukázka)" button (both modes), so the jury can open admin without a Microsoft account. It is hard-coded on (`demoLoginEnabled()` in `src/lib/admin.ts`): anyone with the link gets admin. Synthetic-data demo only; turn it off before any real use.
+
 **Just show the button (no tenant):** put these placeholders in `web/.env` and restart `npm run dev`. `/admin` then shows "Přihlásit pracovním účtem"; clicking it ends on "Přihlášení se nedokončilo", because Microsoft does not know this app. While they are set the admin password is off, so delete the three lines to get back into admin with `digitalready`. Never set placeholders in Vercel: production admin would be locked.
 
 ```bash

@@ -8,7 +8,8 @@ import type { NeedSupport, WorkplaceSummary } from "@/lib/aggregate";
 import { DEVICE_LABEL_CS, DEVICES, type Device } from "@/lib/devices";
 import { entraEnabled } from "@/lib/entra";
 import { MIN_GROUP_SIZE } from "@/lib/config";
-import { adminLogout } from "./actions";
+import { demoLoginEnabled } from "@/lib/admin";
+import { adminDemoLogin, adminLogout } from "./actions";
 import { AdminNav, type NavRound } from "./admin-nav";
 import { More } from "./fold";
 import { PrintUnfold } from "./fold-controls";
@@ -86,6 +87,13 @@ export function AdminLogin() {
       <Heading>Admin</Heading>
       <Lead>{entra ? "Přihlaste se svým pracovním účtem Microsoft." : "Přihlaste se heslem do adminu."}</Lead>
       {entra ? <EntraLoginButton /> : <LoginForm />}
+      {demoLoginEnabled() && (
+        <form action={adminDemoLogin} className="mt-4">
+          <Button type="submit" variant="secondary">
+            Vstoupit bez přihlášení (ukázka)
+          </Button>
+        </form>
+      )}
     </Screen>
   );
 }
