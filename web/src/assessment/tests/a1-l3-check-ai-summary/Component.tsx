@@ -65,18 +65,21 @@ export default function Component({ variant, report, disabled }: TestComponentPr
                   const marked = state.marked.includes(s.id);
                   return (
                     <li key={s.id}>
-                      <button
-                        type="button"
-                        aria-pressed={marked}
-                        disabled={disabled}
-                        onClick={() => toggle(s.id)}
-                        className={`flex min-h-12 w-full items-center gap-2 rounded-lg border-2 px-2.5 py-1 text-left text-[15px] leading-snug ${
-                          marked ? "border-red-700 bg-red-50" : "border-transparent hover:border-slate-300 hover:bg-slate-50"
-                        }`}
+                      <label
+                        className={`flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg border-2 px-2.5 py-1 text-left text-[15px] leading-snug ${
+                          marked ? "border-red-700 bg-red-50" : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
+                        } ${disabled ? "cursor-default" : ""}`}
                       >
+                        <input
+                          type="checkbox"
+                          checked={marked}
+                          disabled={disabled}
+                          onChange={() => toggle(s.id)}
+                          className="size-5 shrink-0 cursor-pointer accent-red-700"
+                        />
                         <span className="flex-1">{s.text}</span>
                         {marked && <span className="rounded-md bg-red-700 px-2 py-0.5 text-sm font-semibold whitespace-nowrap text-white">nesouhlasí</span>}
-                      </button>
+                      </label>
                     </li>
                   );
                 })}

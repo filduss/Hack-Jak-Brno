@@ -1,7 +1,7 @@
 "use client";
 // The rounds (plans/round-tests/README.md D2): round 1 = level 1 of every area; each next round
-// = next level, only in the areas passed in the round before. Before each round a short intro
-// screen. One try per test, no points (TestFrame). Ends with onDone(all results in play order).
+// = next level, only in the areas passed in the round before. A short intro screen before round 1
+// only; later rounds follow straight on. One try per test, no points (TestFrame). Ends with onDone(all results in play order).
 import { useState } from "react";
 import { currentSlot, recordOutcome, startRounds, startsNewRound, type RoundsState } from "../../engine/rounds";
 import { pickVariant } from "../../engine/variants";
@@ -27,7 +27,7 @@ export function RoundRunner({ role, seed, layout, disableLandscapeCheck, onDone 
   const slot = currentSlot(rounds);
   if (!slot) return null; // finished: onDone was already called
 
-  if (intro) return <RoundIntro round={rounds.round} onContinue={() => setIntro(false)} />;
+  if (intro) return <RoundIntro onContinue={() => setIntro(false)} />;
 
   const def = testFor(slot.area, slot.level);
   const variant = pickVariant(def.id, def.variantCount, new Set(), seed);
@@ -37,10 +37,7 @@ export function RoundRunner({ role, seed, layout, disableLandscapeCheck, onDone 
     const next = recordOutcome(rounds, r.outcome);
     if (next.finished) return onDone(all);
     setResults(all);
-    if (startsNewRound(rounds, next)) {
-      setIntro(true);
-      setTask(1);
-    } else setTask((t) => t + 1);
+    setTask((t) => (startsNewRound(rounds, next) ? 1 : t + 1));
     setRounds(next);
   };
 

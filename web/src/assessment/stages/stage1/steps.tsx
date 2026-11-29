@@ -1,14 +1,13 @@
 "use client";
-// Stage 1 "Warm-Up" (docs/stages.md): seven single-focus Steps with the everyday basics of modern
+// Stage 1 "Warm-Up" (docs/stages.md): six single-focus Steps with the everyday basics of modern
 // desktop apps, drawn big and simple: icon buttons with tooltips, a switch, the "⋯" menu,
-// double-click, window buttons, a search box, scroll + drag. Radio buttons, checkboxes and lists
+// double-click, window buttons, scroll + drag. Radio buttons, checkboxes and lists
 // are not here: the forms before Stage 1 already use them (docs/notes/2026-11-28-1608-jakub-stage1-desktop-basics.md).
 // Each Step calls onDone once its state is right; every mouse action has a keyboard (and tap)
 // way too. Nothing is scored or stored.
 import { useEffect, useRef, useState, type ComponentType, type KeyboardEvent, type ReactNode } from "react";
 import { DragDropProvider, Draggable, DropZone } from "../../mock-os";
 import { FrameScaleContext } from "../../mock-os/frame-context";
-import { matchesQuery } from "./match";
 
 export interface StepProps {
   onDone: () => void;
@@ -329,75 +328,12 @@ function WindowStep({ onDone }: StepProps) {
   );
 }
 
-// ---------- 6. search box ----------
-
-const APP_NAME = "Kalkulačka";
-
-/** 6. Click into the search box (no autofocus on purpose), type, press Enter (or the button). */
-function SearchStep({ onDone }: StepProps) {
-  const [text, setText] = useState("");
-  const [found, setFound] = useState(false);
-  const [note, setNote] = useState<string>();
-  const submit = () => {
-    if (matchesQuery(text, APP_NAME)) {
-      setFound(true);
-      setNote(undefined);
-      onDone();
-    } else if (text.trim()) {
-      setNote(`Zkontrolujte, že je v políčku napsáno ${APP_NAME}.`);
-    }
-  };
-  return (
-    <div className="flex w-[min(34rem,100%)] flex-col gap-4">
-      <form
-        role="search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          submit();
-        }}
-        className="flex h-18 items-center gap-3 rounded-full border-2 border-line-strong bg-surface pr-2 pl-6 focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/20"
-      >
-        <Icon name="search" className="size-7 shrink-0 text-ink-muted" />
-        <input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          aria-label="Hledat"
-          placeholder="Hledat"
-          autoComplete="off"
-          spellCheck={false}
-          className="min-w-0 flex-1 bg-transparent text-2xl outline-none placeholder:text-ink-muted"
-        />
-        <button type="submit" className="min-h-13 shrink-0 rounded-full bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong">
-          Hledat
-        </button>
-      </form>
-      <div className="min-h-16">
-        {found ? (
-          <div className={`${PANEL} flex items-center gap-3 px-5 py-3 text-xl`}>
-            <span aria-hidden className="flex size-10 items-center justify-center rounded-lg bg-accent-soft text-lg font-bold text-accent-strong">
-              =
-            </span>
-            {APP_NAME}
-            <span className="text-base text-ink-muted">aplikace</span>
-          </div>
-        ) : (
-          note && (
-            <p role="status" className="px-6 text-lg text-ink-muted">
-              {note}
-            </p>
-          )
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ---------- 7. scroll + drag ----------
+// ---------- 6. scroll + drag ----------
 
 const FILES = ["Rozpis služeb.xlsx", "Objednávka.docx", "Školení BOZP.pdf", "Fotka oddělení.jpg", "Pozvánka.docx", "Telefony.xlsx", "Zpráva.pdf"];
 const TARGET_FILE = "Zpráva.pdf";
 
-/** 7. Scroll the file list to the last file and drag it (or tap it, then the folder) into the folder. */
+/** 6. Scroll the file list to the last file and drag it (or tap it, then the folder) into the folder. */
 function FileDragStep({ onDone }: StepProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [el, setEl] = useState<HTMLDivElement | null>(null);
@@ -489,12 +425,6 @@ export const STAGE1_STEPS: StepDef[] = [
     helpAfterMs: 15_000,
     help: "Vpravo nahoře v okně jsou tři tlačítka. Zavírá to poslední, s křížkem ×. Kdyby okno zmizelo dolů, klikněte dole na Poznámky.",
     component: WindowStep,
-  },
-  {
-    title: `Klepněte do hledání, napište ${APP_NAME} a stiskněte Enter.`,
-    helpAfterMs: 20_000,
-    help: `Nejdřív klikněte do bílého políčka s lupou. Až v něm bliká svislá čárka, napište ${APP_NAME}. Potom stiskněte klávesu Enter, nebo klikněte na Hledat.`,
-    component: SearchStep,
   },
   {
     title: `Přesuňte soubor ${TARGET_FILE} do složky Dokumenty.`,

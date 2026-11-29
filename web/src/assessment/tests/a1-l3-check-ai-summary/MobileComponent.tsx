@@ -55,21 +55,26 @@ export default function MobileComponent({ variant, report, disabled }: TestCompo
               {v.sentences.map((s) => {
                 const marked = state.marked.includes(s.id);
                 return (
-                  <button
+                  <label
                     key={s.id}
-                    type="button"
-                    aria-pressed={marked}
-                    disabled={disabled}
-                    onClick={() => toggle(s.id)}
-                    className={`flex min-h-14 w-full flex-col gap-1 rounded-xl border-2 p-3 text-left active:opacity-80 ${
+                    className={`flex min-h-14 w-full cursor-pointer items-start gap-3 rounded-xl border-2 p-3 text-left active:opacity-80 ${
                       marked ? "border-red-700 bg-red-50" : "border-slate-200 bg-white"
                     }`}
                   >
-                    {marked && (
-                      <span className="self-end rounded-full bg-red-700 px-2.5 py-0.5 text-xs font-bold text-white">Nesouhlasí ✓</span>
-                    )}
-                    <span className="text-base leading-snug text-slate-900">{s.text}</span>
-                  </button>
+                    <input
+                      type="checkbox"
+                      checked={marked}
+                      disabled={disabled}
+                      onChange={() => toggle(s.id)}
+                      className="mt-0.5 size-6 shrink-0 accent-red-700"
+                    />
+                    <span className="flex flex-1 flex-col gap-1">
+                      {marked && (
+                        <span className="self-end rounded-full bg-red-700 px-2.5 py-0.5 text-xs font-bold text-white">Nesouhlasí</span>
+                      )}
+                      <span className="text-base leading-snug text-slate-900">{s.text}</span>
+                    </span>
+                  </label>
                 );
               })}
             </div>
