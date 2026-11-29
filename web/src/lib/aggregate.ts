@@ -95,13 +95,3 @@ export function summarizeAreaLevels(results: LatestResult[], minGroupSize = MIN_
   }
   return out;
 }
-
-/** Converts "need support" (Basic or below) percentages to "ready" (Intermediate or higher) percentages. */
-export function readyFromNeedSupport(need: NeedSupport): Partial<Record<AreaId, number>> {
-  const ready: Partial<Record<AreaId, number>> = {};
-  for (const { id } of AREAS) {
-    const pct = need[id];
-    if (pct !== undefined) ready[id] = Math.max(0, Math.min(100, 100 - pct));
-  }
-  return ready;
-}

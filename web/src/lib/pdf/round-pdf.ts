@@ -180,7 +180,7 @@ export function buildEndedRoundPayload(input: EndedRoundPdfInput) {
       note: "za celý průzkum, neprošli úvodem s myší",
     },
     {
-      label: "Stupeň připravenosti",
+      label: "Připravenost lidí",
       value: evalHosp ? `Stupeň ${evalHosp.stage}` : "–",
       note: evalHosp ? STAGES[evalHosp.stage].nameCs : "málo dat pro odhad",
     },

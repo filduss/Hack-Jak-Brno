@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   latestPerParticipant,
-  readyFromNeedSupport,
   summarizeAreaLevels,
   summarizeRound,
   summarizeWorkplaces,
@@ -74,11 +73,5 @@ describe("summarizeAreaLevels", () => {
       advanced: 14,
       highly_advanced: 14,
     });
-  });
-});
-
-describe("readyFromNeedSupport", () => {
-  it("converts need-support percentages to ready percentages and preserves omitted areas", () => {
-    expect(readyFromNeedSupport({ 1: 40, 2: 0, 4: 100 })).toEqual({ 1: 60, 2: 100, 4: 0 });
   });
 });

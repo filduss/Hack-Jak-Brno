@@ -11,7 +11,7 @@ import { TestList } from "./test-list";
 // points visible. Runs the real TestFrame in the browser; nothing is sent to the server or stored,
 // so these tries never count in any round (docs/notes/2026-11-28-1836-honza-admin-test-lab.md).
 
-export const metadata: Metadata = { title: "Zkušební testy · Správa · Myška" };
+export const metadata: Metadata = { title: "Zkušební testy · Admin · Myška" };
 
 async function Tests() {
   if (!(await isAdmin())) return <AdminLogin />;

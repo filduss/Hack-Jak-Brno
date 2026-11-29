@@ -12,7 +12,7 @@ import { QuestionnaireSimulator, type BandInfo } from "./simulator";
 // Preview of the questionnaire after the test, for the team and for management: which questions
 // each group gets and what is stored. Runs the real form with no server calls and reads no answers.
 
-export const metadata: Metadata = { title: "Dotazník po testu · Správa · Myška" };
+export const metadata: Metadata = { title: "Dotazník po testu · Admin · Myška" };
 
 const L = AREA_LEVEL_LABEL_CS;
 

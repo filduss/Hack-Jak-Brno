@@ -34,16 +34,7 @@ export function AdminNav({ rounds, active }: { rounds: NavRound[]; active: strin
           Přehled
         </Item>
         <Item href="/admin/stages" current={active === "stages"} icon={ICONS.stages}>
-          Stupně připravenosti
-        </Item>
-      </Group>
-
-      <Group id="nav-preview" label="Náhledy">
-        <Item href="/admin/questionnaire" current={active === "questionnaire"} icon={ICONS.questionnaire}>
-          Dotazník po testu
-        </Item>
-        <Item href="/admin/tests" current={active === "tests"} icon={ICONS.tests}>
-          Zkušební testy
+          Připravenost lidí
         </Item>
       </Group>
 
@@ -75,6 +66,15 @@ export function AdminNav({ rounds, active }: { rounds: NavRound[]; active: strin
           </li>
         )}
         {rounds.length === 0 && <li className="px-3 py-2 text-base text-ink-muted">Zatím žádný průzkum.</li>}
+      </Group>
+
+      <Group id="nav-preview" label="Náhledy">
+        <Item href="/admin/questionnaire" current={active === "questionnaire"} icon={ICONS.questionnaire}>
+          Dotazník po testu
+        </Item>
+        <Item href="/admin/tests" current={active === "tests"} icon={ICONS.tests}>
+          Zkušební testy
+        </Item>
       </Group>
     </div>
   );

@@ -1,5 +1,6 @@
 // Admin: the questionnaire after the test, for an ended round. Aggregates only, plus the list of
 // people who signed up as IT mentors themselves (the one place a name appears, on purpose).
+import { FOLLOWUP_BANDS, type FollowupBand } from "@/assessment/followup";
 import { Card } from "@/components/ui";
 import { MIN_GROUP_SIZE } from "@/lib/config";
 import type { ChangeFeeling } from "@/lib/followup-input";
@@ -15,6 +16,12 @@ const FEELING_LABEL: Record<ChangeFeeling, string> = {
   some_worries: "Mají trochu obavy",
   big_worries: "Mají velké obavy",
   unsure: "Zatím nevědí",
+};
+
+const BAND_LABEL: Record<FollowupBand, string> = {
+  support: "Otázka na změnu a podpora",
+  middle: "Jen společné otázky",
+  share: "Nabídka role IT mentora",
 };
 
 const pct = (n: number, of: number) => Math.round((n / of) * 100);
@@ -94,6 +101,19 @@ export async function FollowupResults({ roundId }: { roundId: string }) {
                 ))}
               </ul>
             )}
+
+            <h3 className="mt-8 text-xl font-semibold">Jaké otázky lidé dostali</h3>
+            <More>
+              <p>
+                Otázky na konci se řídí výsledkem: komu úlohy šly hůř, dostal otázku na změnu a nabídku podpory, komu
+                šly dobře, dostal nabídku role IT mentora. Ostatní jen společné otázky.
+              </p>
+            </More>
+            <ul className="mt-3 divide-y divide-line rounded-3xl border border-line bg-surface">
+              {FOLLOWUP_BANDS.map((b) => (
+                <ShareRow key={b} label={BAND_LABEL[b]} count={feedback.bands[b]} total={feedback.responses} />
+              ))}
+            </ul>
 
             <h3 className="mt-8 text-xl font-semibold">Jak vidí nový systém ti, komu by pomohla podpora</h3>
             <More>

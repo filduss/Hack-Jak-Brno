@@ -8,6 +8,7 @@ import {
   summarizeWorkplaces,
   type LatestResult,
 } from "./aggregate";
+import { MIN_GROUP_SIZE } from "./config";
 import { DEVICES, type Device } from "./devices";
 import { summarizeFeedback } from "./feedback-summary";
 import { summarizeTasks } from "./focus";
@@ -149,4 +150,16 @@ export async function roundReadiness(roundId: string, device: Device) {
     suppressed: summarizeRound(results).suppressed,
     ...summarizeReadiness(workplaces, results),
   };
+}
+
+/**
+ * Which version of the privacy notice the round's participants agreed to (Participant.consentVersion), for showing
+ * consent (GDPR Art. 7(1)). Newest version first; a version fewer than MIN_GROUP_SIZE people agreed to has
+ * `count: null` (the exact small count is not shown). `version: null` = attempts from before versions were stored.
+ */
+export async function roundConsentVersions(roundId: string) {
+  const rows = await prisma.participant.groupBy({ by: ["consentVersion"], where: { roundId }, _count: { _all: true } });
+  return rows
+    .map((r) => ({ version: r.consentVersion, count: r._count._all >= MIN_GROUP_SIZE ? r._count._all : null }))
+    .sort((a, b) => (b.version ?? "").localeCompare(a.version ?? ""));
 }

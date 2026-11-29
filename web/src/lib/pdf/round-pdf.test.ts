@@ -165,6 +165,7 @@ describe("Typst round PDF compilation", () => {
       feedback: {
         suppressed: false,
         responses: 12,
+        bands: { support: 6, middle: 4, share: 2 },
         ratings: { count: 10, average: 4.3, perStar: { 5: 5, 4: 3, 3: 2, 2: 0, 1: 0 } },
         feelings: {
           count: 6,

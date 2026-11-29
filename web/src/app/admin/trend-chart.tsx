@@ -4,7 +4,8 @@ import { useState } from "react";
 
 // One area across rounds: columns on a fixed 0–100 % scale, oldest left, newest right.
 // Emphasis form: the newest round in the accent, earlier rounds in gray. Hover or keyboard focus
-// shows the value; the same numbers are in the table under the charts, so nothing hides behind hover.
+// shows the value; each column also carries it as its accessible name. The newest and previous values
+// are written out in the meters above the charts.
 
 export type TrendPoint = { label: string; value: number | undefined };
 

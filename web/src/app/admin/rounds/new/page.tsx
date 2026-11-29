@@ -11,7 +11,7 @@ import { listCatalogWorkplaces } from "@/lib/workplaces-server";
 import { RoundForm } from "../../forms";
 import { AdminFrame, AdminLogin } from "../../parts";
 
-export const metadata: Metadata = { title: "Nový průzkum · Správa · Myška" };
+export const metadata: Metadata = { title: "Nový průzkum · Admin · Myška" };
 
 /** A random code that no round uses yet. */
 async function freshCode() {

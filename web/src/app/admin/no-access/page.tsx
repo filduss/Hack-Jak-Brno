@@ -4,15 +4,15 @@ import { Suspense } from "react";
 import { Heading, Lead, Screen } from "@/components/ui";
 import { EntraLoginButton } from "../parts";
 
-export const metadata: Metadata = { title: "Správa · Myška" };
+export const metadata: Metadata = { title: "Admin · Myška" };
 
 async function NoAccessContent({ searchParams }: { searchParams: Promise<{ reason?: string }> }) {
   const { reason } = await searchParams;
   return reason === "role" ? (
     <>
-      <Heading>Do správy zatím nemáte přístup</Heading>
+      <Heading>Do adminu zatím nemáte přístup</Heading>
       <Lead>
-        Přihlášení proběhlo, ale váš účet nemá oprávnění pro správu průzkumu. Přístup přiděluje IT oddělení nemocnice,
+        Přihlášení proběhlo, ale váš účet nemá oprávnění pro admin průzkumů. Přístup přiděluje IT oddělení nemocnice,
         požádejte je prosím o roli „Admin“ pro aplikaci Myška.
       </Lead>
     </>

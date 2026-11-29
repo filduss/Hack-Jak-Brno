@@ -108,7 +108,7 @@
           column-gutter: 6pt,
           align: (left + horizon, left + horizon, right + horizon),
           image("/myska.svg", width: 13pt, height: 13pt),
-          text(size: 8pt, weight: "bold", fill: c-muted)[Myška · Správa průzkumů · Fakultní nemocnice Brno],
+          text(size: 8pt, weight: "bold", fill: c-muted)[Myška · Admin · Fakultní nemocnice Brno],
           text(size: 8pt, fill: c-muted)[#d.round.name · #d.round.period#if d.mode == "ended" [ · Část: #d.deviceLabel]],
         )
       ]
@@ -258,7 +258,7 @@
     )
   ]
 
-  #section-heading("Průběžný přehled pro správce")
+  #section-heading("Průběžný přehled pro admina")
   #card(fill: c-canvas)[
     #if d.round.status == "running" [
       #grid(
@@ -686,7 +686,7 @@
     #v(7pt)
     #block(fill: c-canvas, radius: 8pt, inset: (x: 10pt, y: 7pt), width: 100%, breakable: false)[
       #text(size: 7.3pt, fill: c-muted)[
-        *Metodika a soulad s předpisy:* Posouzení vychází z evropského rámce digitálních dovedností DigComp 3.0 (Cosgrove & Cachia, Evropská komise — JRC, 2025, licence CC BY 4.0; kap. 1.6 a Tabulka 3). Hlavní prioritou jsou oblasti, kde podporu potřebuje aspoň #str(d.focusHighPct) % lidí, doporučené od #str(d.focusMediumPct) %. Stupně připravenosti 0–7 jsou orientační model inspirovaný tvarem žebříčku HIMSS EMRAM (nejde o oficiální hodnocení HIMSS). Zpráva obsahuje výhradně agregovaná data skupin od #str(d.minGroupSize) osob výše (GDPR čl. 5 a 88), bez automatizovaného rozhodování (GDPR čl. 22, AI Act).
+        *Metodika a soulad s předpisy:* Posouzení vychází z evropského rámce digitálních dovedností DigComp 3.0 (Cosgrove & Cachia, Evropská komise — JRC, 2025, licence CC BY 4.0; kap. 1.6 a Tabulka 3). Hlavní prioritou jsou oblasti, kde podporu potřebuje aspoň #str(d.focusHighPct) % lidí, doporučené od #str(d.focusMediumPct) %. Připravenost lidí (stupně 0–7) je orientační model podle vzoru žebříčku HIMSS EMRAM; měří dovednosti zaměstnanců, ne digitalizaci nemocnice, a nejde o oficiální hodnocení HIMSS. Zpráva obsahuje výhradně agregovaná data skupin od #str(d.minGroupSize) osob výše (GDPR čl. 5 a 88), bez automatizovaného rozhodování (GDPR čl. 22, AI Act).
       ]
     ]
   ]

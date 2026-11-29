@@ -8,7 +8,7 @@ import { listCatalogWorkplaces, workplacesForRoundSelection } from "@/lib/workpl
 import { RoundForm } from "../../../forms";
 import { AdminFrame, AdminLogin } from "../../../parts";
 
-export const metadata: Metadata = { title: "Upravit průzkum · Správa · Myška" };
+export const metadata: Metadata = { title: "Upravit průzkum · Admin · Myška" };
 
 async function Edit({ params }: { params: Promise<{ id: string }> }) {
   if (!(await isAdmin())) return <AdminLogin />;

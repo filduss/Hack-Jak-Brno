@@ -35,4 +35,11 @@ describe("summarizeFeedback", () => {
     expect(s.feelings?.count).toBe(5);
     expect(s.feelings?.per).toEqual({ looking_forward: 0, calm: 1, some_worries: 2, big_worries: 1, unsure: 1 });
   });
+
+  it("counts which question set each response got, ignoring unknown values", () => {
+    const rows = [row({ band: "support" }), row({ band: "support" }), row({}), row({ band: "share" }), row({ band: "old" })];
+    const s = summarizeFeedback(rows, 5);
+    if (s.suppressed) throw new Error("should not be suppressed");
+    expect(s.bands).toEqual({ support: 2, middle: 1, share: 1 });
+  });
 });

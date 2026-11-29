@@ -15,29 +15,36 @@ import { PrintUnfold } from "./fold-controls";
 import { LoginForm } from "./forms";
 import { MobileMenu } from "./mobile-menu";
 
+// Must match the scoring rule (src/assessment/scoring.ts) and aggregate.ts `needSupport`.
 export const NEED_SUPPORT_EXPLAINED =
-  "Podíl lidí, kterým v oblasti pomůže kurz nebo podpora (úroveň Základní nebo Začínáte). Čím méně, tím lépe.";
+  "V každé oblasti dostane člověk nejdřív základní úlohu, a když ji zvládne, středně těžkou. Podporu potřebuje ten, " +
+  "kdo středně těžkou úlohu nezvládl: buď nezvládl ani základní (úroveň Začínáte), nebo zvládl jen ji (úroveň Základní). " +
+  "Čím méně, tím lépe. " +
+  "Oblasti a úrovně jsou podle evropského rámce digitálních dovedností DigComp 3.0.";
 
 /** Czech plural for a count: countCs(3, ["člověk", "lidé", "lidí"]) is "3 lidé". */
 export function countCs(n: number, [one, few, many]: [string, string, string]) {
   return `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
 }
 
-/** Počítač | Telefon. Links keep the other search params. `sizes`: optional head counts (null = below MIN_GROUP_SIZE). */
+/** Počítač | Telefon. Links keep the other search params. `sizes`: optional head counts (null = below MIN_GROUP_SIZE).
+ *  `compact`: smaller pills, no top margin, for a row of pickers. */
 export function DeviceSwitch({
   active,
   path,
   params = {},
   sizes,
+  compact = false,
 }: {
   active: Device;
   path: string;
   params?: Record<string, string>;
   sizes?: Record<Device, number | null>;
+  compact?: boolean;
 }) {
   return (
     <>
-      <nav aria-label="Zařízení" className="no-print mt-6 flex flex-wrap gap-2">
+      <nav aria-label="Zařízení" className={`no-print flex flex-wrap ${compact ? "gap-1.5" : "mt-6 gap-2"}`}>
         {DEVICES.map((d) => {
           const sp = new URLSearchParams(params);
           if (d === "mobile") sp.set("device", "mobile");
@@ -50,7 +57,9 @@ export function DeviceSwitch({
               key={d}
               href={href}
               aria-current={isCurrent ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-4 text-base ${
+              className={`inline-flex min-h-11 items-center gap-1.5 border ${
+                compact ? "rounded-lg px-3 text-sm" : "rounded-xl px-4 text-base"
+              } ${
                 isCurrent
                   ? "border-accent bg-accent-soft font-semibold text-ink"
                   : "border-line text-ink-muted hover:text-ink"
@@ -59,19 +68,13 @@ export function DeviceSwitch({
               <span>{DEVICE_LABEL_CS[d]}</span>
               {sizes && (
                 <span className="font-normal text-ink-muted">
-                  ·{" "}
-                  {sizes[d] !== null
-                    ? countCs(sizes[d], ["člověk", "lidé", "lidí"])
-                    : `méně než ${MIN_GROUP_SIZE}`}
+                  · {sizes[d] !== null ? countCs(sizes[d], ["člověk", "lidé", "lidí"]) : `méně než ${MIN_GROUP_SIZE}`}
                 </span>
               )}
             </Link>
           );
         })}
       </nav>
-      <p className="mt-2 text-sm text-ink-muted">
-        Na počítači a na telefonu jsou úkoly jinak uspořádané, proto výsledky ukazujeme zvlášť.
-      </p>
     </>
   );
 }
@@ -80,8 +83,8 @@ export function AdminLogin() {
   const entra = entraEnabled();
   return (
     <Screen center>
-      <Heading>Správa</Heading>
-      <Lead>{entra ? "Přihlaste se svým pracovním účtem Microsoft." : "Přihlaste se heslem pro správce."}</Lead>
+      <Heading>Admin</Heading>
+      <Lead>{entra ? "Přihlaste se svým pracovním účtem Microsoft." : "Přihlaste se heslem do adminu."}</Lead>
       {entra ? <EntraLoginButton /> : <LoginForm />}
     </Screen>
   );
@@ -105,7 +108,7 @@ function Brand() {
       {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG, no optimisation needed */}
       <img src="/myska.svg" alt="" width={44} height={44} />
       {/* Phones show only the logo, so "Nabídka" and "Odhlásit" fit on the same line. */}
-      <span className="sr-only sm:not-sr-only">Myška · Správa</span>
+      <span className="sr-only sm:not-sr-only">Myška · Admin</span>
     </Link>
   );
 }
@@ -127,7 +130,7 @@ export function AdminFrame({ rounds, active, children }: { rounds: NavRound[]; a
         <div className="px-5 pt-6 pb-5">
           <Brand />
         </div>
-        <nav aria-label="Správa" className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">
+        <nav aria-label="Admin" className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">
           <AdminNav rounds={rounds} active={active} />
         </nav>
         <div className="border-t border-line p-4">
@@ -143,6 +146,26 @@ export function AdminFrame({ rounds, active, children }: { rounds: NavRound[]; a
       </div>
     </div>
   );
+}
+
+/** Key numbers without boxes: big and dark, so they are found again, each with a quiet label beside it. */
+export function Figures({ children }: { children: ReactNode }) {
+  return <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-3">{children}</dl>;
+}
+
+export function Figure({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="flex items-baseline gap-2">
+      {/* dt before dd for valid HTML; `order` puts the number first on screen. */}
+      <dt className="order-2 text-base text-ink-muted">{label}</dt>
+      <dd className="order-1 text-3xl font-semibold tracking-tight tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
+/** Czech plural form for a count when the number is shown separately: plural(3, ["člověk", "lidé", "lidí"]) is "lidé". */
+export function plural(n: number, [one, few, many]: [string, string, string]) {
+  return n === 1 ? one : n >= 2 && n <= 4 ? few : many;
 }
 
 export function StatRow({ children }: { children: ReactNode }) {

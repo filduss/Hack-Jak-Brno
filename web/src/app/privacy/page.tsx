@@ -44,7 +44,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
   },
   {
     title: "Dotazník na konci",
-    body: "Všechny otázky jsou nepovinné. Hvězdičky, váš vzkaz a odpověď, jak se díváte na nový systém, ukládáme zvlášť: bez vazby na vaše výsledky, pracoviště i čas vyplnění. Vedení je vidí jen jako souhrn, až od pěti odpovědí a až po skončení průzkumu. Zda vás zajímá SPIS, neukládáme vůbec.",
+    body: "Všechny otázky jsou nepovinné. Hvězdičky, váš vzkaz a odpověď, jak se díváte na nový systém, ukládáme zvlášť: bez vazby na vaše výsledky, pracoviště i čas vyplnění. Ukládáme také, kterou sadu otázek jste podle výsledku dostali. Vedení to vše vidí jen jako souhrn, až od pěti odpovědí a až po skončení průzkumu. Zda vás zajímá SPIS, neukládáme vůbec.",
   },
   {
     title: "Přihláška IT mentora",
@@ -131,7 +131,7 @@ const DATA_MAP: { what: string; why: string; howLong: string }[] = [
     howLong: "Do smazání průzkumu nebo do „Smazat mé odpovědi“",
   },
   {
-    what: "Hvězdičky, vzkaz, pohled na změnu",
+    what: "Hvězdičky, vzkaz, pohled na změnu a která sada otázek se ukázala",
     why: "Vylepšit posouzení a podporu při změně",
     howLong: "Do smazání průzkumu",
   },

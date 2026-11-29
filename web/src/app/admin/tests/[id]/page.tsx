@@ -8,7 +8,7 @@ import { TestPlayer } from "./player";
 
 // One test of the admin test lab, full screen, with the hidden points above it. Nothing is stored.
 
-export const metadata: Metadata = { title: "Zkušební test · Správa · Myška" };
+export const metadata: Metadata = { title: "Zkušební test · Admin · Myška" };
 
 const KNOWN_IDS = new Set(["L0-gate", ...CATALOGUE.map((c) => c.id)]);
 

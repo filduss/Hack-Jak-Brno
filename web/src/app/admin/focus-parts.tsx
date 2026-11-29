@@ -1,13 +1,12 @@
 // "Na co se zaměřit": prioritised, DigComp-grounded recommendations for an ended round.
 // Content and rule: src/lib/focus.ts. Groups only, never a person; nothing is assigned automatically.
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { TASK_INFO, TASK_LEVEL_CS } from "@/assessment/result-feedback";
-import { FOCUS_HIGH_PCT, FOCUS_MEDIUM_PCT, MIN_GROUP_SIZE } from "@/lib/config";
 import {
   PREREQUISITES,
   PRIORITY_LABEL_CS,
   STRENGTH_NOTE_CS,
-  TARGET_LEVEL_CS,
   type Focus,
   type FocusPoint,
 } from "@/lib/focus";
@@ -20,37 +19,13 @@ function taskLabel(taskId: string): string {
 }
 
 export function FocusSection({ focus }: { focus: Focus }) {
-  const high = focus.points.filter((p) => p.priority === "high").map((p) => p.nameCs);
   return (
-    <Section
-      title="Na co se zaměřit"
-      intro="Cíl pro běžnou práci v novém NIS je úroveň Středně pokročilá."
-      help={
-        <>
-          <p>{TARGET_LEVEL_CS}</p>
-          <p>
-            Jak vznikají: oblast je hlavní prioritou, když podporu potřebuje aspoň {FOCUS_HIGH_PCT} % lidí, doporučená
-            od {FOCUS_MEDIUM_PCT} %. Pracoviště a úkoly se jmenují jen ze skupin od {MIN_GROUP_SIZE} lidí. Doporučení se
-            týkají skupin, ne jednotlivců, a nic nepřidělují automaticky. Cíle citují rámec DigComp 3.0 (Evropská
-            komise, JRC 2025), který je nepovinný a má se přizpůsobit místním potřebám (kap. 1.6).
-          </p>
-        </>
-      }
-    >
-      <p className="mt-4 rounded-2xl bg-accent-soft px-5 py-4 text-lg">
-        {high.length > 0 ? (
-          <>
-            <span className="font-semibold">Začněte oblastí {focus.points[0].nameCs}.</span>
-            {high.length > 1 && <> Hlavní priority celkem: {high.join(", ")}.</>}
-          </>
-        ) : focus.points.length > 0 ? (
-          <>
-            <span className="font-semibold">Žádná oblast není kritická.</span> Níže jsou oblasti, kde podpora pomůže.
-          </>
-        ) : (
-          <span className="font-semibold">Ve všech měřených oblastech je nemocnice na dobré úrovni.</span>
-        )}
-      </p>
+    <Section title="Na co se zaměřit">
+      {focus.points.length === 0 && (
+        <p className="mt-4 rounded-2xl bg-accent-soft px-5 py-4 text-lg font-semibold">
+          Ve všech měřených oblastech je nemocnice na dobré úrovni.
+        </p>
+      )}
 
       {focus.prerequisites > 0 && <PrerequisitesCard count={focus.prerequisites} />}
 
@@ -77,6 +52,16 @@ export function FocusSection({ focus }: { focus: Focus }) {
   );
 }
 
+/** One short fact of a focus card: label in the margin on wider screens, above the value on phones. */
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <>
+      <dt className="text-ink-muted">{label}</dt>
+      <dd className="mb-1.5 sm:mb-0">{children}</dd>
+    </>
+  );
+}
+
 function PriorityChip({ priority }: { priority: FocusPoint["priority"] }) {
   const style =
     priority === "high"
@@ -99,47 +84,48 @@ function FocusCard({ point: p, order, open }: { point: FocusPoint; order: number
           {p.nameCs}
         </>
       }
-      teaser={`${p.pct} % lidí potřebuje podporu`}
-      aside={<PriorityChip priority={p.priority} />}
+      teaser={
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {p.pct} % potřebuje podporu
+          <PriorityChip priority={p.priority} />
+        </span>
+      }
     >
       <p className="text-base text-ink-muted">{p.guide.whyCs}</p>
 
-      <ul className="mt-4 space-y-1.5 text-base">
-        {p.trend && (
-          <li>
-            <span className="font-medium">Vývoj: </span>
-            {p.trend.delta > 0
-              ? `o ${p.trend.delta} procentních bodů víc než v průzkumu „${p.trend.beforeName}“.`
-              : `o ${-p.trend.delta} procentních bodů méně než v průzkumu „${p.trend.beforeName}“, zlepšení.`}
-          </li>
-        )}
-        {p.workplaces.length > 0 && (
-          <li>
-            <span className="font-medium">Kde nejvíc: </span>
-            {p.workplaces.map((w) => `${w.name} (${w.pct} %)`).join(", ")}.
-          </li>
-        )}
-        {p.hardestTask && (
-          <li>
-            <span className="font-medium">Nejčastěji zatím nezvládnutá situace: </span>
-            {taskLabel(p.hardestTask.taskId)} ({TASK_LEVEL_CS[p.hardestTask.level] ?? "úkol"}),{" "}
-            {p.hardestTask.notYetPct} % z {p.hardestTask.met} lidí, kteří ji dostali.
-          </li>
-        )}
-      </ul>
+      {(p.trend || p.workplaces.length > 0 || p.hardestTask) && (
+        <dl className="mt-4 grid gap-x-4 gap-y-1.5 text-base sm:grid-cols-[8rem_1fr]">
+          {p.trend && (
+            <Fact label="Vývoj">
+              {p.trend.delta > 0
+                ? `+${p.trend.delta} p. b. od „${p.trend.beforeName}“, zhoršení`
+                : `−${-p.trend.delta} p. b. od „${p.trend.beforeName}“, zlepšení`}
+            </Fact>
+          )}
+          {p.workplaces.length > 0 && (
+            <Fact label="Kde nejvíc">{p.workplaces.map((w) => `${w.name} ${w.pct} %`).join(", ")}</Fact>
+          )}
+          {p.hardestTask && (
+            <Fact label="Nejtěžší úkol">
+              {taskLabel(p.hardestTask.taskId)} ({TASK_LEVEL_CS[p.hardestTask.level] ?? "úkol"}). Zatím nezvládlo{" "}
+              {p.hardestTask.notYetPct} % z těch, kdo ho dostali ({p.hardestTask.met}).
+            </Fact>
+          )}
+        </dl>
+      )}
 
-      <h4 className="mt-5 text-base font-semibold">Co udělat</h4>
-      <ol className="mt-2 list-decimal space-y-2 pl-5 text-base">
+      <p className="mt-5 text-base font-semibold">Co udělat</p>
+      <ol className="mt-1.5 list-decimal space-y-1.5 pl-5 text-base">
         {p.guide.actionsCs.map((a) => (
           <li key={a}>{a}</li>
         ))}
         {p.course && (
           <li>
-            Nabídnout kurz{" "}
+            Kurz{" "}
             <Link href={`/courses/${p.course.slug}`} className="font-medium text-accent underline underline-offset-4">
               {p.course.titleCs}
             </Link>
-            . V Myšce ho dostane doporučený každý, komu v této oblasti pomůže.
+            , v Myšce doporučený každému, komu pomůže.
           </li>
         )}
       </ol>

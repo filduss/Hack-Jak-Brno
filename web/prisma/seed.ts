@@ -11,6 +11,7 @@ import { scoreAreas } from "../src/assessment/scoring";
 import { createAdapter } from "../src/lib/db-adapter";
 import type { Device } from "../src/lib/devices";
 import { DEFAULT_WORKPLACES } from "../src/lib/workplaces";
+import { CONSENT_VERSION } from "../src/lib/consent";
 
 const prisma = new PrismaClient({ adapter: createAdapter() });
 
@@ -226,6 +227,7 @@ async function main() {
           data: {
             roundId: round.id,
             createdAt: new Date(finishedAt.getTime() - 8 * 60_000),
+            consentVersion: CONSENT_VERSION,
             level0Status: "passed",
             level0At: new Date(finishedAt.getTime() - 7 * 60_000),
             attempts: {
@@ -247,7 +249,7 @@ async function main() {
     for (let k = 0; k < r.level0NotPassed; k++, i++, people++) {
       const at = momentIn(r, i);
       await prisma.participant.create({
-        data: { roundId: round.id, createdAt: at, level0Status: "not_passed", level0At: at },
+        data: { roundId: round.id, createdAt: at, consentVersion: CONSENT_VERSION, level0Status: "not_passed", level0At: at },
       });
     }
   }

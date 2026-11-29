@@ -1,6 +1,6 @@
 // Folding parts for the admin pages: native <details>, so they work without JS and with any keyboard
 // or screen reader. A closed fold still says what is inside (title + teaser). `data-fold` lets
-// "Rozbalit vše" and printing find them (fold-controls.tsx).
+// printing find them (fold-controls.tsx).
 import type { ReactNode } from "react";
 
 const RESET = "cursor-pointer list-none [&::-webkit-details-marker]:hidden";

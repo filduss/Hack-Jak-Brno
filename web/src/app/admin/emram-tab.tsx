@@ -6,7 +6,6 @@ import type { ReactNode } from "react";
 import { areaName, AREA_LEVEL_LABEL_CS, AREAS } from "@/assessment/areas";
 import type { AreaId } from "@/assessment/types";
 import { COURSES } from "@/assessment/courses";
-import { DigCompRadar } from "@/components/digcomp-radar";
 import { Card } from "@/components/ui";
 import { MIN_GROUP_SIZE } from "@/lib/config";
 import { gapCs, stageRuleCs } from "@/lib/emram/describe";
@@ -32,11 +31,10 @@ export function EmramTab({ readiness }: { readiness: Readiness }) {
 
   return (
     <>
-      <GuessNotice />
-
-      <Part id="vysledek" title="Výsledek">
+      {/* The result comes first and stands out: no section title, the stage card leads the page. */}
+      <section id="vysledek" aria-label="Výsledek" className="mt-6 scroll-mt-24 xl:scroll-mt-6">
         {evaluation === null ? (
-          <Card className="mt-6">
+          <Card>
             <p className="text-lg">
               Zatím žádné pracoviště nemá dost odpovědí (aspoň {MIN_GROUP_SIZE}
               ).
@@ -45,23 +43,23 @@ export function EmramTab({ readiness }: { readiness: Readiness }) {
           </Card>
         ) : (
           <>
-            <Card className="mt-6">
+            <div className="rounded-3xl border-2 border-accent bg-surface px-6 py-6 break-inside-avoid sm:px-8 sm:py-7">
               <p className="text-base text-ink-muted">Odhad pro celou nemocnici</p>
-              <p className="mt-1 flex flex-wrap items-baseline gap-x-3 text-4xl font-semibold tracking-tight">
+              <p className="mt-1 flex flex-wrap items-baseline gap-x-3 text-5xl font-semibold tracking-tight">
                 Stupeň {evaluation.stage}
                 <GuessBadge />
               </p>
-              <p className="mt-1 text-xl">{STAGES[evaluation.stage].nameCs}</p>
+              <p className="mt-2 text-2xl">{STAGES[evaluation.stage].nameCs}</p>
               <p className="mt-1 text-sm text-ink-muted">Počítáno z pracovišť s dostatečným počtem odpovědí.</p>
               <StageLadder stage={evaluation.stage} />
-            </Card>
+            </div>
+            <GuessNotice />
 
-            {hospital.reached && (
-              <HospitalDigCompRadar evaluation={evaluation} reached={hospital.reached} />
-            )}
+            {hospital.reached && <HospitalAreaTargets evaluation={evaluation} reached={hospital.reached} />}
           </>
         )}
-      </Part>
+        {evaluation === null && <GuessNotice />}
+      </section>
 
       <Part
         id="jak-vys"
@@ -204,14 +202,23 @@ export function EmramTab({ readiness }: { readiness: Readiness }) {
 /** The first thing on the page: one short line saying the stage is an educated guess. */
 function GuessNotice() {
   return (
-    <div className="mt-6 rounded-2xl bg-attention-soft px-4 py-3 text-base">
+    <div className="mt-3 rounded-2xl bg-attention-soft px-4 py-3 text-base">
       <p>
-        <strong className="text-attention">Kvalifikovaný odhad, ne přesné měření.</strong>
+        <strong className="text-attention">Odhad připravenosti lidí, ne stupeň EMRAM nemocnice.</strong>
       </p>
-      <More label="Proč jen odhad" className="mt-0" bodyClassName="text-ink">
+      <More label="Co tento odhad znamená" className="mt-0" bodyClassName="text-ink">
         <p>
-          Vychází z krátkého testu a hranice stupňů jsou náš návrh podle modelu EMRAM, ne hodnocení HIMSS. Slouží jen k
-          plánování podpory.
+          EMRAM (HIMSS) hodnotí, jak daleko je nemocnice s digitalizací: jaké systémy má a jak je používá. Myška měří
+          něco jiného: digitální dovednosti zaměstnanců.
+        </p>
+        <p>
+          Stupně 0–7 tady proto neříkají, kde nemocnice v EMRAM je. Říkají, jak jsou lidé připravení na práci se
+          systémy, které vyšší stupně vyžadují. Bez dovedností lidí nemocnice výš nepostoupí, ale dovednosti samy o sobě
+          stupeň nezaručí.
+        </p>
+        <p>
+          Hranice stupňů jsme navrhli sami podle tvaru žebříčku EMRAM. HIMSS je neověřovala a zatím je nikdo neporovnal
+          se skutečným hodnocením. Vychází z krátkého testu a slouží jen k plánování podpory.
         </p>
       </More>
     </div>
@@ -358,7 +365,7 @@ function GapList({ gaps, className = "" }: { gaps: StageGap[]; className?: strin
   );
 }
 
-function HospitalDigCompRadar({ evaluation, reached }: { evaluation: Evaluation; reached: ReachedPct }) {
+function HospitalAreaTargets({ evaluation, reached }: { evaluation: Evaluation; reached: ReachedPct }) {
   const criterion =
     evaluation.nextStage !== null
       ? evaluation.gaps.length > 0
@@ -384,13 +391,45 @@ function HospitalDigCompRadar({ evaluation, reached }: { evaluation: Evaluation;
         Úroveň „{levelLabel}“ a výš · cíl pro stupeň {targetStage} je {criterion.minSharePct} % v každé oblasti (platí
         nejslabší).
       </p>
-      <DigCompRadar
-        values={values}
-        seriesLabel={`Úroveň „${levelLabel}“ a výš`}
-        targetPct={criterion.minSharePct}
-        targetLabel={`Cíl stupně ${targetStage} (${criterion.minSharePct} %)`}
-        metricDescription={`podíl na úrovni ${levelLabel} a výš`}
-      />
+      <ul className="mt-5 space-y-4">
+        {AREAS.map(({ id, nameCs }) => {
+          const v = values[id];
+          const met = v !== undefined && v >= criterion.minSharePct;
+          return (
+            <li key={id}>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-base">
+                <span className="font-semibold">{nameCs}</span>
+                <span className="tabular-nums">
+                  {v === undefined ? (
+                    <span className="text-ink-muted">málo měření</span>
+                  ) : (
+                    <>
+                      <span className="font-semibold">{v} %</span>
+                      <span className="text-ink-muted">
+                        {met ? " · splněno" : ` · chybí ${criterion.minSharePct - v} p. b.`}
+                      </span>
+                    </>
+                  )}
+                </span>
+              </div>
+              {/* Bar with a tick at the target. The text above carries the meaning (WCAG 1.4.1). */}
+              <div aria-hidden className="relative mt-1.5 h-3 rounded-full bg-accent-soft">
+                {v !== undefined && v > 0 && (
+                  <span className="block h-3 rounded-full bg-accent" style={{ width: `${v}%` }} />
+                )}
+                <span
+                  className="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-ink"
+                  style={{ left: `calc(${criterion.minSharePct}% - 1px)` }}
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-4 flex items-center gap-2 text-sm text-ink-muted">
+        <span aria-hidden className="inline-block h-4 w-0.5 rounded-full bg-ink" />
+        Cíl stupně {targetStage}: {criterion.minSharePct} %
+      </p>
     </Card>
   );
 }

@@ -2,22 +2,26 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { AREAS } from "@/assessment/areas";
-import { DigCompRadar } from "@/components/digcomp-radar";
-import { Card, Heading, Lead } from "@/components/ui";
+import { ButtonLink, Card, Heading, Lead } from "@/components/ui";
 import { isAdmin } from "@/lib/admin";
-import { readyFromNeedSupport } from "@/lib/aggregate";
 import { MIN_GROUP_SIZE } from "@/lib/config";
 import { DEVICE_LABEL_CS, DEVICE_ON_CS, parseDevice, type Device } from "@/lib/devices";
 import { buildFocus } from "@/lib/focus";
-import { completedCount, listRounds, partSizes, roundResults, roundSummary, type RoundRow } from "@/lib/round-results";
+import {
+  completedCount,
+  listRounds,
+  partSizes,
+  roundConsentVersions,
+  roundResults,
+  roundSummary,
+  type RoundRow,
+} from "@/lib/round-results";
 import { roundPdfFilenames } from "@/lib/pdf/filenames";
 import { formatDay, formatPeriod, lastDay, STATUS_LABEL_CS, type RoundStatus } from "@/lib/rounds";
 import { workplacesForRoundSelection } from "@/lib/workplaces-server";
 import { deleteRound, endRound } from "../../actions";
 import { AreaDistributionChart } from "../../area-distribution-chart";
 import { ConfirmAction } from "../../forms";
-import { FoldAll } from "../../fold-controls";
 import { FoldSection, More } from "../../fold";
 import { FocusSection } from "../../focus-parts";
 import { FollowupResults } from "../../followup-parts";
@@ -25,10 +29,12 @@ import { RoundExportActions } from "./export-actions";
 import {
   AdminFrame,
   AdminLogin,
-  AreaMeters,
   countCs,
   DeviceSwitch,
+  Figure,
+  Figures,
   NEED_SUPPORT_EXPLAINED,
+  plural,
   Section,
   Stat,
   StatRow,
@@ -38,7 +44,7 @@ import {
 // One survey round. Planned and running: the code and a count. Ended: the aggregated results,
 // led by "Na co se zaměřit" (src/lib/focus.ts): DigComp-grounded priorities for management.
 
-export const metadata: Metadata = { title: "Průzkum · Správa · Myška" };
+export const metadata: Metadata = { title: "Průzkum · Admin · Myška" };
 
 type Round = RoundRow & { status: RoundStatus };
 
@@ -92,13 +98,6 @@ async function RoundTab({
             device={reportDevice}
             pdfFilename={roundPdfFilenames(round.name, reportDevice).utf8}
           />
-          <Link
-            href={`/admin/rounds/${round.id}/edit`}
-            className="inline-flex min-h-11 items-center rounded-xl px-3 text-base font-medium text-accent hover:bg-accent-soft"
-          >
-            Upravit
-          </Link>
-          {round.status === "ended" && <FoldAll />}
         </div>
       </div>
 
@@ -142,11 +141,15 @@ async function RoundTab({
           <DeviceSwitch active={device} path={`/admin/rounds/${round.id}`} sizes={await partSizes(round.id)} />
           <EndedResults round={round} older={older} device={device} />
           <FollowupResults roundId={round.id} />
+          <ConsentVersions roundId={round.id} />
           <p className="mt-10 text-base text-ink-muted">Kód {round.code} už nefunguje.</p>
         </>
       )}
 
-      <div className="mt-16 border-t border-line pt-8 print:hidden">
+      <div className="mt-16 flex flex-col gap-3 border-t border-line pt-8 sm:flex-row sm:flex-wrap sm:items-start print:hidden">
+        <ButtonLink href={`/admin/rounds/${round.id}/edit`} variant="secondary" className="sm:w-auto">
+          Upravit průzkum
+        </ButtonLink>
         <ConfirmAction
           action={deleteRound}
           id={round.id}
@@ -184,52 +187,42 @@ async function EndedResults({ round, older, device }: { round: Round; older: Rou
     }
   }
 
-  // Teaser of "Oblasti": the area that needs the most support (ties: the first in AREAS).
-  let top = AREAS[0].id;
-  for (const a of AREAS) {
-    if ((results.summary.needSupportPct[a.id] ?? -1) > (results.summary.needSupportPct[top] ?? -1)) top = a.id;
-  }
-  const topPct = results.summary.needSupportPct[top];
-  const strongest =
-    topPct === undefined
-      ? undefined
-      : `Nejvíc podpory potřebuje ${AREAS.find((a) => a.id === top)!.nameCs} (${topPct} %)`;
   // Teaser of "Pracoviště": counts of workplaces, never of people.
   const shown = results.workplaces.filter((w) => w.respondents !== 0 && !w.suppressed).length;
   const hidden = results.workplaces.filter((w) => w.suppressed).length;
 
   return (
     <>
-      <StatRow>
-        <Stat label={`Dokončená posouzení ${DEVICE_ON_CS[device]}`} value={results.summary.respondents} />
-        <Stat
-          label="Potřebují osobní úvod"
-          value={results.level0NotPassed}
-          note="za celý průzkum, neprošli úvodním vyzkoušením s myší"
+      <Figures>
+        <Figure
+          value={results.summary.respondents}
+          label={plural(results.summary.respondents, [
+            "dokončené posouzení",
+            "dokončená posouzení",
+            "dokončených posouzení",
+          ])}
         />
-      </StatRow>
+        <Figure
+          value={results.level0NotPassed}
+          label={plural(results.level0NotPassed, [
+            "potřebuje osobní úvod",
+            "potřebují osobní úvod",
+            "potřebuje osobní úvod",
+          ])}
+        />
+      </Figures>
 
       <Section
-        title="Profil průzkumu podle DigComp 3.0"
-        intro="Podíl zaměstnanců na cílové úrovni a rozložení všech pěti úrovní podle DigComp 3.0."
-        help="Vlevo je podíl lidí na cílové úrovni Středně pokročilá a výš (čím dál od středu, tím lépe). Vpravo je přesné rozložení do všech pěti úrovní rámce DigComp 3.0."
+        title="Oblasti"
+        help={`${NEED_SUPPORT_EXPLAINED} Na cíli je úroveň Středně pokročilá, potřebná pro běžnou práci v novém NIS.${
+          before ? ` „Minule“ je průzkum ${before.name}.` : ""
+        }`}
       >
-        <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:items-start">
-          <div className="rounded-3xl border border-line bg-surface p-5 break-inside-avoid">
-            <h3 className="text-lg font-semibold">Cílová úroveň (Středně pokročilá a výš)</h3>
-            <DigCompRadar
-              values={readyFromNeedSupport(results.summary.needSupportPct)}
-              seriesLabel={round.name}
-              before={before ? readyFromNeedSupport(before.summary.needSupportPct) : undefined}
-              beforeLabel={before?.name}
-              metricDescription="podíl na cílové úrovni Středně pokročilá a výš"
-            />
-          </div>
-          <div className="rounded-3xl border border-line bg-surface p-5 break-inside-avoid">
-            <h3 className="text-lg font-semibold">Rozložení úrovní podle oblastí</h3>
-            <AreaDistributionChart distribution={results.areaLevels} />
-          </div>
-        </div>
+        <AreaDistributionChart
+          distribution={results.areaLevels}
+          needSupport={results.summary.needSupportPct}
+          before={before?.summary.needSupportPct}
+        />
       </Section>
 
       <FocusSection
@@ -241,16 +234,6 @@ async function EndedResults({ round, older, device }: { round: Round; older: Rou
           level0NotPassed: results.level0NotPassed,
         })}
       />
-
-      <FoldSection id="oblasti" title="Oblasti" teaser={strongest}>
-        <More bodyClassName="text-ink-muted">
-          <p>
-            {NEED_SUPPORT_EXPLAINED}
-            {before ? ` „Minule“ je průzkum ${before.name}.` : ""}
-          </p>
-        </More>
-        <AreaMeters now={results.summary.needSupportPct} before={before?.summary.needSupportPct} />
-      </FoldSection>
 
       <FoldSection
         id="pracoviste"
@@ -267,14 +250,26 @@ async function EndedResults({ round, older, device }: { round: Round; older: Rou
         </More>
         <WorkplaceTable rows={results.workplaces} />
       </FoldSection>
-
-      <Link
-        href={`/admin/stages?round=${round.id}${device === "mobile" ? "&device=mobile" : ""}`}
-        className="mt-8 inline-flex min-h-11 items-center text-base font-medium text-accent print:hidden"
-      >
-        Stupně připravenosti tohoto průzkumu ›
-      </Link>
     </>
+  );
+}
+
+/** One quiet line: which version of the privacy notice people agreed to (a record for the DPO, GDPR Art. 7(1)). */
+async function ConsentVersions({ roundId }: { roundId: string }) {
+  const versions = await roundConsentVersions(roundId);
+  if (versions.length === 0) return null;
+  const part = (v: (typeof versions)[number]) =>
+    `${v.count === null ? `méně než ${MIN_GROUP_SIZE}` : countCs(v.count, ["člověk", "lidé", "lidí"])} ${
+      v.version ? `ve verzi ${v.version}` : "bez záznamu verze (starší data)"
+    }`;
+  return (
+    <p className="mt-10 text-base text-ink-muted">
+      Souhlas s{" "}
+      <Link href="/privacy" className="underline underline-offset-4 hover:text-ink">
+        podmínkami
+      </Link>
+      : {versions.map(part).join(", ")}.
+    </p>
   );
 }
 

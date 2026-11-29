@@ -1,20 +1,22 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Card, Heading, Lead } from "@/components/ui";
+import { Card } from "@/components/ui";
 import { isAdmin } from "@/lib/admin";
 import { MIN_GROUP_SIZE } from "@/lib/config";
 import { DEVICE_LABEL_CS, DEVICE_ON_CS, parseDevice, type Device } from "@/lib/devices";
 import { listRounds, partSizes, roundReadiness } from "@/lib/round-results";
-import { formatPeriod } from "@/lib/rounds";
 import { EmramTab } from "../emram-tab";
-import { FoldAll } from "../fold-controls";
 import { AdminFrame, AdminLogin, DeviceSwitch } from "../parts";
 
 // Readiness stages of one ENDED round. A running round never shows results (live numbers would let a
 // manager match an answer to the person who just gave it), so only ended rounds can be picked.
 
-export const metadata: Metadata = { title: "Stupně připravenosti (odhad EMRAM) · Správa · Myška" };
+const PILL = "inline-flex min-h-11 items-center rounded-lg border px-3 text-sm";
+const PILL_ON = "border-accent bg-accent-soft font-semibold text-ink";
+const PILL_OFF = "border-line text-ink-muted hover:text-ink";
+
+export const metadata: Metadata = { title: "Připravenost lidí (podle vzoru EMRAM) · Admin · Myška" };
 
 async function Stages({
   searchParams,
@@ -30,17 +32,7 @@ async function Stages({
 
   return (
     <AdminFrame rounds={rounds} active="stages">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <Heading>Stupně připravenosti (odhad EMRAM)</Heading>
-          {round && (
-            <Lead>
-              Průzkum {round.name} · {formatPeriod(round.startDate, round.endDate)} · {DEVICE_LABEL_CS[device]}
-            </Lead>
-          )}
-        </div>
-        {round && <FoldAll />}
-      </div>
+      <h1 className="text-2xl font-semibold tracking-tight">Připravenost lidí (podle vzoru EMRAM)</h1>
       {!round ? (
         <Card className="mt-8">
           <p className="text-lg">Stupně se tu ukážou, až skončí první průzkum.</p>
@@ -48,30 +40,31 @@ async function Stages({
         </Card>
       ) : (
         <>
-          {ended.length > 1 && (
-            <nav aria-label="Průzkum" className="no-print mt-4 flex flex-wrap gap-2">
-              {ended.map((r) => (
-                <Link
-                  key={r.id}
-                  href={`/admin/stages?round=${r.id}${device === "mobile" ? "&device=mobile" : ""}`}
-                  aria-current={r.id === round.id ? "page" : undefined}
-                  className={`inline-flex min-h-11 items-center rounded-xl border px-4 text-base ${
-                    r.id === round.id
-                      ? "border-accent bg-accent-soft font-semibold text-ink"
-                      : "border-line text-ink-muted hover:text-ink"
-                  }`}
-                >
-                  {r.name}
-                </Link>
-              ))}
-            </nav>
-          )}
-          <DeviceSwitch
-            active={device}
-            path="/admin/stages"
-            params={{ round: round.id }}
-            sizes={await partSizes(round.id)}
-          />
+          {/* Compact pickers in one row: which ended round, which part. */}
+          <div className="no-print mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+            {ended.length > 1 && (
+              <nav aria-label="Průzkum" className="flex flex-wrap gap-1.5">
+                {ended.map((r) => (
+                  <Link
+                    key={r.id}
+                    href={`/admin/stages?round=${r.id}${device === "mobile" ? "&device=mobile" : ""}`}
+                    aria-current={r.id === round.id ? "page" : undefined}
+                    className={`${PILL} ${r.id === round.id ? PILL_ON : PILL_OFF}`}
+                  >
+                    {r.name}
+                  </Link>
+                ))}
+              </nav>
+            )}
+            <DeviceSwitch
+              active={device}
+              path="/admin/stages"
+              params={{ round: round.id }}
+              sizes={await partSizes(round.id)}
+
+              compact
+            />
+          </div>
           <Readiness roundId={round.id} device={device} />
         </>
       )}

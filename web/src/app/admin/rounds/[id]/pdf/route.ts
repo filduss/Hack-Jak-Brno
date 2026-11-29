@@ -10,7 +10,7 @@ export async function GET(
   context: { params: Promise<{ id: string }> },
 ) {
   if (!(await isAdmin())) {
-    return new Response("Přihlaste se heslem pro správce.", {
+    return new Response("Přihlaste se heslem do adminu.", {
       status: 401,
       headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "private, no-store" },
     });

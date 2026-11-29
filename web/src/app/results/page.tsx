@@ -19,7 +19,6 @@ import { catalogueEntry } from "@/assessment/tests/catalogue";
 import type { Role } from "@/assessment/test-types";
 import type { AreaLevel } from "@/assessment/types";
 import { ButtonLink, Heading, Lead, Screen } from "@/components/ui";
-import { DigCompWheel } from "@/components/digcomp-wheel";
 import { SupportContacts } from "@/components/support-contacts";
 import { TopBar } from "@/components/top-bar";
 import { prisma } from "@/lib/prisma";
@@ -74,16 +73,6 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
       <ViewSwitch view={view} />
       {view === "quick" ? (
         <>
-          <section
-            aria-labelledby="profile-heading"
-            className="mt-8 rounded-3xl border border-line bg-surface px-5 py-6 break-inside-avoid sm:px-6"
-          >
-            <h2 id="profile-heading" className="text-xl font-semibold">
-              Váš profil podle DigComp 3.0
-            </h2>
-            <p className="mt-1 text-base text-ink-muted">Kliknutím na oblast přejdete k podrobnému rozboru.</p>
-            <DigCompWheel details={details} before={before} hrefBase={DETAILED_HREF} />
-          </section>
           <Strengths strengths={feedback.strengths} />
           <NextSteps tasks={feedback.growth} />
           <section className="mt-14" aria-labelledby="overview-heading">
@@ -108,9 +97,6 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
             <h2 id="overview-heading" className="text-2xl font-semibold tracking-tight">
               Vaše oblasti
             </h2>
-            <div className="mt-6 rounded-3xl border border-line bg-surface px-5 py-6 break-inside-avoid sm:px-6">
-              <DigCompWheel details={details} before={before} hrefBase="" />
-            </div>
             <AreaList details={details} before={before} hrefBase="" />
           </section>
           <section className="mt-14" aria-labelledby="detail-heading">

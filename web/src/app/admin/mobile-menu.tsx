@@ -55,7 +55,7 @@ export function MobileMenu({ brand, logout, children }: { brand: ReactNode; logo
       </div>
       <nav
         id={panelId}
-        aria-label="Správa"
+        aria-label="Admin"
         hidden={!open}
         onClick={(e) => (e.target as Element).closest("a") && setOpen(false)}
         className="absolute inset-x-5 top-full mt-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-3xl border border-line bg-surface p-3 shadow-lg sm:inset-x-8 sm:left-auto sm:w-96"

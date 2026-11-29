@@ -12,7 +12,8 @@
 // 2026-11-28.4: duration no longer decides anything (one try per task, no time limit); kept for task tuning only.
 // 2026-11-28.5: layout/device (desktop or mobile from viewport) stored on the attempt; admin views them separately.
 // 2026-11-28.6: IT mentor sign-up also by signing in with the Microsoft work account (name + work e-mail from it).
-export const CONSENT_VERSION = "2026-11-28.6";
+// 2026-11-28.7: the notice now names the stored question set (Feedback.band), which admin shows as a summary.
+export const CONSENT_VERSION = "2026-11-28.7";
 
 /** Form value of the unticked checkbox on the start screen. Anything else means "no consent". */
 export const CONSENT_FIELD = "consent";

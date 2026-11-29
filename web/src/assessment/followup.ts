@@ -1,6 +1,7 @@
 // Which follow-up questions someone gets after the test. A plain, explainable rule on the area
 // levels (AI Act: no model, nothing inferred from behaviour). The band only picks questions;
-// it is never shown, never decides anything and is not stored with the person's results.
+// it never decides anything and is not stored with the person's results. Admin sees it only as a
+// share of questionnaire responses (Feedback.band), never per person.
 //
 //   support: at least half of the measured areas are Začínáte / Základní
 //            -> asked how they see the change, offered SPIS (confidential peer support)
