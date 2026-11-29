@@ -26,7 +26,7 @@
 
   --font-sans:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-}
+} 
 
 /* Screens at least this tall get roomier spacing; shorter laptops (1366×768) keep the compact
    sizes so choice screens still fit without scrolling. Use as `tall:min-h-20`. */
